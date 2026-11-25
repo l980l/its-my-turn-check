@@ -76,6 +76,7 @@
       devPickOptions: $("#devPickOptions"),
       soundToggle: $("#soundToggle"),
       soundPanel: $("#soundPanel"),
+      statusChips: $("#statusChips"),
       bgmVolumeRange: $("#bgmVolumeRange"),
       bgmVolumeValue: $("#bgmVolumeValue"),
       sfxVolumeRange: $("#sfxVolumeRange"),
@@ -1008,6 +1009,7 @@
   }
   function reset() {
     S.phase = "enemy";
+    S.noMove = false;
     S.elapsed = S.flash = S.wave = S.kills = S.score = S.death = S.chain = S.riskBeats = 0;
     S.items = [];
     S.emberHazards = [];
@@ -1112,6 +1114,24 @@
         else button.style.removeProperty("--synergy-color");
       });
     }
+  }
+  // Rule-critical counters the board does not draw: shown as chips under the XP bar.
+  function statusChips() {
+    const chips = [];
+    if (S.phase === "enemy" && S.noMove) chips.push(["#ff5577", "갈 수 있는 칸 없음"]);
+    if (S.grace > 0) chips.push(["#53f0e4", "준비 턴 <b>" + S.grace + "</b> · 잡히지 않음"]);
+    if (S.invincibleBeats > 0) chips.push([FIELD_ITEMS.aegis.color, "무적 <b>" + S.invincibleBeats + "</b>턴"]);
+    if (S.rangeBoostMoves > 0) chips.push([FIELD_ITEMS.stride.color, "사거리 +2 · <b>" + S.rangeBoostMoves + "</b>회"]);
+    if (S.extendedMoves > 0) chips.push([FIELD_ITEMS.necklace.color, "처치 없이 턴 유지 <b>" + S.extendedMoves + "</b>회"]);
+    if (S.riskBeats > 0) chips.push(["#f45cf4", "위험 계약 <b>" + S.riskBeats + "</b>턴"]);
+    return chips;
+  }
+  function renderStatusChips() {
+    const chips = S.running ? statusChips() : [];
+    const key = chips.map((chip) => chip.join()).join("|");
+    if (S.statusChipKey === key) return;
+    S.statusChipKey = key;
+    ui.statusChips.innerHTML = chips.map(([color, text]) => '<li style="--chip:' + color + '">' + text + "</li>").join("");
   }
   function closeHeldTrait() {
     S.heldTraitIndex = null;
@@ -2086,7 +2106,8 @@
     S.phase = "player";
     S.flash = 1;
     moves();
-    if (!S.moves.length) {
+    S.noMove = !S.moves.length;
+    if (S.noMove) {
       S.phase = "enemy";
       S.elapsed = 0;
       ui.phase.textContent = "ENEMY TURN";
@@ -3575,6 +3596,7 @@
     advanceDifficultyClock(now);
     let dt = Math.min(0.05, (now - last) / 1000 || 0) * S.devSpeed;
     last = now;
+    renderStatusChips();
     if (S.running) {
       advanceGrowthNotice(dt);
       const cameraTarget=coopSession ? coopSession.roster[coopSession.focus] || S.player : S.player;
