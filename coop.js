@@ -6,7 +6,13 @@
   const frames=[$("#coopFrame0"),$("#coopFrame1")], apis=[];
   let channel=null, client, host=false, localDev=false, slot=0, roomCode="", peer=null;
   let session=null, remote=null, generation=0, runId=null, joinTimer, submittedKey="";
-  let auto=false, autos=[true,true], speed=1, paused=false, controlled=0, votedKey="";
+  let auto=false, autos=[true,true], speed=1, paused=false, controlled=0, votedKey="", chat=[];
+  // Free-text room chat over the broadcast channel; the last three lines show.
+  const CHAT_MAX=60, CHAT_LINES=3;
+  function showChat(line){
+    chat=line?[...chat,line].slice(-CHAT_LINES):[];
+    $("#chatLog").replaceChildren(...chat.map(({who,text,mine})=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=who;li.append(b,text);li.classList.toggle("mine",mine);return li;}));
+  }
   // Online AUTO is a developer tool: only after the DEV password (same tab, see game.js),
   // and even then hidden until CO-OP ALPHA (or the connection badge) is tapped 5 times within a second.
   const devUnlocked=()=>{try{return sessionStorage.getItem("its-my-turn-dev-unlocked")==="1";}catch(_){return false;}};
@@ -291,7 +297,7 @@
   }
   async function connect(code,asHost){
     resetReviews();
-    const token=++generation;host=asHost;localDev=false;slot=asHost?0:1;peer=null;session=null;remote=null;runId=null;auto=false;devShown=false;paused=false;epoch=0;peerAway=false;lastHeard=Date.now();peerBeat=0;rtt=null;cameras.forEach(c=>c.reset());
+    showChat(null);const token=++generation;host=asHost;localDev=false;slot=asHost?0:1;peer=null;session=null;remote=null;runId=null;auto=false;devShown=false;paused=false;epoch=0;peerAway=false;lastHeard=Date.now();peerBeat=0;rtt=null;cameras.forEach(c=>c.reset());
     $("#autoButton").textContent="AUTO OFF";$("#autoButton").setAttribute("aria-pressed","false");$("#coopApp").dataset.dev="false";$("#boardViews").classList.remove("split");
     client??=window.supabase?.createClient(URL,KEY);if(!client){status("연결 모듈을 불러오지 못했습니다. 다시 시도해주세요.");return;}
     await ready();if(token!==generation)return;
@@ -345,6 +351,10 @@
       if(token!==generation||host||payload.from!==peer)return;
       if(!remote){leaveRoom();status("방장이 나가서 방이 닫혔습니다.");return;}
       takeOver();
+    }).on("broadcast",{event:"chat"},({payload})=>{
+      // Partner text is untrusted: textContent only, trimmed to the same limit.
+      const text=String(payload.text??"").trim().slice(0,CHAT_MAX);
+      if(token!==generation||payload.from!==peer||!text)return;showChat({who:"P"+(2-slot),text,mine:false});
     }).on("broadcast",{event:"rank-name"},({payload})=>{
       if(token!==generation||!host||payload.from!==peer||payload.runId!==runId)return;setName(1-slot,String(payload.name).slice(0,18));
     }).on("broadcast",{event:"guest-left"},({payload})=>{
@@ -363,6 +373,11 @@
   }));
   $("#pickReady").addEventListener("click",()=>{if(!picks[slot]?.piece)return;picks[slot].ready=!picks[slot].ready;sendPick();});
   $("#devButton").addEventListener("click",startLocalDev);$("#devRestart").addEventListener("click",startLocalDev);$("#devRestartEnd").addEventListener("click",startLocalDev);
+  $("#chatForm").addEventListener("submit",event=>{
+    event.preventDefault();const input=$("#chatInput"),text=input.value.trim().slice(0,CHAT_MAX);
+    if(!text||!channel||localDev)return;
+    send("chat",{text});showChat({who:"나",text,mine:true});input.value="";
+  });
   $("#cameraButton").addEventListener("click",()=>{const view=localDev?controlled:slot;if(remote&&cameras[view].toggle(apis[0].players()))render(remote);});
   $("#devAutoBoth").addEventListener("click",()=>{autos=autos.every(Boolean)?[false,false]:[true,true];updateTools();});
   for(let i=0;i<2;i++)$("#devAuto"+i).addEventListener("click",()=>{autos[i]=!autos[i];updateTools();});
