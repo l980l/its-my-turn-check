@@ -51,6 +51,20 @@ try{
   const state=p=>p.ev("(()=>{const e=document.querySelector('#coopFrame0').contentWindow.CoopGame;return{view:e.view,players:e.players(),wave:e.snapshot().world.wave}})()");
   let as=await state(a),bs=await state(b);assert.equal(as.view,0);assert.equal(bs.view,1);assert.deepEqual(as.players,bs.players);assert.equal(as.wave,1);
   assert.deepEqual(as.players.map(p=>p.piece),["rook","king"],"each player starts as the chosen piece");
+  // Room chat: free text both ways, shown as text, capped at 60 characters, last three lines.
+  const say=(p,text)=>p.ev(`(()=>{document.querySelector('#chatInput').value=${JSON.stringify(text)};document.querySelector('#chatForm').requestSubmit()})()`);
+  const chatLog=p=>p.ev("[...document.querySelectorAll('#chatLog li')].map(li=>li.textContent)");
+  await say(a,"안녕");await wait(300);
+  assert.deepEqual(await chatLog(b),["P1안녕"],"the guest sees the host's message");assert.deepEqual(await chatLog(a),["나안녕"]);
+  assert.equal(await a.ev("document.querySelector('#chatInput').value"),"","sending clears the input");
+  const markup="<img src=x onerror=window.__xss=1>";
+  await say(b,markup);await wait(300);
+  assert.equal((await chatLog(a)).at(-1),"P2"+markup,"markup arrives as plain text");
+  assert.equal(await a.ev("Boolean(window.__xss||document.querySelector('#chatLog img'))"),false);
+  await say(b,"가".repeat(80));await wait(300);
+  assert.equal((await chatLog(a)).at(-1),"P2"+"가".repeat(60),"long messages are cut to 60 characters");
+  await say(a,"   ");await say(a,"넷째");await wait(300);
+  assert.deepEqual(await chatLog(b),["나"+markup,"나"+"가".repeat(60),"P1넷째"],"blank messages are not sent; only the last three lines stay");
   // Record every status line: each player's own move reads as "내 기물", never as watching P1/P2.
   const watchHints=p=>p.ev("(()=>{window.__hints=new Set();new MutationObserver(()=>window.__hints.add(document.querySelector('#actionHint').textContent+' | '+document.querySelector('#phaseText').textContent)).observe(document.querySelector('#gameScreen'),{subtree:true,childList:true,characterData:true})})()");
   await watchHints(a);await watchHints(b);

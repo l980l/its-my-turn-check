@@ -141,7 +141,7 @@ header {
 .build-version b { color: var(--gold); }
 #coopApp[data-screen="gameScreen"] { background: #08091a; }
 #coopApp[data-screen="gameScreen"] header { border-bottom: 1px solid #ffffff19; }
-#gameScreen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 8px; padding: 8px clamp(10px, 2.4vw, 32px) max(14px, env(safe-area-inset-bottom)); }
+#gameScreen { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; gap: 8px; padding: 8px clamp(10px, 2.4vw, 32px) max(14px, env(safe-area-inset-bottom)); }
 .lobby-dev { position: fixed; left: max(18px, env(safe-area-inset-left)); bottom: max(58px, calc(env(safe-area-inset-bottom) + 48px)); min-width: 64px; min-height: 40px; color: var(--gold); font-family: "Bungee", sans-serif; }
 .dev-tools { max-height: min(calc(29dvh / var(--ui-scale, 1)), 190px); overflow-y: auto; border-top: 1px solid #ffd16655; padding-top: 6px; }
 .dev-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
@@ -167,6 +167,16 @@ header {
 .board-views iframe:nth-child(2) { display:none; }
 .board-views.split { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .board-views.split iframe:nth-child(2) { display:block;border-color:#d66efd66; }
+.chat { display: grid; gap: 4px; min-width: 0; }
+#coopApp[data-dev="true"] .chat { display: none; }
+.chat-log { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; color: #d5dded; }
+.chat-log:empty { display: none; }
+.chat-log li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-log b { margin-right: 6px; color: var(--cyan); font-weight: 600; }
+.chat-log li.mine b { color: #ffd166; }
+.chat-form { display: flex; gap: 6px; min-width: 0; }
+.chat-form input { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid #ffffff2e; background: #0e1128; color: #eef3ff; font: inherit; font-size: 14px; }
+.chat-form button { flex: none; min-height: 36px; padding: 6px 12px; }
 .action-hint { min-height: 27px; margin: 0; padding: 4px; color: #d5dded; text-align: center; font-size: 13px; line-height: 1.6; }
 .match-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap:wrap; gap: 8px; min-width: 0; }
 .match-actions #cameraButton { flex:none;min-height:40px;white-space:nowrap; }
@@ -261,6 +271,8 @@ header {
   #coopApp:not([data-dev="true"]) .match-actions .action-hint { flex: none; font-size: 12px; line-height: 1.45; }
   #coopApp:not([data-dev="true"]) .match-actions button { min-height: 38px; }
   #coopApp:not([data-dev="true"]) #gameScreen > .legend { grid-column: 2; grid-row: 4; line-height: 1.5; }
+  #coopApp:not([data-dev="true"]) #gameScreen > .chat { grid-column: 2; grid-row: 2; align-content: end; min-height: 0; overflow: hidden; }
+  #coopApp:not([data-dev="true"]) .chat-log li:not(:nth-last-child(-n+2)) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-action, .menu-action::after { transition: none; }
