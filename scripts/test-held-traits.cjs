@@ -28,6 +28,12 @@ assert.equal(tip().hidden, true, "the slot tip waits a moment");
 h.advance(600); h.game.updateEnemyTraitTip();
 assert.deepEqual(tip(), { hidden: false, name: "큰 걸음 · Lv. 2", copy: TraitSystem.atLevel("longStride", 2).desc.replaceAll(" / ", "\n") }, "0.6 s on a slot shows its trait");
 assert.equal(ui.enemyTraitTip.style["--trait-color"], "#6ee7b7", "the tip takes the level colour");
+// The slot tip hangs 8px below its slot even though the board canvas now starts lower, below the HUD.
+ui.heldSlots[1].getBoundingClientRect = () => ({ width: 44, height: 44, left: 600, top: 30 });
+h.elements.get("#game").getBoundingClientRect = () => ({ width: 1280, height: 620, left: 0, top: 100 });
+h.game.updateEnemyTraitTip();
+assert.deepEqual([ui.enemyTraitTip.style.left, ui.enemyTraitTip.style.top], ["600px", "82px"], "the slot tip sits under its slot");
+delete h.elements.get("#game").getBoundingClientRect;
 ui.heldSlots[3].handlers.pointerenter({ pointerType: "mouse" }); h.game.updateEnemyTraitTip();
 assert.equal(tip().hidden, true, "moving to another slot restarts the wait");
 h.advance(600); h.game.updateEnemyTraitTip();

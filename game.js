@@ -200,7 +200,9 @@
   let W = 0,
     H = 0,
     D = 1,
-    last = 0;
+    last = 0,
+    // Where the board canvas starts in #app pixels; the HUD owns the band above it.
+    boardTop = 0;
   const DEV_PASSWORD_HASH = "c4876de490dcf38b74d6c0d4f120cf01126c3d6a3a49b93ec81caae38ea1497e";
   let devUnlocked = sessionStorage.getItem("its-my-turn-dev-unlocked") === "1",
     passwordTarget = "dev",
@@ -973,11 +975,28 @@
     c.height = H * D;
     g.setTransform(D, 0, 0, D, 0, 0);
   }
-  addEventListener("resize", resize);
+  // The board starts just below the HUD, so no cell, piece or edge marker is drawn
+  // (or tapped) under it, and the player is centred in the space that is left.
+  // Rewind and the co-op replay hide the HUD and get the whole screen back.
+  function fitBoard(force = false) {
+    const bar = ui.xpProgress.getBoundingClientRect(), app = ui.app.getBoundingClientRect();
+    let top = ui.app.classList.contains("rewinding") || !bar.height ? 0 : Math.max(0, Math.round(bar.top + bar.height - app.top + 6));
+    // A view this short (a co-op DEV split on a phone) would keep almost no board, so its HUD floats over the board as before.
+    if (top > app.height * 0.4) top = 0;
+    if (top !== boardTop) {
+      boardTop = top;
+      c.style.setProperty("--board-top", top + "px");
+    }
+    const r = c.getBoundingClientRect();
+    if (force || r.width !== W || r.height !== H) resize();
+  }
+  addEventListener("resize", () => fitBoard(true));
   addEventListener("resize", () => {
     if (!ui.tutorial.classList.contains("hidden")) fitTutorialPanel();
   });
-  resize();
+  // Status chips, web fonts and the UI size all change the HUD's height.
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => fitBoard()).observe(ui.xpProgress.closest(".hud"));
+  fitBoard(true);
   const TRAITS = TraitSystem.traits;
   const TRAIT_SVG = {
     shockwave: '<path d="M32 5l5 18 18 5-18 5-5 18-5-18-18-5 18-5z"/><circle cx="32" cy="28" r="8"/>',
@@ -1044,6 +1063,7 @@
     S.deathReason = "";
     ui.rewindControls.classList.add("hidden");
     ui.app.classList.remove("rewinding");
+    fitBoard();
     S.upgradeOptions = [];
     // beginRun/restart set the chosen piece, and co-op sets "coop" when both players
     // chose; a pawn start (tests, old co-op) keeps the promotion path.
@@ -2612,6 +2632,7 @@
     ui.hint.textContent = "체크메이트까지의 전개를 되돌립니다.";
     ui.rewindControls.classList.remove("hidden");
     ui.app.classList.add("rewinding");
+    fitBoard();
     updateRewindControls();
   }
   // One diamond per remembered beat; the last one is the checkmate.
@@ -2644,6 +2665,7 @@
     S.running = false;
     ui.rewindControls.classList.add("hidden");
     ui.app.classList.remove("rewinding");
+    fitBoard();
     let multiplier = scoreMultiplier();
     S.finalScore = Math.round(S.score * multiplier);
     ui.result.textContent =
@@ -2673,7 +2695,8 @@
     // Keep every currently selectable square inside the practical mobile
     // viewport. Long Stride can stack with field/terrain range boosts, so a
     // 70% floor leaves edge moves hidden; 30% is the intentional hard floor.
-    let fitted = Math.min((W - 28) / (reach.x * 2 + 1.35), (H - 156) / (reach.y * 2 + 1.35));
+    // With the board below the HUD, 56px a side keeps the outer moves clear of the chip row and the ⚙.
+    let fitted = Math.min((W - 28) / (reach.x * 2 + 1.35), (H - (boardTop ? 112 : 156)) / (reach.y * 2 + 1.35));
     return Math.max(base * 0.3, Math.min(base, fitted));
   }
   function pos(x, y) {
@@ -3801,16 +3824,19 @@
     tip.style.setProperty("--trait-color", hit.color);
     tip.classList.remove("hidden");
     // The tip is zoomed by the UI scale, so screen pixels are divided back into its own units.
+    // The tip is placed in #app, the cursor is in board pixels, and the board starts below the HUD.
     const scale = uiScale(),
-      box = tip.getBoundingClientRect();
+      box = tip.getBoundingClientRect(),
+      app = ui.app.getBoundingClientRect(),
+      board = c.getBoundingClientRect();
     // A slot tip hangs below its slot; a board tip sits beside the cursor.
-    let anchor = hoverPoint;
+    let anchor = hoverPoint && { x: hoverPoint.x + board.left - app.left, y: hoverPoint.y + board.top - app.top };
     if (slotHit) {
-      const slot = ui.heldSlots[hoverSlot].getBoundingClientRect(), bounds = c.getBoundingClientRect();
-      anchor = { x: slot.left - bounds.left - 16, y: slot.top + slot.height - bounds.top - 8 };
+      const slot = ui.heldSlots[hoverSlot].getBoundingClientRect();
+      anchor = { x: slot.left - app.left - 16, y: slot.top + slot.height - app.top - 8 };
     }
-    tip.style.left = Math.max(8, Math.min(W - box.width - 8, anchor.x + 16)) / scale + "px";
-    tip.style.top = Math.max(8, Math.min(H - box.height - 8, anchor.y + 16)) / scale + "px";
+    tip.style.left = Math.max(8, Math.min(app.width - box.width - 8, anchor.x + 16)) / scale + "px";
+    tip.style.top = Math.max(8, Math.min(app.height - box.height - 8, anchor.y + 16)) / scale + "px";
   }
   function tap(e) {
     if (coopSession && !coopSession.interactive) { coopHintTap(e); return; }

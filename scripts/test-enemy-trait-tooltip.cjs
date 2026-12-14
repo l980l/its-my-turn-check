@@ -35,6 +35,11 @@ h.context.window.UiScale = { value: () => 1.5 };
 hover(badges[1].x, badges[1].y);
 assert.ok(Math.abs(Number.parseFloat(ui.enemyTraitTip.style.left) - (badges[1].x + 16) / 1.5) < 0.01, "a zoomed tip still lands beside the cursor");
 delete h.context.window.UiScale;
+// The board canvas starts below the HUD band, so the tip adds the board's offset to the cursor's board position.
+canvas.getBoundingClientRect = () => ({ width: 1280, height: 620, left: 0, top: 100 });
+hover(badges[1].x, badges[1].y + 100);
+assert.equal(Number.parseFloat(ui.enemyTraitTip.style.top), badges[1].y + 116, "a tip on a board below the HUD still lands beside the cursor");
+delete canvas.getBoundingClientRect;
 
 hover(badges[0].x, badges[0].y);
 assert.equal(ui.enemyTraitTipName.textContent, "치유 · 적 특성");
@@ -52,4 +57,4 @@ canvas.handlers.pointerleave();
 game.updateEnemyTraitTip();
 assert.equal(canvas.style.cursor, "", "leaving the canvas hides the tip");
 
-console.log("enemy trait tooltip tests passed: per-badge description, split count, cursor, touch and leave");
+console.log("enemy trait tooltip tests passed: per-badge description, split count, cursor, board offset, touch and leave");
