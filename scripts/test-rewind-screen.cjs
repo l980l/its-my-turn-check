@@ -9,14 +9,19 @@ const { game } = h;
 const app = h.elements.get("#app");
 const canvas = h.elements.get("#game") || h.elements.get("canvas");
 const g = canvas.getContext("2d");
+// The board starts below the XP bar (bottom 85px) plus a 6px gap; the replay takes the whole screen.
+game.ui.xpProgress.getBoundingClientRect = () => ({ left: 0, top: 80, width: 300, height: 5 });
+const boardTop = () => canvas.style["--board-top"];
 
 let S = h.reset({ phase: "player" });
+assert.equal(boardTop(), "91px", "the board starts below the HUD");
 game.rememberRewind("YOUR MOVE");
 game.rememberRewind("ENEMY TURN");
 S.phase = "dead";
 game.beginDeathRewind();
 assert.equal(S.phase, "rewind");
 assert.equal(app.classList.contains("rewinding"), true, "the HUD hides during the replay");
+assert.equal(boardTop(), "0px", "the replay board uses the whole screen");
 assert.equal(game.ui.rewindControls.classList.contains("hidden"), false, "the replay controls show");
 
 // Header: beat counter, the snapshot label and a two-item legend, none smaller than 12px.
@@ -53,11 +58,23 @@ assert.equal(S.rewind.index, 0, "← steps back");
 
 game.over();
 assert.equal(app.classList.contains("rewinding"), false, "the HUD returns on the result screen");
+assert.equal(boardTop(), "91px", "the board steps below the HUD again");
 assert.equal(key("ArrowRight"), false, "arrow keys are left alone outside the replay");
 
 game.rememberRewind("YOUR MOVE");
 S.phase = "dead";
 game.beginDeathRewind();
+assert.equal(boardTop(), "0px");
 h.reset({ phase: "player" });
 assert.equal(app.classList.contains("rewinding"), false, "a new run brings the HUD back");
-console.log("rewind screen tests passed: HUD hidden during the replay, header text ≥12px with a two-item legend, beat markers and ←/→ in the dock, HUD back after the result or a new run");
+assert.equal(boardTop(), "91px", "and the board below it");
+
+// A hidden HUD (the co-op replay) or a view too short for a band leaves the board the whole screen.
+game.ui.xpProgress.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0 });
+h.reset({ phase: "player" });
+assert.equal(boardTop(), "0px", "a hidden HUD gives the board the whole screen");
+game.ui.xpProgress.getBoundingClientRect = () => ({ left: 0, top: 80, width: 300, height: 5 });
+app.getBoundingClientRect = () => ({ left: 0, top: 0, width: 374, height: 200 });
+h.reset({ phase: "player" });
+assert.equal(boardTop(), "0px", "a view too short for a band keeps the HUD over the board");
+console.log("rewind screen tests passed: HUD hidden during the replay, header text ≥12px with a two-item legend, beat markers and ←/→ in the dock, HUD back after the result or a new run, board below the HUD except during the replay, with a hidden HUD or on a very short view");

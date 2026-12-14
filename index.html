@@ -532,12 +532,18 @@
     .stats .xp-count b { color: #e5edff; font-size: 13px; }
     .xp-track { height: 5px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #ffffff1a; }
     .xp-track i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #3ac8c1, #8cfff3); box-shadow: 0 0 8px #53f0e466; }
+    /* The board canvas starts below the HUD band (game.js fitBoard sets --board-top). */
+    #game { top: var(--board-top, 0px); height: calc(100% - var(--board-top, 0px)); }
+    /* The beat meter stays clear of the ⚙ in the bottom-right corner on both sides of centre. */
+    .meter { width: min(calc(82vw / var(--ui-scale, 1)), 520px, calc(100% - 144px)); }
+    /* Landscape phones: a shorter HUD band leaves more board above the player. */
+    @media (max-height: 519px) and (min-width: 561px) {
+      .hud { padding-top: 14px; }
+      .stats { row-gap: 2px; }
+    }
     @media (max-width: 560px) {
       .stats { gap: 4px; padding: 0; }
-      .stats > span { font-size: 12px; flex-direction: column; align-items: flex-start; gap: 0; }
-      .stats > span:nth-child(2) { align-items: flex-end; }
-      .stats > span:first-child { position: relative; }
-      .score-multiplier { position: absolute; top: 0; left: 43px; font-size: 12px; line-height: 14px; }
+      .stats > span { font-size: 12px; }
       .stats > span b { font-size: clamp(12px, calc(3.3vw / var(--ui-scale, 1)), 17px); }
       .stats .player-level { font-size: 14px; }
       .stats .xp-count, .stats .xp-count b { font-size: 12px; }
@@ -548,8 +554,9 @@
       .xp-track { flex-basis: 100%; }
       .status-chips { order: 1; flex-basis: 100%; gap: 4px; margin-top: 6px; }
       .status-chips li { padding: 3px 7px; font-size: 12px; }
-      .held-traits { --trait-slot-size: clamp(24px, calc((calc(100vw / var(--ui-scale, 1)) - 180px) / 6), 36px); gap: 2px; }
-      .held-trait-slot { padding: 2px; }
+      /* Traits get a row of their own so every slot is a 44px touch target. */
+      .held-traits { grid-column: 1 / -1; grid-row: 2; margin-top: 0; --trait-slot-size: min(44px, calc((calc(100vw / var(--ui-scale, 1)) - 51px) / 6)); gap: 3px; }
+      .xp-progress { grid-row: 3; }
     }
     #app,
     #app * {
@@ -1149,7 +1156,7 @@
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.26</b> · 2026.12.14</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.27</b> · 2026.12.14</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1318,7 +1325,7 @@
       .coop-embedded .overlay { background:rgba(7,9,24,.6); }
       .coop-replay .hud { display:none !important; }
     </style>
-    <script src="coop-runtime.js?v=v0.21.26"></script>
-    <script src="game.js?v=v0.21.26"></script>
+    <script src="coop-runtime.js?v=v0.21.27"></script>
+    <script src="game.js?v=v0.21.27"></script>
   </body>
 </html>
