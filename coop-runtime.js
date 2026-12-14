@@ -263,9 +263,9 @@
     };
     api.snapshot = () => {
       save(api.roster.indexOf(S.player));
-      // Each view keeps its own HUD caches: a copied heldTraitKey would make the
-      // other view skip drawing its trait slots.
-      const world=copy(S);for(const key of ["comboStepTimer","comboHideTimer","runTicket","player","camera","heldTraitKey","heldTraitIndex","upgradeDescriptionIndex"])delete world[key];
+      // Each view keeps its own HUD caches: a copied heldTraitKey or statusChipKey
+      // would make the other view skip drawing its trait slots or status chips.
+      const world=copy(S);for(const key of ["comboStepTimer","comboHideTimer","runTicket","player","camera","heldTraitKey","heldTraitIndex","upgradeDescriptionIndex","statusChipKey"])delete world[key];
       return {world,players:copy(api.roster),turns:copy(api.turns),pendingOwner:api.pendingOwner,recommendation:api.recommendation,lastChoice:api.lastChoice,clock:clock(),rewardLabels:{title:ui.upgradeTitle.textContent,eyebrow:ui.upgradeEyebrow.textContent}};
     };
     api.apply = snapshot => {

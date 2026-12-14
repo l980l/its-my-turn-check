@@ -252,6 +252,14 @@ const TIMED={planMs:3000};
   assert.match(b.h.game.ui.heldSlots[0].attributes["aria-label"],/설명$/);
 }
 {
+  // The status chip cache is per view too: a copied key would leave the other view's chips empty.
+  const a=setup(),b=setup();a.e.present({view:0});b.e.present({view:1});
+  a.S.riskBeats=5;a.h.game.tick(a.h.advance(16));
+  assert.match(a.h.game.ui.statusChips.innerHTML,/위험 계약 <b>5<\/b>턴/);
+  b.e.apply(a.e.snapshot());b.e.present({view:1});b.h.game.tick(b.h.advance(16));
+  assert.match(b.h.game.ui.statusChips.innerHTML,/위험 계약 <b>5<\/b>턴/,"P2's view draws the shared contract chip");
+}
+{
   // Runtime: the risk panel opens for every voter, shows both votes, and the watcher
   // sees the planner's moves to suggest instead of its own.
   const {h,e,S}=setup();
