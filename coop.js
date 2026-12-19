@@ -83,7 +83,7 @@
     reviewSlot=player;reviewIndex=record.frames.length-1;
     if($("#deathDialog").open)$("#deathDialog").close();
     $("#replayTitle").textContent="P"+(player+1)+" · 사망 직전 10수";
-    $("#replayReason").textContent=record.reason+" · 웨이브 "+record.wave+"\n청록 실선: 플레이어 이동 · 붉은 점선: 적 이동 · ×: 사망 위치";
+    $("#replayReason").textContent=record.reason+" · "+record.wave+"턴\n청록 실선: 플레이어 이동 · 붉은 점선: 적 이동 · ×: 사망 위치";
     if(!$("#replayDialog").open)$("#replayDialog").showModal();
     replayReady??=new Promise(resolve=>{const frame=$("#replayFrame");frame.addEventListener("load",()=>{if(frame.contentWindow.CoopGame){replayApi=frame.contentWindow.CoopGame;resolve();}},{once:true});frame.src="index.html?coop=1";});
     await replayReady;if($("#replayDialog").open)renderReview();
@@ -139,7 +139,7 @@
       $("#rankForm").hidden=localDev;$("#rankStatus").textContent=snapshot.rankText||"";
       $("#rankSubmit").disabled=Boolean(snapshot.ranked||snapshot.names?.[slot]);
     }
-    if(flow.phase==="over"){for(const api of apis)if(api)api.suspended=true;$("#endText").textContent="팀 점수 "+(multiplier!==1?snapshot.game.world.score.toLocaleString()+" × "+multiplier.toFixed(2).replace(/0$/,"")+" = ":"")+finalScore(snapshot.game).toLocaleString()+"점 · 웨이브 "+snapshot.game.world.wave+" · "+snapshot.game.world.kills+"기 처치";show(endScreen);}
+    if(flow.phase==="over"){for(const api of apis)if(api)api.suspended=true;$("#endText").textContent="팀 점수 "+(multiplier!==1?snapshot.game.world.score.toLocaleString()+" × "+multiplier.toFixed(2).replace(/0$/,"")+" = ":"")+finalScore(snapshot.game).toLocaleString()+"점 · "+snapshot.game.world.wave+"턴 · "+snapshot.game.world.kills+"기 처치";show(endScreen);}
     updateDeaths();
     updateTools();
   }
@@ -226,7 +226,7 @@
   function updateTools(){
     const view=localDev?controlled:slot,state=cameraStates[view];
     $("#cameraButton").disabled=!state?.canToggle;
-    $("#cameraButton").textContent=state?.focus===view?"동료 보기":"내 말 보기";
+    $("#cameraButton").textContent=state?.focus===view?"동료 보기":"내 기물 보기";
     $("#cameraButton").setAttribute("aria-label",(localDev?"P"+(view+1)+" 시점 · ":"")+$("#cameraButton").textContent);
     $("#devTools").hidden=!localDev;$("#autoButton").hidden=localDev||!devUnlocked()||!devShown;$("#copyButton").hidden=localDev;
     $("#devAutoBoth").textContent="AUTO BOTH "+(autos.every(Boolean)?"ON":"OFF");$("#devAutoBoth").setAttribute("aria-pressed",String(autos.every(Boolean)));

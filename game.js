@@ -310,6 +310,8 @@
     }
   }
   const PIECE_NAMES = { pawn: "폰", knight: "나이트", bishop: "비숍", rook: "룩", queen: "퀸", king: "킹" };
+  // "폰에게 잡힘": the death line on the result, replay and co-op screens.
+  const captureReason = (type) => (PIECE_NAMES[type] || "적") + "에게 잡힘";
   // Older records predate the piece column and show the name alone.
   function leaderboardName(name, piece) {
     let wrap = document.createElement("span");
@@ -524,7 +526,7 @@
       ["stride", "다음 3회 이동 사거리 +2"],
       ["necklace", "공격 없이 이동해도 2회까지 턴 유지"],
       ["judgement", "보드 위 모든 적에게 1 피해"],
-      ["chest", "현재 웨이브 × 100점"],
+      ["chest", "현재 턴 × 100점"],
     ],
     TUTORIAL_TERRAIN = [
       ["벽", "WALL", "#aeb7d3", "지나갈 수 없고, 벽 너머로도 이동할 수 없음", [[-1, 0], [0, 0], [1, 0], [1, -1]]],
@@ -592,7 +594,7 @@
     {
       eyebrow: "LIVE TERRAIN",
       title: "특수 지형",
-      copy: "웨이브가 진행되면서 보드 곳곳에 새로 생깁니다. 벽·증폭·감쇠 지대는 여러 칸이 이어진 모양으로 나타납니다.",
+      copy: "턴이 지날수록 보드 곳곳에 새로 생깁니다. 벽·증폭·감쇠 지대는 여러 칸이 이어진 모양으로 나타납니다.",
       visual: '<div class="tutorial-codex">' + TUTORIAL_TERRAIN.map(([name, label, color, desc, cells]) =>
         tutorialScene({ terrain: label.toLowerCase(), cells }, color, name + " · " + label, desc)
       ).join("") + '</div>',
@@ -2100,7 +2102,7 @@
       ui.phase.textContent = "CHECKMATE";
       ui.beat.textContent = "CAPTURED";
       ui.hint.textContent = "적 말이 당신의 칸을 점령했습니다.";
-      S.deathReason = (killer?.type || "ENEMY").toUpperCase() + "에게 잡힘";
+      S.deathReason = captureReason(killer?.type);
       return;
     }
     if (captured && invulnerable) burst(S.player.x, S.player.y, "#8eeaff", 20);
@@ -2178,7 +2180,7 @@
   function playerMove(m) {
     if (coopSession && !coopExecuting) { coopSession.request({type:"move",move:{x:m.x,y:m.y}}); return; }
     if (S.phase !== "player") return;
-    rememberRewind("YOUR MOVE");
+    rememberRewind("MY TURN");
     let p = S.player,
       from = { x: p.x, y: p.y },
       usedRangeBoost = S.rangeBoostMoves > 0,
@@ -2669,9 +2671,9 @@
     let multiplier = scoreMultiplier();
     S.finalScore = Math.round(S.score * multiplier);
     ui.result.textContent =
-      (S.deathReason ? S.deathReason + ". " : "적 말이 당신을 잡았습니다. ") +
+      (S.deathReason ? S.deathReason + ". " : "적 기물이 당신을 잡았습니다. ") +
       S.wave +
-      "번의 박자 동안 SCORE " +
+      "턴 동안 점수 " +
       (multiplier === 1
         ? S.score.toLocaleString()
         : S.score.toLocaleString() + " × " + multiplier.toFixed(1) + " = " + S.finalScore.toLocaleString()) +
@@ -4307,7 +4309,7 @@
     coopSession = window.CoopRuntime.create({S,ui,executing:value=>{coopExecuting=value;},fn:{
       reset,hud,moves,playerMove,chooseUpgrade,renderChoices,resolveRisk,rerollTraits,autoMove,
       spawn,spawnBoss,spawnTerrainByWave,spawnFieldItem,offerRisk,deathBurst,toward,boss,advanceBoss,bossLineThreat,chooseSafeCells,knightCorner,terrainAt,
-      devXp,openDevPick,updateHiddenGrowth,audio:startBgm,replayUi:()=>document.documentElement.classList.add("coop-replay"),now:()=>performance.now(),random:()=>Math.random(),catalog:TraitSystem.traits.map(t=>({id:t.id,name:t.name})),coopCatalog:TraitSystem.coopTraits.map(t=>({id:t.id,name:t.name})),traits:TraitSystem,
+      devXp,openDevPick,updateHiddenGrowth,captureReason,audio:startBgm,replayUi:()=>document.documentElement.classList.add("coop-replay"),now:()=>performance.now(),random:()=>Math.random(),catalog:TraitSystem.traits.map(t=>({id:t.id,name:t.name})),coopCatalog:TraitSystem.coopTraits.map(t=>({id:t.id,name:t.name})),traits:TraitSystem,
       heal:()=>EnemyTraits.heal(S.enemies).forEach(({healer,target})=>{target.hp=Math.min(target.maxHp,target.hp+1);S.effects.push({type:"enemyHeal",x:healer.x,y:healer.y,x2:target.x,y2:target.y,life:.45,max:.45});}),
     }});
     window.CoopGame=coopSession;

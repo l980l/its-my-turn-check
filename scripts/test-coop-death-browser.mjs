@@ -50,9 +50,11 @@ try{
     assert.equal(await ev(`${core}.players()[1].alive`),true);
     assert.equal(await ev("document.querySelector('#coopApp').dataset.screen"),"gameScreen");
     assert.equal(await ev("document.querySelector('#deathDialog').open"),true);
+    assert.equal(await ev("document.querySelector('#deathReason').textContent"),"폰에게 잡힘","the death dialog names the pawn in Korean");
     await capture("personal-death","#deathDialog",width,height);
     await click("#deathReview");await until("Boolean(document.querySelector('#replayFrame').contentWindow.CoopGame?.replaying)");
     const label=await ev("document.querySelector('#replayLabel').textContent");
+    assert.match(await ev("document.querySelector('#replayReason').textContent"),/^폰에게 잡힘 · \d+턴\n/,"the replay header names the piece and counts turns");
     assert.equal(await ev("document.querySelector('#replayNext').disabled"),true);
     await click("#replayPrev");assert.notEqual(await ev("document.querySelector('#replayLabel').textContent"),label);
     await click("#replayNext");assert.equal(await ev("document.querySelector('#replayLabel').textContent"),label);

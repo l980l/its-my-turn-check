@@ -22,7 +22,7 @@ const ev = async expression => {
 };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const layout = () => ev(`(()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round).join(",")};
-  return {title:document.querySelector('#tutorialTitle').textContent,copy:document.querySelector('#tutorialCopy').textContent,panel:r('.tutorial-panel'),buttons:['#tutorialPrev','#tutorialSkip','#tutorialNext'].map(r).join(" "),
+  return {title:document.querySelector('#tutorialTitle').textContent,copy:document.querySelector('#tutorialCopy').textContent,words:document.querySelector('#tutorialCopy').textContent+' '+document.querySelector('#tutorialVisual').textContent,panel:r('.tutorial-panel'),buttons:['#tutorialPrev','#tutorialSkip','#tutorialNext'].map(r).join(" "),
   close:(()=>{const p=document.querySelector('.tutorial-panel').getBoundingClientRect(),c=document.querySelector('#tutorialSkip').getBoundingClientRect();return {top:c.top-p.top,right:p.right-c.right,text:document.querySelector('#tutorialSkip').textContent}})(),
   shots:[...document.querySelectorAll('.tutorial-shot')].map(i=>i.complete&&i.naturalWidth>0),
   order:[...document.querySelectorAll('.tutorial-actions button')].map(b=>b.id).join(","),next:document.querySelector('#tutorialNext').textContent,
@@ -54,6 +54,7 @@ try {
       assert.equal(page.panel, pages[0].panel, tag + " panel keeps its size on page " + (i + 1));
       assert.equal(page.buttons, pages[0].buttons, tag + " buttons stay put on page " + (i + 1));
       assert.ok(!/(요|다|세요)$/.test(page.title), tag + " title is a noun phrase: " + page.title);
+      assert.doesNotMatch(page.words, /웨이브|박자|적 말/, tag + " page " + (i + 1) + " uses 턴 and 기물");
       page.scenes.forEach((lit, n) => assert.ok(lit > 20, tag + " board scene " + n + " on page " + (i + 1) + " is drawn"));
     });
     const page = (title) => pages.find((p) => p.title === title);
@@ -62,6 +63,7 @@ try {
     ["이동과 공격", "적 내구도", "적 이동 거리", "적 특성", "보스 몬스터"].forEach((title) =>
       assert.ok(page(title)?.shots.length > 0, tag + " " + title + " uses an in-game screenshot"));
     assert.match(page("적 이동 거리").copy, /룩·비숍·퀸은 직선으로 최대 3칸/, "the guide states the enemy slide limit");
+    assert.match(page("필드 아이템").words, /현재 턴 × 100점/, "the chest pays per turn");
     assert.equal(pages[0].title, "시작 기물", "the guide opens with the start piece choice");
     assert.match(pages[0].copy, /배율/, "the guide explains the score multiplier");
     assert.equal(pages.at(-1).title, "특수 지형");
