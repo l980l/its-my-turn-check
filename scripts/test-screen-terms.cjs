@@ -1,0 +1,55 @@
+"use strict";
+
+// One name per thing on screen (11-23 UI review): the counter is TURN, a chess piece is a
+// 기물 with a Korean name, trait text says 턴 / 연속 처치 / 달인, and settings are Korean.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { createGameHarness } = require("./game-harness.cjs");
+const TraitSystem = require("../traits.js");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+assert.match(html, /<span>TURN <b id="hp">0<\/b><\/span/, "the HUD counter is TURN");
+assert.doesNotMatch(html, /<span>WAVE /, "no WAVE label is left in the HUD");
+for (const label of ["게임 설정", "화면 밖 적 표시", "적 이동 경로", "화면 크기"]) assert.ok(html.includes("<span>" + label + "</span>"), "settings label " + label);
+assert.doesNotMatch(html, /GAME SETTINGS|OFFSCREEN ICONS|ENEMY PATHS|UI SIZE/, "settings labels are Korean");
+const coop = ["coop.html", "coop.js"].map((file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8")).join("\n");
+assert.doesNotMatch(coop, /웨이브|내 말|두 말/, "the co-op screens say 턴 and 기물 too");
+
+// A capture names the piece in Korean, and the result line counts turns and 점수.
+const h = createGameHarness({ seed: 20261214 });
+const { game } = h;
+let S = h.reset({ phase: "player" });
+Object.assign(S, { items: [], terrain: [], emberHazards: [], grace: 0, wave: 14, score: 1200 });
+S.player.x = S.player.y = 0;
+S.enemies = [{ x: 0, y: -1, type: "pawn", face: { x: 0, y: 1 }, hp: 1, maxHp: 1 }];
+game.enemyBeat();
+assert.equal(S.phase, "captured");
+assert.equal(S.deathReason, "폰에게 잡힘", "the death line names the piece in Korean");
+game.over();
+assert.ok(game.ui.result.textContent.startsWith("폰에게 잡힘. " + S.wave + "턴 동안 점수 1,200점"), "result line: " + game.ui.result.textContent);
+S = h.reset({ phase: "player" });
+S.deathReason = "";
+game.over();
+assert.match(game.ui.result.textContent, /^적 기물이 당신을 잡았습니다\. /, "the fallback line calls it a 기물");
+
+// The death replay labels my half of a turn MY TURN, matching ENEMY TURN.
+S = h.reset({ phase: "player" });
+game.moves();
+game.playerMove(S.moves[0]);
+assert.equal(S.rewindHistory.at(-1)?.label, "MY TURN", "replay label for my move");
+
+// Trait text, every level, plain and mastered: cooldowns in 턴, 연속 처치 and 달인.
+let checked = 0;
+for (const trait of [...TraitSystem.traits, ...TraitSystem.coopTraits]) {
+  for (let level = 1; level <= TraitSystem.MAX_LEVEL; level++) {
+    for (const mastered of [false, true]) {
+      const desc = TraitSystem.atLevel(trait.id, level, mastered).desc;
+      assert.doesNotMatch(desc, /\d적 턴|CHAIN|MASTER/, trait.id + " Lv." + level + (mastered ? " mastered" : "") + ": " + desc);
+      checked++;
+    }
+  }
+}
+assert.match(TraitSystem.atLevel("astralCrown", 1).desc, /재사용 대기 2턴/, "a cooldown reads 재사용 대기 N턴");
+
+console.log("screen term tests passed: TURN counter, Korean settings, Korean capture lines, MY TURN replay label, " + checked + " trait texts");

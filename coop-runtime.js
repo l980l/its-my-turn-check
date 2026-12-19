@@ -231,7 +231,7 @@
         if(guardian){S.enemies=S.enemies.filter(enemy=>enemy!==e);S.coopGuardReady=S.wave+guard.cooldown;credits.guard=(credits.guard||0)+1;if(teamSynergy(team,"ironShift"))S.coopCastleReady=0;S.enemyTrail.push({x1:guardian.p.x,y1:guardian.p.y,x2:from.x,y2:from.y});fn.deathBurst(from.x,from.y);S.coopGuardedAt={x:victim.p.x,y:victim.p.y,wave:S.wave};continue;}
         e.x=next.x;e.y=next.y;used.add(key);
         if(from.x!==e.x||from.y!==e.y)S.enemyTrail.push({x1:from.x,y1:from.y,x2:e.x,y2:e.y,via:e.type==="knight"?fn.knightCorner(from,e):null});
-        if(victim)kill(victim.i,e.type.toUpperCase()+"에게 잡힘");
+        if(victim)kill(victim.i,fn.captureReason(e.type));
       }
       // Pin and guard earn their mastery here; the team shares it like any other progress.
       if(pinned.size)credits.pin=pinned.size;

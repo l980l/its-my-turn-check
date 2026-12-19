@@ -118,6 +118,7 @@ const pawn=(x,y,hp=1)=>({x,y,type:"pawn",face:{x:0,y:1},hp,maxHp:hp,enemyTraits:
   const piece=(x,y,type)=>({...pawn(x,y),type});S.enemies=[piece(-1,-4,"king"),piece(0,-4,"rook")];
   S.player=e.roster[1];assert.equal(h.game.projectedEnemyCapture(e.roster[1]),true,"solo prediction expects the rook capture");S.player=e.roster[0];
   e.enemyTurn();assert.equal(e.roster[1].alive,false,"co-op enemies move nearest-first like solo");assert.equal(e.roster[0].alive,true);
+  assert.equal(e.roster[1].deathReason,"룩에게 잡힘","the death line names the capturing piece in Korean");
 }
 {
   // Reward revive: the survivor may trade a level-up reward for the fallen ally.

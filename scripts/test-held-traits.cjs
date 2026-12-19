@@ -87,7 +87,7 @@ assert.notEqual(colors[0], colors[2]);
 assert.equal(colors[0], TraitSystem.activeSynergies(S.player.traits).find((s) => s.id === "eclipse").color);
 assert.equal(colors[4], undefined);
 ui.heldSlots[0].handlers.click();
-assert.ok(ui.heldCopy.textContent.includes("\n재사용 2적 턴\n\n시너지 · 일식\n고리 타격 + 부채날\n"));
+assert.ok(ui.heldCopy.textContent.includes("\n재사용 대기 2턴\n\n시너지 · 일식\n고리 타격 + 부채날\n"));
 assert.ok(ui.heldCopy.textContent.endsWith("\n\n낯선 힘이 응축되고 있습니다."));
 h.reset();
 assert.ok(ui.heldSlots.every((button) => button.style["--synergy-color"] === undefined), "reset clears old marker colours");

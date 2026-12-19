@@ -1100,7 +1100,7 @@
         </div>
         <div class="stats">
           <span>SCORE <span class="score-value"><b id="score">0</b><small id="scoreMultiplier" class="score-multiplier" aria-label="점수 배율"></small></span></span
-          ><span>WAVE <b id="hp">0</b></span
+          ><span>TURN <b id="hp">0</b></span
           ><div class="held-traits" role="group" aria-label="장착 특성 6슬롯">
             <button class="held-trait-slot" type="button" data-slot="0" aria-label="빈 특성 슬롯 1" disabled></button>
             <button class="held-trait-slot" type="button" data-slot="1" aria-label="빈 특성 슬롯 2" disabled></button>
@@ -1147,16 +1147,16 @@
       <div class="sound-control">
         <button id="soundToggle" aria-label="게임 설정">⚙</button
         ><label id="soundPanel" class="hidden"
-          ><span>GAME SETTINGS</span>
+          ><span>게임 설정</span>
           <div class="sound-row"><span>BGM</span><input id="bgmVolumeRange" type="range" min="0" max="100" value="100" /><output id="bgmVolumeValue">100%</output></div>
           <div class="sound-row"><span>SFX</span><input id="sfxVolumeRange" type="range" min="0" max="100" value="100" /><output id="sfxVolumeValue">100%</output></div>
-          <div class="setting-row"><span>OFFSCREEN ICONS</span><input id="offscreenIndicatorToggle" type="checkbox" checked aria-label="화면 밖 적 아이콘 표시" /></div>
-          <div class="setting-row"><span>ENEMY PATHS</span><input id="enemyTrailToggle" type="checkbox" checked aria-label="적 이동 경로 점선 표시" /></div>
-          <div class="setting-row"><span>UI SIZE</span><select id="uiScaleSelect" aria-label="글씨와 화면 요소 크기"><option value="auto">AUTO</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div></label
+          <div class="setting-row"><span>화면 밖 적 표시</span><input id="offscreenIndicatorToggle" type="checkbox" checked aria-label="화면 밖 적 아이콘 표시" /></div>
+          <div class="setting-row"><span>적 이동 경로</span><input id="enemyTrailToggle" type="checkbox" checked aria-label="적 이동 경로 점선 표시" /></div>
+          <div class="setting-row"><span>화면 크기</span><select id="uiScaleSelect" aria-label="글씨와 화면 요소 크기"><option value="auto">AUTO</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div></label
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.27</b> · 2026.12.14</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.28</b> · 2026.12.14</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1316,7 +1316,7 @@
         </div>
       </section>
     </main>
-    <script src="traits.js?v=v0.19.5"></script>
+    <script src="traits.js?v=v0.21.28"></script>
     <script src="enemy-traits.js?v=v0.15.2"></script>
     <script src="enemy-trait-icons.js?v=v0.15.2"></script>
     <style>
@@ -1325,7 +1325,7 @@
       .coop-embedded .overlay { background:rgba(7,9,24,.6); }
       .coop-replay .hud { display:none !important; }
     </style>
-    <script src="coop-runtime.js?v=v0.21.27"></script>
-    <script src="game.js?v=v0.21.27"></script>
+    <script src="coop-runtime.js?v=v0.21.28"></script>
+    <script src="game.js?v=v0.21.28"></script>
   </body>
 </html>
