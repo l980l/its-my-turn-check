@@ -39,13 +39,21 @@ game.moves();
 game.playerMove(S.moves[0]);
 assert.equal(S.rewindHistory.at(-1)?.label, "MY TURN", "replay label for my move");
 
-// Trait text, every level, plain and mastered: cooldowns in 턴, 연속 처치 and 달인.
+// Trait text, every level, plain and mastered, and the reward card lines: cooldowns in 턴,
+// 연속 처치 and 달인.
 let checked = 0;
 for (const trait of [...TraitSystem.traits, ...TraitSystem.coopTraits]) {
   for (let level = 1; level <= TraitSystem.MAX_LEVEL; level++) {
     for (const mastered of [false, true]) {
-      const desc = TraitSystem.atLevel(trait.id, level, mastered).desc;
-      assert.doesNotMatch(desc, /\d적 턴|CHAIN|MASTER/, trait.id + " Lv." + level + (mastered ? " mastered" : "") + ": " + desc);
+      const { desc, brief } = TraitSystem.atLevel(trait.id, level, mastered);
+      for (const text of [desc, brief]) {
+        assert.doesNotMatch(text, /\d적 턴|CHAIN|MASTER|웨이브|박자/, trait.id + " Lv." + level + (mastered ? " mastered" : "") + ": " + text);
+        checked++;
+      }
+    }
+    if (level < TraitSystem.MAX_LEVEL) {
+      const note = TraitSystem.changeNote(trait.id, level, level + 1);
+      assert.doesNotMatch(note, /적 턴|CHAIN|MASTER|웨이브|박자/, trait.id + " Lv." + level + " upgrade: " + note);
       checked++;
     }
   }

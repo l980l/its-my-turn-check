@@ -153,6 +153,54 @@
     if (rule.escape) parts.push(`직접 처치 후 비공격 이동을 1회 더 허용 · 전체 탈출 효과 공유 재사용 대기 ${rule.escape}턴`);
     return parts.join(" / ");
   }
+  // One line for a reward card, so three choices compare at a glance: what the trait does,
+  // made from the same rule as desc. Counts, ranges and cooldowns stay in desc.
+  const SHAPE_BRIEFS = { adjacent:"주변", diagonal:"대각선", cross:"상하좌우", forward:"전방 직선", fork:"나이트 칸", forkCross:"나이트·십자", ring:"바깥 고리", fan:"전방 부채꼴" };
+  const COOP_BRIEFS = {
+    tether:() => "처치 시 동료와 나 사이 타격",
+    resonance:() => "처치 시 동료 주변 타격",
+    pincer:() => "동료 근처에서 처치 시 주변 타격",
+    rally:(rule) => `동료 근처에서 기본 사거리\u00a0+${rule.bonus}`,
+    join:() => "동료 옆 빈칸으로 바로 이동",
+    pin:() => "동료와 사이에 낀 적 묶기",
+    guard:() => "잡혀도 동료가 되잡아 생존",
+    castling:() => "동료와 자리 바꾸기",
+    relay:(rule) => `처치 시 동료 사거리\u00a0+${rule.boost}`,
+  };
+  function brief(rule) {
+    if (rule.coop) return COOP_BRIEFS[rule.coop](rule);
+    const parts = [];
+    if (rule.stride) parts.push(`기본 사거리\u00a0+${rule.stride}`);
+    if (rule.royal) parts.push(`상하좌우 이동\u00a0+${rule.royal}`);
+    if (rule.shape) {
+      const when = rule.minChain ? `연속 처치 ${rule.minChain}회부터 ` : rule.minDistance ? `${rule.minDistance}칸 이상 이동해 처치 시 ` : rule.maxDistance ? `${rule.maxDistance}칸 이동해 처치 시 ` : "처치 시 ";
+      parts.push(`${when}${SHAPE_BRIEFS[rule.shape]} ${rule.weakest ? "약한 적 " : ""}타격`);
+    }
+    if (rule.xpEvery) parts.push(`처치 ${rule.xpEvery}회마다 XP\u00a0+${rule.xp}`);
+    if (rule.escape) parts.push("처치 후 비공격 이동 1회\u00a0더");
+    return parts.join(" · ");
+  }
+  // What an upgrade changes, for the reward card ("최대 1 → 2기"). One phrase per rule value
+  // that differs; a value missing here would drop silently, so a test walks every level.
+  // No-break spaces keep "2 → 3" and "+1" on one line on narrow cards.
+  const arrow = (a, b) => `${a}\u00a0→\u00a0${b}`;
+  const CHANGES = {
+    maxTargets:(a, b) => `최대 ${arrow(a, b)}기`,
+    targets:(a, b) => `최대 ${arrow(a, b)}기`,
+    range:(a, b) => `범위 ${arrow(a, b)}칸`,
+    reach:(a, b) => `동료 거리 ${arrow(a, b)}칸`,
+    cooldown:(a, b) => `재사용 대기 ${arrow(a, b)}턴`,
+    escape:(a, b) => `재사용 대기 ${arrow(a, b)}턴`,
+    xpEvery:(a, b) => `처치 ${arrow(a, b)}회마다 XP`,
+    xp:(a, b) => `XP +${arrow(a, "+" + b)}`,
+    damage:(a, b) => `피해 ${arrow(a, b)}`,
+    stride:(a, b) => a ? `기본 사거리 +${arrow(a, "+" + b)}` : `기본 사거리\u00a0+${b} 추가`,
+    royal:(a, b) => a ? `상하좌우 이동 +${arrow(a, "+" + b)}` : `상하좌우 이동\u00a0+${b} 추가`,
+    bonus:(a, b) => `사거리 +${arrow(a, "+" + b)}`,
+    boost:(a, b) => `동료 사거리 +${arrow(a, "+" + b)}`,
+    moves:(a, b) => `동료 이동 ${arrow(a, b)}회`,
+    width:() => "양옆 적도 묶음",
+  };
   const define = ([id, icon, name, growth, base]) => {
     const rule = freezeRule(growth, base, 1, false, id);
     return Object.freeze({ id, icon, name, growth, base:Object.freeze({ ...base }), rule, desc:describe(rule) });
@@ -167,6 +215,7 @@
       id:trait.id, icon:trait.icon, name:mastered ? mastery.name : trait.name,
       masterName:mastery.name, mastered, level, rule,
       desc:mastered ? `달인 · ${mastery.desc}${rule.directDamage ? " / 직접 공격 2피해 (보스는 1피해)" : ""} / ${describe(rule)}` : describe(rule),
+      brief:brief(rule),
     });
   }
   const levelCache = Object.freeze(Object.fromEntries([...traits, ...coopTraits].map((trait) => [trait.id, Object.freeze(
@@ -179,6 +228,12 @@
     if (!trait) throw new Error(`unknown trait id: ${id}`);
     const normalized = Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL ? level : 1;
     return levelCache[trait.id][normalized - 1][mastered ? 1 : 0];
+  }
+  // "" when the two levels play the same.
+  function changeNote(id, from, to) {
+    const before = atLevel(id, from).rule, after = atLevel(id, to).rule;
+    return Object.keys(CHANGES).filter((key) => before[key] !== after[key])
+      .map((key) => CHANGES[key](before[key] || 0, after[key] || 0)).join(" · ");
   }
   function requireInventory(inventory) {
     if (!Array.isArray(inventory)) throw new TypeError("inventory must be an array of trait ids");
@@ -406,5 +461,5 @@
     const repeated = shuffled(pool.filter((trait) => prior.has(trait.id)), random);
     return [...fresh, ...repeated].slice(0, Math.min(3, pool.length));
   }
-  return Object.freeze({ SLOT_LIMIT, MAX_LEVEL, MASTERIES, SYNERGIES, traits:Object.freeze(traits), coopTraits:Object.freeze(coopTraits), catalogOf, byId, coopRule, hasSynergy, coopStrikes, pinned, atLevel, checkMasteries, creditMastery, activeSynergies, movement, resolve, escape, offer, RULE_VERSION:"v0.19.5" });
+  return Object.freeze({ SLOT_LIMIT, MAX_LEVEL, MASTERIES, SYNERGIES, traits:Object.freeze(traits), coopTraits:Object.freeze(coopTraits), catalogOf, byId, coopRule, hasSynergy, coopStrikes, pinned, atLevel, changeNote, checkMasteries, creditMastery, activeSynergies, movement, resolve, escape, offer, RULE_VERSION:"v0.19.5" });
 });
