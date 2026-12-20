@@ -83,6 +83,10 @@ try {
     const oldFocus=await ev("document.querySelector('#coopFrame0').contentWindow.CoopGame.focus");
     await click("#cameraButton");
     assert.equal(await ev("document.querySelector('#coopFrame0').contentWindow.CoopGame.focus"),1-oldFocus,"camera button switches local spectator view");
+    // The label offers the other view: 동료 보기 on my own 기물, 내 기물 보기 on the teammate. Two more clicks end where they began.
+    const cameraLabels=[];
+    for (let n = 0; n < 2; n++) { cameraLabels.push(await text("cameraButton")); await click("#cameraButton"); await wait(100); }
+    assert.deepEqual(cameraLabels.sort(),["내 기물 보기","동료 보기"].sort(),"camera button labels");
     assert.equal(await ev("document.querySelector('#coopFrame1').contentWindow.CoopGame.focus"),otherFocus,"switching does not affect the other player's camera");
     for (const factor of [2,4,8,16,1]) { await click("#devSpeed"); assert.equal(await text("devSpeed"), "SPEED ×"+factor); }
     await click("#devPlayer"); assert.equal(await text("devPlayer"), "조작 P2");

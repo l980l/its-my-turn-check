@@ -29,10 +29,10 @@
     resonance: { name:"공명 폭발", level:3, requiredXp:40, desc:"동료 주변 파동이 넓어지고 2피해를 줍니다." },
     pincer: { name:"포위 섬멸", level:3, requiredXp:40, desc:"협공 범위가 넓어지고 2피해를 줍니다." },
     rally: { name:"전군 집결", level:3, requiredXp:60, desc:"더 먼 동료에게서도 힘을 얻고 사거리가 1 더 늘어납니다." },
-    join: { name:"순간 합류", level:3, requiredXp:6, desc:"합류 재사용 대기가 1적 턴으로 줄어듭니다." },
+    join: { name:"순간 합류", level:3, requiredXp:6, desc:"합류 재사용 대기가 1턴으로 줄어듭니다." },
     pin: { name:"결박", level:3, requiredXp:75, desc:"더 먼 거리에서 핀을 걸고, 줄 양옆에 붙은 적도 묶습니다." },
-    guard: { name:"불굴의 수호", level:3, requiredXp:2, desc:"더 먼 동료도 지키고 재사용 대기가 3적 턴으로 줄어듭니다." },
-    castling: { name:"왕의 교대", level:3, requiredXp:5, desc:"캐슬링 재사용 대기가 3적 턴으로 줄어듭니다." },
+    guard: { name:"불굴의 수호", level:3, requiredXp:2, desc:"더 먼 동료도 지키고 재사용 대기가 3턴으로 줄어듭니다." },
+    castling: { name:"왕의 교대", level:3, requiredXp:5, desc:"캐슬링 재사용 대기가 3턴으로 줄어듭니다." },
     relay: { name:"질주 계주", level:3, requiredXp:30, desc:"동료의 강화 이동이 더 길고 강해집니다." },
   });
   // What mastery does to each two-player rule.
@@ -136,21 +136,21 @@
     if (rule.coop === "resonance") return `직접 처치 시 동료 주변 ${rule.range}칸의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`;
     if (rule.coop === "pincer") return `동료가 ${rule.reach}칸 안에 있을 때 직접 처치하면 내 주변 ${rule.range}칸의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`;
     if (rule.coop === "rally") return `동료가 ${rule.reach}칸 안에 있으면 기본 사거리 +${rule.bonus} (나이트는 긴 L자 추가)`;
-    if (rule.coop === "join") return `이동 대신 동료 옆 빈칸으로 바로 이동 · 재사용 ${rule.cooldown}적 턴`;
+    if (rule.coop === "join") return `이동 대신 동료 옆 빈칸으로 바로 이동 · 재사용 대기 ${rule.cooldown}턴`;
     if (rule.coop === "pin") return `동료와 가로·세로·대각선으로 ${rule.reach}칸 안에 나란히 서면 그 사이${rule.width ? "와 양옆" : "에 끼인"} 일반 적은 적 턴에 움직이지 못함`;
-    if (rule.coop === "guard") return `동료가 ${rule.reach}칸 안에 있을 때 적에게 잡히면 동료가 그 적을 되잡고 살아남음 · 재사용 ${rule.cooldown}적 턴`;
-    if (rule.coop === "castling") return `이동 대신 동료 칸을 눌러 동료와 자리를 바꿈 · 재사용 ${rule.cooldown}적 턴`;
+    if (rule.coop === "guard") return `동료가 ${rule.reach}칸 안에 있을 때 적에게 잡히면 동료가 그 적을 되잡고 살아남음 · 재사용 대기 ${rule.cooldown}턴`;
+    if (rule.coop === "castling") return `이동 대신 동료 칸을 눌러 동료와 자리를 바꿈 · 재사용 대기 ${rule.cooldown}턴`;
     if (rule.coop === "relay") return `직접 처치 시 동료의 다음 이동 ${rule.moves}회 동안 사거리 +${rule.boost}`;
     const parts = [];
     if (rule.stride) parts.push(`기본 사거리 +${rule.stride} (나이트는 긴 L자 추가)`);
     if (rule.royal) parts.push(`상하좌우 이동 거리 +${rule.royal}`);
     if (rule.shape) {
       const condition = rule.minDistance ? `${rule.minDistance}칸 이상 이동해 ` : rule.maxDistance ? `${rule.maxDistance}칸 이동해 ` : "";
-      const chain = rule.minChain ? `CHAIN ${rule.minChain}부터, ` : "";
-      parts.push(`${chain}${condition}직접 처치 시 ${SHAPES[rule.shape]} ${rule.range}칸의 ${rule.weakest ? "내구도가 낮은 " : ""}일반 적 최대 ${rule.maxTargets}기에게 ${rule.damage || 1}피해${rule.cooldown ? ` · 재사용 ${rule.cooldown}적 턴` : ""}`);
+      const chain = rule.minChain ? `연속 처치 ${rule.minChain}회부터, ` : "";
+      parts.push(`${chain}${condition}직접 처치 시 ${SHAPES[rule.shape]} ${rule.range}칸의 ${rule.weakest ? "내구도가 낮은 " : ""}일반 적 최대 ${rule.maxTargets}기에게 ${rule.damage || 1}피해${rule.cooldown ? ` · 재사용 대기 ${rule.cooldown}턴` : ""}`);
     }
     if (rule.xpEvery) parts.push(`직접 처치 ${rule.xpEvery}회마다 XP +${rule.xp}`);
-    if (rule.escape) parts.push(`직접 처치 후 비공격 이동을 1회 더 허용 · 전체 탈출 효과 공유 재사용 ${rule.escape}적 턴`);
+    if (rule.escape) parts.push(`직접 처치 후 비공격 이동을 1회 더 허용 · 전체 탈출 효과 공유 재사용 대기 ${rule.escape}턴`);
     return parts.join(" / ");
   }
   const define = ([id, icon, name, growth, base]) => {
@@ -166,7 +166,7 @@
     return Object.freeze({
       id:trait.id, icon:trait.icon, name:mastered ? mastery.name : trait.name,
       masterName:mastery.name, mastered, level, rule,
-      desc:mastered ? `MASTER · ${mastery.desc}${rule.directDamage ? " / 직접 공격 2피해 (보스는 1피해)" : ""} / ${describe(rule)}` : describe(rule),
+      desc:mastered ? `달인 · ${mastery.desc}${rule.directDamage ? " / 직접 공격 2피해 (보스는 1피해)" : ""} / ${describe(rule)}` : describe(rule),
     });
   }
   const levelCache = Object.freeze(Object.fromEntries([...traits, ...coopTraits].map((trait) => [trait.id, Object.freeze(
