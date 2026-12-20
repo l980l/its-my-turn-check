@@ -2507,7 +2507,14 @@
       if (isTrait) button.dataset.level = String(option.level);
       else delete button.dataset.level;
       const levelText = isTrait ? current ? "Lv. " + current + " → " + option.level : "Lv. 1" : "";
-      button.setAttribute("aria-label", name + (isTrait ? " " + levelText : "") + " 선택");
+      // Each trait card says what it does, or what this upgrade changes, so the three
+      // choices compare without opening each description.
+      const effect = isTrait ? (current && TraitSystem.changeNote(option.id, current, option.level)) ||
+        TraitSystem.atLevel(option.id, option.level).brief : "";
+      const effectLine = button.querySelector(".choice-effect");
+      effectLine.textContent = effect;
+      effectLine.hidden = !effect;
+      button.setAttribute("aria-label", name + (isTrait ? " " + levelText + " · " + effect : "") + " 선택");
       button.querySelector("span").textContent = isTrait ? levelText : description;
       button.querySelector("span").hidden = false;
       ui.choiceInfo[index].hidden = !isTrait;
@@ -2526,6 +2533,8 @@
       ui.upgradeDetail.dataset.level = String(S.upgradeOptions[index].level);
       ui.upgradeDetailName.textContent = S.upgradeOptions[index].name;
       ui.upgradeDetailCopy.textContent = ui.choiceInfo[index].dataset.description;
+      // On a landscape phone the panel scrolls; bring the opened text into view.
+      ui.upgradeDetail.scrollIntoView?.({ block: "nearest" });
     }
   }
   function chooseUpgrade(index) {

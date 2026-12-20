@@ -10,7 +10,7 @@
     <title>It’s My Turn… Check! — turn-based chess survival</title>
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(min-width: 561px)" type="image/webp" />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(max-width: 560px)" type="image/webp" />
-    <link rel="stylesheet" href="style.css?v=v0.21.17" />
+    <link rel="stylesheet" href="style.css?v=v0.21.29" />
     <script src="ui-scale.js?v=v0.21.19"></script>
     <!-- Kept local so the Android build is fully playable without a network connection. -->
     <style>
@@ -83,9 +83,9 @@
       .upgrade[data-mode="trait"] .eyebrow { display: none; }
       .upgrade[data-mode="trait"] h2 { font-size: clamp(24px, calc(4vw / var(--ui-scale, 1)), 34px); margin: 8px 0 18px; }
       .upgrade[data-mode="trait"] .choices { flex: none; }
-      .upgrade[data-mode="trait"] .upgrade-choice { flex: none; height: 118px; min-height: 118px; padding: 12px 6px; }
+      .upgrade[data-mode="trait"] .upgrade-choice { flex: 1 0 auto; height: auto; min-height: 118px; padding: 12px 6px; }
       .upgrade[data-mode="trait"] .upgrade-choice strong { font-size: clamp(12px, calc(2vw / var(--ui-scale, 1)), 14px); margin: 8px 0 0; overflow-wrap: anywhere; }
-      .upgrade[data-mode="trait"] .upgrade-detail { flex: 0 1 auto; min-height: 0; max-height: 160px; margin-top: 8px; padding: 10px 4px; overflow-y: auto; touch-action: pan-y; }
+      .upgrade[data-mode="trait"] .upgrade-detail { flex: none; max-height: 160px; margin-top: 8px; padding: 10px 4px; overflow-y: auto; touch-action: pan-y; }
       .upgrade[data-mode="trait"] .upgrade-detail.hidden { display: none; }
       .upgrade [data-level="1"] { --trait-color: #b9c5dc; }
       .upgrade [data-level="2"] { --trait-color: #6ee7b7; }
@@ -95,6 +95,17 @@
       .choices .upgrade-choice[data-level] b, .choices .upgrade-choice[data-level] strong { color: var(--trait-color); }
       .upgrade[data-mode="trait"] .upgrade-choice span { margin-top: 5px; color: #b6c2d5; font-size: 12px; }
       .upgrade-detail p { white-space: pre-line; }
+      /* One line on each trait card: what it does, or what this upgrade changes. */
+      .choices .choice-effect { display: block; margin-top: 6px; color: #e2e8f5; font-size: clamp(12px, calc(1.8vw / var(--ui-scale, 1)), 13px); font-weight: 500; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+      .choices .choice-effect[hidden] { display: none; }
+      /* Short screens (landscape phones, two-player DEV halves): a smaller title and slimmer
+         cards leave room for an opened description. */
+      @media (max-height: 519px) {
+        .upgrade[data-mode="trait"] { top: 8px; max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px); padding: 12px 18px; }
+        .upgrade[data-mode="trait"] h2 { font-size: 22px; margin: 0 0 10px; }
+        .upgrade[data-mode="trait"] .upgrade-choice { min-height: 0; padding: 8px 6px; }
+        .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon { width: 32px; height: 32px; }
+      }
       #traitReroll { align-self: center; margin: 2px 0 0; padding: 8px 14px; border-color: #ffffff33; background: transparent; color: #c5d3e8; box-shadow: none; font-size: 12px; }
       #traitReroll[hidden] { display: none; }
       #traitReroll:disabled { opacity: .35; cursor: default; transform: none; filter: none; }
@@ -119,13 +130,17 @@
         .panel.upgrade[data-mode] .upgrade-detail { max-height: 90px; margin-top: 6px; padding: 6px 2px; overflow-y: auto; }
         .panel.upgrade[data-mode] .upgrade-detail p { font-size: 12px; line-height: 1.5; }
       }
+      /* Phone-wide DEV halves (about 370×220) have no room for the effect line; the details button stays. */
+      @media (max-height: 340px) and (max-width: 560px) {
+        .panel.upgrade[data-mode] .choice-effect { display: none; }
+      }
       @media (max-height: 180px) {
         .panel.upgrade[data-mode] { padding: 6px 10px; }
         .panel.upgrade[data-mode] h2 { font-size: 14px; margin: 0 0 4px; }
         .panel.upgrade[data-mode] .choices b { font-size: 18px; }
         .panel.upgrade[data-mode] .upgrade-choice .trait-svg-icon { width: 22px; height: 22px; }
         .panel.upgrade[data-mode] .upgrade-choice { padding: 6px 4px; }
-        .panel.upgrade[data-mode] .upgrade-choice span { display: none; }
+        .panel.upgrade[data-mode] .upgrade-choice span, .panel.upgrade[data-mode] .choice-effect { display: none; }
       }
       /* Co-op DEV split halves on phones are about 95–125px tall: one header line, slim cards, slim reroll. */
       @media (max-height: 140px) {
@@ -1156,7 +1171,7 @@
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.28</b> · 2026.12.14</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.29</b> · 2026.12.20</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1228,15 +1243,15 @@
           <p class="coop-reward-note" id="coopRewardNote" hidden></p>
           <div class="choices">
             <div class="upgrade-option">
-              <button class="upgrade-choice" data-choice="0"><b>♞</b><strong>KNIGHT</strong><span>L자 이동</span></button>
+              <button class="upgrade-choice" data-choice="0"><b>♞</b><strong>KNIGHT</strong><span>L자 이동</span><small class="choice-effect" hidden></small></button>
               <button class="upgrade-info" data-choice="0" type="button" aria-label="특성 설명" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
             </div>
             <div class="upgrade-option">
-              <button class="upgrade-choice" data-choice="1"><b>♜</b><strong>ROOK</strong><span>직선 3칸 이동</span></button>
+              <button class="upgrade-choice" data-choice="1"><b>♜</b><strong>ROOK</strong><span>직선 3칸 이동</span><small class="choice-effect" hidden></small></button>
               <button class="upgrade-info" data-choice="1" type="button" aria-label="특성 설명" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
             </div>
             <div class="upgrade-option">
-              <button class="upgrade-choice" data-choice="2"><b>♝</b><strong>BISHOP</strong><span>대각선 3칸 이동</span></button>
+              <button class="upgrade-choice" data-choice="2"><b>♝</b><strong>BISHOP</strong><span>대각선 3칸 이동</span><small class="choice-effect" hidden></small></button>
               <button class="upgrade-info" data-choice="2" type="button" aria-label="특성 설명" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
             </div>
           </div>
@@ -1316,7 +1331,7 @@
         </div>
       </section>
     </main>
-    <script src="traits.js?v=v0.21.28"></script>
+    <script src="traits.js?v=v0.21.29"></script>
     <script src="enemy-traits.js?v=v0.15.2"></script>
     <script src="enemy-trait-icons.js?v=v0.15.2"></script>
     <style>
@@ -1326,6 +1341,6 @@
       .coop-replay .hud { display:none !important; }
     </style>
     <script src="coop-runtime.js?v=v0.21.28"></script>
-    <script src="game.js?v=v0.21.28"></script>
+    <script src="game.js?v=v0.21.29"></script>
   </body>
 </html>
