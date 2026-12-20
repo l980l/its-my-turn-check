@@ -27,11 +27,12 @@ game.enemyBeat();
 assert.equal(S.phase, "captured");
 assert.equal(S.deathReason, "폰에게 잡힘", "the death line names the piece in Korean");
 game.over();
-assert.ok(game.ui.result.textContent.startsWith("폰에게 잡힘. " + S.wave + "턴 동안 점수 1,200점"), "result line: " + game.ui.result.textContent);
+assert.equal(game.ui.resultScore.textContent, "1,200점", "the score is the result's headline");
+assert.equal(game.ui.result.textContent, S.wave + "턴 · 0개 처치 · 폰에게 잡힘", "result line: " + game.ui.result.textContent);
 S = h.reset({ phase: "player" });
 S.deathReason = "";
 game.over();
-assert.match(game.ui.result.textContent, /^적 기물이 당신을 잡았습니다\. /, "the fallback line calls it a 기물");
+assert.match(game.ui.result.textContent, / · 적 기물에게 잡힘$/, "the fallback line calls it a 기물");
 
 // The death replay labels my half of a turn MY TURN, matching ENEMY TURN.
 S = h.reset({ phase: "player" });

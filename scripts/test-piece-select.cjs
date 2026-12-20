@@ -42,7 +42,8 @@ const choice = (piece) => ui.pieceSelectList.children.find((button) => button.da
   S.score = 1001;
   over();
   assert.equal(S.finalScore, 1502, "the final score is multiplied and rounded");
-  assert.ok(ui.result.textContent.includes("1,001 × 1.5 = 1,502"), "the result shows the multiplication");
+  assert.equal(ui.resultScore.textContent, "1,502점", "the headline shows the multiplied score");
+  assert.ok(ui.result.textContent.startsWith("1,001점 × 1.5 · "), "the line below shows the multiplication: " + ui.result.textContent);
   S.player.piece = "queen";
   ui.scoreName.value = "Gamma";
   await submitScore();
