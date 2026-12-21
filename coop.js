@@ -139,7 +139,7 @@
       $("#rankForm").hidden=localDev;$("#rankStatus").textContent=snapshot.rankText||"";
       $("#rankSubmit").disabled=Boolean(snapshot.ranked||snapshot.names?.[slot]);
     }
-    if(flow.phase==="over"){for(const api of apis)if(api)api.suspended=true;$("#endScore").textContent=finalScore(snapshot.game).toLocaleString()+"점";$("#endText").textContent="팀 점수"+(multiplier!==1?" "+snapshot.game.world.score.toLocaleString()+"점 × "+multiplier.toFixed(2).replace(/0$/,""):"")+" · "+snapshot.game.world.wave+"턴 · "+snapshot.game.world.kills+"기 처치";show(endScreen);}
+    if(flow.phase==="over"){for(const api of apis)if(api)api.suspended=true;$("#endScore").textContent=finalScore(snapshot.game).toLocaleString()+"점";$("#endText").textContent="팀 점수"+(multiplier!==1?" "+snapshot.game.world.score.toLocaleString()+"점 × "+multiplier.toFixed(2).replace(/0$/,""):"")+" · "+snapshot.game.world.wave+"턴 · "+snapshot.game.world.kills+"개 처치";show(endScreen);}
     updateDeaths();
     updateTools();
   }

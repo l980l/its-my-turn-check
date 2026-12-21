@@ -1,7 +1,7 @@
 // Run against a local server (npm run serve:test) and headless Chrome on CDP port 9225.
 // After a real capture and the replay, the result screen leads with the score: it is the
-// largest text, and the rank line is muted when the lookup fails (ranking is blocked here).
-// Without the record form the panel fits with no scrolling. With it, the panel stays on
+// largest text, and the rank line is muted when the lookup fails (ranking is blocked here),
+// with a retry button that runs the lookup again. Without the record form the panel fits with no scrolling. With it, the panel stays on
 // screen and scrolls, so every field and button can be reached (11-23 UI review P2: at
 // 844×390 and 320×568 the buttons used to sit off screen with no way to scroll).
 // game.js is served with a hook that exposes S, beginRun and enemyBeat; nothing is written back.
@@ -79,13 +79,20 @@ for (const [name, [width, height, mobile]] of Object.entries(sizes)) {
     if (t !== score) assert.ok(score.px >= t.px * 1.75, `${name}: the score (${score.px}px) outranks "${t.text}" (${t.px}px)`);
   }
   assert.notEqual(m.rankColor, GOLD, `${name}: a failed rank lookup is muted, not gold`);
+  assert.ok(m.controls.some(c => c.id === "rankRetry"), `${name}: a failed lookup shows the retry button`);
   assert.ok(m.top >= 0 && m.bottom <= m.vh, `${name}: result panel on screen (${m.top}–${m.bottom} of ${m.vh})`);
   assert.ok(m.scroll <= 1, `${name}: without the record form the panel fits (scrolls by ${m.scroll}px)`);
   for (const c of m.controls) assert.ok(c.top >= 0 && c.bottom <= m.vh && c.onTop, `${name}: ${c.id} on screen: ${JSON.stringify(c)}`);
   assert.ok(m.pageOverflow <= 0, `${name}: no sideways scroll`);
 
-  // The tallest case: a TOP 10 score shows the name and message fields.
-  await p.ev(`(()=>{const q=s=>document.querySelector(s);q('#scoreSubmit').classList.remove('hidden');q('#scoreSubmitTitle').textContent='TOP 10 달성!';q('#scoreStatus').textContent='현재 TOP 10 진입권입니다. 기록을 남겨주세요.';})()`);
+  // The retry asks the board again; it is still blocked, so the button comes back.
+  await p.ev(`(()=>{window.__lookups=0;const f=window.fetch;window.fetch=(...a)=>(String(a[0]).includes('/rest/v1/leaderboard')&&window.__lookups++,f(...a));document.querySelector('#rankRetry').click();})()`);
+  for (let n = 0; n < 40 && (await p.ev("document.querySelector('#rankRetry').classList.contains('hidden')")); n++) await wait(50);
+  assert.equal(await p.ev("window.__lookups"), 3, `${name}: the retry asks for the top ten, the cutoff and the rank again`);
+  assert.equal(await p.ev("document.querySelector('#rankRetry').classList.contains('hidden')"), false, `${name}: still offline, the retry comes back`);
+
+  // The tallest case: a TOP 10 score shows the name and message fields (and no retry: the lookup worked).
+  await p.ev(`(()=>{const q=s=>document.querySelector(s);q('#rankRetry').classList.add('hidden');q('#scoreSubmit').classList.remove('hidden');q('#scoreSubmitTitle').textContent='TOP 10 달성!';q('#scoreStatus').textContent='현재 TOP 10 진입권입니다. 기록을 남겨주세요.';})()`);
   await wait(150);
   const f = await p.ev(measure);
   assert.ok(f.top >= 0 && f.bottom <= f.vh, `${name}: with the record form the panel stays on screen (${f.top}–${f.bottom} of ${f.vh})`);
@@ -95,4 +102,4 @@ for (const [name, [width, height, mobile]] of Object.entries(sizes)) {
   report.push(`${name} score ${score.px}px, panel ${Math.round(m.bottom - m.top)}px${f.scroll > 1 ? `, form scrolls ${f.scroll}px` : ""}`);
   await p.close();
 }
-console.log("PASS game over at 5 sizes: score headline, muted rank error, panel on screen, every control reachable with the record form · " + report.join(" · "));
+console.log("PASS game over at 5 sizes: score headline, muted rank error with a working retry, panel on screen, every control reachable with the record form · " + report.join(" · "));
