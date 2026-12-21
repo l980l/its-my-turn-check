@@ -70,7 +70,7 @@ function coop(seed, balance) {
   const session = Session.create(e, () => {}, () => h.now());
   const enemyTurn = e.enemyTurn;
   const pressure = [];
-  let firstDeath = null, aloneWaves = 0, revives = 0, wasLiving = 2;
+  let firstDeath = null, aloneWaves = 0, revives = 0, wasLiving = 2, contracts = 0;
   e.enemyTurn = () => {
     S.elapsedPlaySeconds = S.wave * SECONDS_PER_WAVE;
     const before = e.players().filter(p => p.alive).length;
@@ -91,7 +91,12 @@ function coop(seed, balance) {
     } else if (flow.phase === "upgrade" || flow.phase === "risk") {
       h.advance(1000);
       const revision = flow.revision;
-      chooseReward((index, kind) => session.choose(flow.actor, index, kind), flow.phase);
+      if (flow.phase === "risk") contracts++;
+      // A risk contract is a team vote (v0.21.23): every survivor answers. The flow is live,
+      // so copy the voters before the last vote clears them.
+      chooseReward((index, kind) => kind === "risk"
+        ? [...flow.voters].every(slot => session.choose(slot, index, kind))
+        : session.choose(flow.actor, index, kind), flow.phase);
       if (session.flow().revision === revision) throw new Error(`co-op reward stuck at wave ${S.wave}`);
       continue;
     }
@@ -100,10 +105,13 @@ function coop(seed, balance) {
   }
   const players = e.players();
   const capped = session.flow().phase !== "over";
+  // Out of steps before the cap means the run stopped advancing; counting it as capped hid the
+  // risk vote that stopped every run at wave 20 from v0.21.23.
+  if (capped && S.wave < WAVE_CAP) throw new Error(`co-op run stopped advancing at wave ${S.wave} (${session.flow().phase})`);
   return {mode: "coop", seed, capped, firstDeath: firstDeath ?? S.wave, teamDeath: S.wave, kills: S.kills, score: S.score,
     ranks: players.map(p => p.rank), traits: players.map(p => p.traits.length),
     mastered: Object.keys(players[0].mastered || {}).filter(id => players[0].mastered[id]), synergies: [...(S.discoveredSynergies || [])], reasons: players.map(p => p.deathReason || null),
-    pressurePerLiving: mean(pressure), peakEnemies: Math.max(0, ...pressure), aloneWaves, revives};
+    pressurePerLiving: mean(pressure), peakEnemies: Math.max(0, ...pressure), aloneWaves, revives, contracts};
 }
 
 function summarize(rows) {
