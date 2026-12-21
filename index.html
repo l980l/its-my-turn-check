@@ -547,8 +547,9 @@
     .stats .xp-count b { color: #e5edff; font-size: 13px; }
     .xp-track { height: 5px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #ffffff1a; }
     .xp-track i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #3ac8c1, #8cfff3); box-shadow: 0 0 8px #53f0e466; }
-    /* The board canvas starts below the HUD band (game.js fitBoard sets --board-top). */
-    #game { top: var(--board-top, 0px); height: calc(100% - var(--board-top, 0px)); }
+    /* The board canvas starts below the HUD band and, on landscape phones, ends above the beat
+       meter (game.js fitBoard sets --board-top and --board-bottom). */
+    #game { top: var(--board-top, 0px); height: calc(100% - var(--board-top, 0px) - var(--board-bottom, 0px)); }
     /* The beat meter stays clear of the ⚙ in the bottom-right corner on both sides of centre. */
     .meter { width: min(calc(82vw / var(--ui-scale, 1)), 520px, calc(100% - 144px)); }
     /* Landscape phones: a shorter HUD band leaves more board above the player. */
@@ -1187,7 +1188,7 @@
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.31</b> · 2026.12.21</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.32</b> · 2026.12.21</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1358,6 +1359,6 @@
       .coop-replay .hud { display:none !important; }
     </style>
     <script src="coop-runtime.js?v=v0.21.28"></script>
-    <script src="game.js?v=v0.21.31"></script>
+    <script src="game.js?v=v0.21.32"></script>
   </body>
 </html>

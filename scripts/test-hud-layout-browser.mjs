@@ -1,8 +1,10 @@
 // Run against a local server (npm run serve:test) and headless Chrome on CDP port 9225.
 // The board starts below the HUD band: no legal move sits under a HUD control (a landscape
 // queen used to open a trait panel instead of moving), trait slots are 44px touch targets,
-// and the beat meter stays clear of the ⚙ button. game.js is served with a hook that
-// exposes S, pos, size and moves; nothing is written back.
+// and the beat meter stays clear of the ⚙ button. On landscape phones the board also ends
+// above the beat meter and the cells shrink just enough for all of a queen's moves to be whole
+// on it (they used to be cut by the HUD and the screen edge, or sit under the meter).
+// game.js is served with a hook that exposes S, pos, size and moves; nothing is written back.
 import assert from "node:assert/strict";
 const base = process.argv[2] || "http://localhost:8000";
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -42,7 +44,9 @@ async function page(width, height, mobile) {
   return { ev, errors, close: () => Promise.race([send("Page.close").catch(() => {}), wait(500)]) }; // the socket can drop before Page.close answers
 }
 
-const sizes = [["desktop", 1440, 900, false], ["phone 390", 390, 844, true], ["phone 320", 320, 568, true], ["landscape phone", 844, 390, true]];
+const sizes = [["desktop", 1440, 900, false], ["phone 390", 390, 844, true], ["phone 320", 320, 568, true], ["landscape phone", 844, 390, true],
+  ["landscape phone with browser bars", 844, 330, true], ["small landscape phone", 667, 375, true]];
+const cellSizes = [];
 try {
   for (const [name, width, height, mobile] of sizes) {
     const p = await page(width, height, mobile);
@@ -53,16 +57,26 @@ try {
     await wait(150);
     const r = await p.ev(`(()=>{const {S,pos,size}=window.__hud,canvas=document.querySelector('#game'),board=canvas.getBoundingClientRect(),
       box=e=>e.getBoundingClientRect(),bar=box(document.querySelector('.xp-track')),meter=box(document.querySelector('.meter')),gear=box(document.querySelector('#soundToggle')),
-      slots=[...document.querySelectorAll('.held-trait-slot')].map(box),s=size();
+      slots=[...document.querySelectorAll('.held-trait-slot')].map(box),s=size(),
+      cells=S.moves.map(m=>{const q=pos(m.x,m.y);return {left:board.left+q.x-s/2,right:board.left+q.x+s/2,top:board.top+q.y-s/2,bottom:board.top+q.y+s/2};});
       const covered=S.moves.map(m=>{const q=pos(m.x,m.y),x=board.left+q.x,y=board.top+q.y;
         if(y<board.top||y>board.bottom||x<board.left||x>board.right)return null; // drawn as an edge arrow instead
         const hit=document.elementFromPoint(x,y);return hit===canvas?null:m.x+","+m.y+" under "+(hit?.id||hit?.className||hit?.tagName);}).filter(Boolean);
       const overlap=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
-      return {moves:S.moves.length,covered,boardTop:board.top,barBottom:bar.bottom,smallestSlot:Math.min(...slots.map(b=>Math.min(b.width,b.height))),
+      return {moves:S.moves.length,covered,boardTop:board.top,barBottom:bar.bottom,cell:+s.toFixed(1),boardBottom:board.bottom,meterTop:meter.top,
+        cut:cells.filter(c=>c.top<board.top-0.5||c.bottom>board.bottom+0.5||c.left<board.left-0.5||c.right>board.right+0.5).length,
+        onMeter:cells.filter(c=>overlap(c,meter)).length,fill:(Math.max(...cells.map(c=>c.bottom))-Math.min(...cells.map(c=>c.top)))/board.height,smallestSlot:Math.min(...slots.map(b=>Math.min(b.width,b.height))),
         meterOnGear:overlap(meter,gear),overflowX:document.documentElement.scrollWidth>innerWidth,playerOffCentre:Math.abs(pos(S.player.x,S.player.y).y-board.height/2)}})()`);
     assert.equal(r.moves, 24, name + ": the queen has 24 moves");
     assert.ok(r.boardTop >= r.barBottom, name + ": the board starts below the XP bar (" + r.boardTop + " < " + r.barBottom + ")");
     assert.deepEqual(r.covered, [], name + ": no legal move is under a HUD control");
+    assert.equal(r.cut, 0, name + ": every queen move is whole on the board (" + r.cut + " cut, " + r.cell + "px cells)");
+    assert.equal(r.onMeter, 0, name + ": no queen move is under the beat meter");
+    if (height < 520) {
+      assert.ok(r.boardBottom <= r.meterTop, name + ": the board ends above the beat meter (" + r.boardBottom + " > " + r.meterTop + ")");
+      assert.ok(r.fill >= 0.9, name + ": the seven rows fill the board, so cells shrink only as far as needed (" + r.fill.toFixed(2) + ", " + r.cell + "px)");
+    } else assert.ok(r.boardBottom >= height - 0.5, name + ": elsewhere the board still runs to the bottom of the screen");
+    cellSizes.push(name + " " + r.cell + "px");
     assert.ok(r.smallestSlot >= 44, name + ": trait slots are at least 44px (" + r.smallestSlot + ")");
     assert.equal(r.meterOnGear, false, name + ": the beat meter clears the ⚙ button");
     assert.equal(r.overflowX, false, name + ": no horizontal scroll");
@@ -85,7 +99,7 @@ try {
     assert.deepEqual(p.errors, [], name + ": no page errors");
     await p.close();
   }
-  console.log("PASS HUD layout: board below the HUD band, no move under a HUD control, 44px trait slots, long reaches fit, meter clear of ⚙ at 1440×900, 390×844, 320×568 and 844×390.");
+  console.log("PASS HUD layout: board below the HUD band (and above the beat meter on landscape phones), every queen move whole on the board and clear of HUD controls, 44px trait slots, long reaches fit, meter clear of ⚙ · " + cellSizes.join(" · "));
 } catch (error) {
   console.error(error); process.exit(1);
 }
