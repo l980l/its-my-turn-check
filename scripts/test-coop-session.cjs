@@ -449,7 +449,7 @@ const TIMED={planMs:3000};
   g.e.enemyTurn();assert.equal(g.e.roster[0].alive,true);assert.ok(g.e.roster[1].mastered.guard,"a save counts toward guard mastery");
   const c=setup();c.e.debug("trait","castling",0);ready(c.e,"castling");c.e.act(0,{x:4,y:0});assert.ok(c.e.roster[1].mastered.castling,"a swap counts toward castling mastery");
   const r=setup();r.e.debug("trait","relay",0);ready(r.e,"relay");r.S.enemies=[pawn(1,0),pawn(-3,-3)];r.e.act(0,{x:1,y:0});
-  assert.ok(r.e.roster[0].mastered.relay,"a relayed kill counts toward relay mastery");assert.equal(r.e.turns[1].relayMoves,3,"the mastered rule applies from the next kill");
+  assert.ok(r.e.roster[0].mastered.relay,"a relayed kill counts toward relay mastery");assert.equal(r.e.turns[1].relayMoves,4,"the mastered rule applies from the next kill (Lv. 5 gives 4 moves, mastered 6)");
 }
 {
   // Two-player synergies.
