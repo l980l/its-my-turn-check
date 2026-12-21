@@ -194,6 +194,10 @@ header {
 .end-reviews {display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px;}
 .end-reviews button:disabled {opacity:.4;}
 #endDeaths {white-space:pre-line;}
+/* The team score is the result's headline; the line below names it and counts turns and kills. */
+#endScreen .solo-panel .end-score {margin:6px 0 4px;color:#ffd166;font-size:clamp(36px,calc(7vw / var(--ui-scale, 1)),56px);line-height:1.15;font-variant-numeric:tabular-nums;}
+#endScreen #endText {margin-top:0;}
+@media(max-width:560px) and (max-height:700px),(max-height:450px){#endScreen .solo-panel .end-score {margin:2px 0;font-size:32px;}}
 .replay-dialog {width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#08091a;color:#eff5ff;font-family:"Gowun Batang",serif;}
 .replay-dialog[open] {display:block;}
 .replay-dialog::backdrop {background:#030511dc;}

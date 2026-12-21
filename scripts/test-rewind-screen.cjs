@@ -69,6 +69,24 @@ h.reset({ phase: "player" });
 assert.equal(app.classList.contains("rewinding"), false, "a new run brings the HUD back");
 assert.equal(boardTop(), "91px", "and the board below it");
 
+// On the checkmate beat the killer stands on the player's square. It is drawn over the player,
+// as at the moment of capture; the player's piece used to hide it (11-23 UI review P2).
+S = h.reset({ phase: "player" });
+Object.assign(S, { items: [], terrain: [], emberHazards: [], grace: 0 });
+S.player.x = S.player.y = 0;
+S.enemies = [{ x: 1, y: -2, type: "knight", face: { x: 0, y: 1 }, hp: 1, maxHp: 1 }];
+game.enemyBeat();
+assert.equal(S.phase, "captured", "the knight takes the pawn");
+game.rememberRewind("CHECKMATE · " + S.deathReason);
+S.phase = "dead";
+game.beginDeathRewind();
+const pieces = () => { g.texts.length = 0; game.drawRewind(); return g.texts.filter((t) => t.text === "♟" || t.text === "♞"); };
+let drawnPieces = pieces();
+assert.deepEqual(drawnPieces.map((t) => t.text), ["♟", "♞"], "checkmate: the killer is drawn over the player");
+assert.ok(drawnPieces[0].x === drawnPieces[1].x && drawnPieces[0].y === drawnPieces[1].y, "both on the player's square");
+dots()[0].handlers.click();
+assert.deepEqual(pieces().map((t) => t.text), ["♞", "♟"], "other beats keep the player on top");
+
 // A hidden HUD (the co-op replay) or a view too short for a band leaves the board the whole screen.
 game.ui.xpProgress.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0 });
 h.reset({ phase: "player" });
@@ -77,4 +95,4 @@ game.ui.xpProgress.getBoundingClientRect = () => ({ left: 0, top: 80, width: 300
 app.getBoundingClientRect = () => ({ left: 0, top: 0, width: 374, height: 200 });
 h.reset({ phase: "player" });
 assert.equal(boardTop(), "0px", "a view too short for a band keeps the HUD over the board");
-console.log("rewind screen tests passed: HUD hidden during the replay, header text ≥12px with a two-item legend, beat markers and ←/→ in the dock, HUD back after the result or a new run, board below the HUD except during the replay, with a hidden HUD or on a very short view");
+console.log("rewind screen tests passed: HUD hidden during the replay, killer drawn over the player on the checkmate beat, header text ≥12px with a two-item legend, beat markers and ←/→ in the dock, HUD back after the result or a new run, board below the HUD except during the replay, with a hidden HUD or on a very short view");

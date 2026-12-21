@@ -51,6 +51,7 @@
       riskDecline: $("#riskDecline"),
       riskVotes: $("#riskVotes"),
       over: $("#gameOverScreen"),
+      resultScore: $("#resultScore"),
       result: $("#resultText"),
       resultRank: $("#resultRank"),
       devBar: $("#devBar"),
@@ -735,11 +736,16 @@
       openPieceSelect();
     }
   }
+  // The rank line is gold when it reports a rank, and muted while loading, for a 0-point run or an error.
+  function rankLine(text, muted) {
+    ui.resultRank.textContent = text;
+    ui.resultRank.classList.toggle("muted", muted);
+  }
   async function offerScoreSubmission(score) {
     ui.scoreSubmit.classList.add("hidden");
     // A 0-point run can never be recorded, so skip the rank estimate ("예상 2위" next to "TOP 10,000 밖").
     if (!(score > 0)) {
-      ui.resultRank.textContent = "0점 기록은 랭킹에 오르지 않습니다.";
+      rankLine("0점 기록은 랭킹에 오르지 않습니다.", true);
       ui.scoreStatus.textContent = "적을 잡아 점수를 얻고 다시 도전해보세요.";
       return;
     }
@@ -752,11 +758,11 @@
         ]),
         topTen = isTopTenScore(score, rows),
         qualifies = score > 0 && (cutoff === null || score > cutoff);
-      ui.resultRank.textContent = rank
+      rankLine(rank
         ? rank <= LEADERBOARD_STORE_LIMIT
           ? "현재 점수 기준 예상 " + rank.toLocaleString() + "위"
           : "현재 점수 기준 TOP 10,000 밖"
-        : "현재 점수의 순위를 불러오지 못했습니다.";
+        : "현재 점수의 순위를 불러오지 못했습니다.", !rank);
       if (qualifies) {
         S.scoreSubmissionTopTen = topTen;
         ui.scoreSubmit.classList.remove("hidden");
@@ -776,8 +782,8 @@
         ui.scoreStatus.textContent = "이번 기록은 TOP 10,000 밖입니다. 다시 도전해보세요.";
       }
     } catch (_) {
-      ui.resultRank.textContent = "현재 점수의 순위를 불러오지 못했습니다.";
-      ui.scoreStatus.textContent = "랭킹 확인에 실패했습니다. 연결 후 다시 시도해주세요.";
+      rankLine("현재 점수의 순위를 불러오지 못했습니다.", true);
+      ui.scoreStatus.textContent = "";
     }
   }
   async function submitScore() {
@@ -2679,17 +2685,15 @@
     fitBoard();
     let multiplier = scoreMultiplier();
     S.finalScore = Math.round(S.score * multiplier);
-    ui.result.textContent =
-      (S.deathReason ? S.deathReason + ". " : "적 기물이 당신을 잡았습니다. ") +
-      S.wave +
-      "턴 동안 점수 " +
-      (multiplier === 1
-        ? S.score.toLocaleString()
-        : S.score.toLocaleString() + " × " + multiplier.toFixed(1) + " = " + S.finalScore.toLocaleString()) +
-      "점 · " +
-      S.kills +
-      "개 처치.";
-    ui.resultRank.textContent = "현재 점수의 순위를 계산하는 중…";
+    // The score is the headline; one line below says how the run went.
+    ui.resultScore.textContent = S.finalScore.toLocaleString() + "점";
+    ui.result.textContent = [
+      multiplier !== 1 && S.score.toLocaleString() + "점 × " + multiplier.toFixed(1),
+      S.wave + "턴",
+      S.kills + "개 처치",
+      S.deathReason || "적 기물에게 잡힘",
+    ].filter(Boolean).join(" · ");
+    rankLine("현재 점수의 순위를 계산하는 중…", true);
     ui.scoreSubmit.classList.add("hidden");
     ui.scoreName.value = localStorage.getItem("its-my-turn-ranking-name") || "";
     ui.scoreMessage.value = "";
@@ -3152,10 +3156,14 @@
     }
     snapshot.items.forEach((item) => fieldItem(item));
     drawEmbers(snapshot.emberHazards || []);
+    // On the checkmate beat the killer stands on the player's square. Draw the player first so
+    // the killer shows on top, as it did when the capture happened.
+    const captured = snapshot.enemies.some((enemy) => enemy.x === snapshot.player.x && enemy.y === snapshot.player.y);
+    if (captured) piece(snapshot.player.x, snapshot.player.y, snapshot.player.piece);
     snapshot.enemies.forEach((enemy) => piece(enemy.x, enemy.y, enemy.type, true, enemy.hp || 1, enemy.maxHp || 1, enemy.risk, enemy.boss, enemy.bossPhase, enemy.bossName, enemy.seals, enemy.enraged));
     const protectedReplay = EnemyTraits.protectedEnemies(snapshot.enemies);
     snapshot.enemies.forEach((enemy) => enemyBadge(enemy, protectedReplay));
-    piece(snapshot.player.x, snapshot.player.y, snapshot.player.piece);
+    if (!captured) piece(snapshot.player.x, snapshot.player.y, snapshot.player.piece);
     drawRewindHeader(replay, snapshot);
     S.camera = savedCamera;
   }

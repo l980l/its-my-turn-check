@@ -8,7 +8,7 @@
     <link rel="preload" as="font" href="assets/fonts/Bungee-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="font" href="assets/fonts/GowunBatang-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" type="image/webp" />
-    <link rel="stylesheet" href="coop.css?v=v0.21.25" />
+    <link rel="stylesheet" href="coop.css?v=v0.21.30" />
     <script src="ui-scale.js?v=v0.21.19"></script>
   </head>
   <body>
@@ -31,7 +31,7 @@
           <p id="lobbyStatus" class="status" role="status" aria-live="polite"></p>
         </div>
         <button id="devButton" class="ghost lobby-dev" type="button">DEV</button>
-        <p class="build-version">BUILD <b>v0.21.29</b> · CO-OP ALPHA</p>
+        <p class="build-version">BUILD <b>v0.21.30</b> · CO-OP ALPHA</p>
       </section>
       <dialog id="joinDialog" class="coop-dialog" aria-labelledby="joinTitle">
         <button id="joinClose" class="dialog-close" type="button" aria-label="초대 코드 입력 닫기">×</button>
@@ -142,8 +142,10 @@
       <section id="endScreen" class="screen hidden">
         <div class="solo-panel">
           <p class="eyebrow">CHECKMATE</p>
-          <h2>THE BOARD REMEMBERS.</h2>
-          <p id="endText" role="status"></p>
+          <div role="status">
+            <h2 id="endScore" class="end-score">0점</h2>
+            <p id="endText"></p>
+          </div>
           <p id="endDeaths"></p>
           <div class="end-reviews">
             <button id="endReview0" class="secondary-button" type="button" disabled>P1 사망 직전 10수</button>
@@ -165,6 +167,6 @@
     </main>
     <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="coop-session.js?v=v0.21.23"></script>
-    <script src="coop.js?v=v0.21.28"></script>
+    <script src="coop.js?v=v0.21.30"></script>
   </body>
 </html>

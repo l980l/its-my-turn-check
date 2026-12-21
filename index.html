@@ -948,7 +948,20 @@
     .leaderboard-pagination button { min-width: 88px; margin: 0; padding: 10px 14px; font-size: 13px; }
     .leaderboard-pagination button:disabled { cursor: default; opacity: .32; filter: none; transform: none; }
     .leaderboard-pagination span { min-width: 54px; color: #c7cce3; font: 700 14px monospace; letter-spacing: .08em; text-align: center; }
-    .score-rank { margin: 13px 0 0 !important; color: #ffd166 !important; font: 700 clamp(17px, calc(3vw / var(--ui-scale, 1)), 23px) monospace; letter-spacing: .04em; text-shadow: 0 0 14px #ffd16666; }
+    /* Result screen: the score is the headline; how the run went and the rank follow in smaller type. */
+    #gameOverScreen .result-score { margin: 6px 0 4px; color: #ffd166; font-size: clamp(36px, calc(7vw / var(--ui-scale, 1)), 56px); line-height: 1.15; font-variant-numeric: tabular-nums; }
+    #gameOverScreen .result-text { margin: 0; font-size: 15px; line-height: 1.6; word-break: keep-all; }
+    .score-rank { margin: 12px 0 0 !important; color: #ffd166 !important; font: 700 15px monospace; letter-spacing: .04em; }
+    /* Loading, a 0-point run or a failed lookup: not a rank, so it does not look like one. */
+    .score-rank.muted { color: #9ea5c2 !important; font-weight: 500; }
+    /* With the record form the panel can be taller than a short screen: it scrolls instead of
+       pushing the form and the buttons off screen. */
+    #gameOverScreen .panel { max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+    @media (max-height: 519px) {
+      #gameOverScreen .panel { padding: 14px 24px; }
+      #gameOverScreen .result-score { font-size: 36px; margin: 2px 0; }
+      #gameOverScreen .leaderboard-actions button { margin-top: 10px; }
+    }
     .score-submit { margin-top: 20px; padding-top: 18px; border-top: 1px solid #53f0e455; }
     .score-submit.hidden { display: none; }
     .score-submit h3 { margin: 0 0 8px; color: #53f0e4; font-size: 20px; }
@@ -1171,7 +1184,7 @@
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.29</b> · 2026.12.20</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.30</b> · 2026.12.20</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1295,9 +1308,9 @@
       <section class="overlay hidden" id="gameOverScreen">
         <div class="panel intro">
           <p class="eyebrow">CHECKMATE</p>
-          <h2>THE BOARD REMEMBERS.</h2>
-          <p id="resultText"></p>
-          <p class="score-rank" id="resultRank">현재 점수의 순위를 계산하는 중…</p>
+          <h2 class="result-score" id="resultScore">0점</h2>
+          <p class="result-text" id="resultText"></p>
+          <p class="score-rank muted" id="resultRank">현재 점수의 순위를 계산하는 중…</p>
           <div class="score-submit hidden" id="scoreSubmit">
             <h3 id="scoreSubmitTitle">TOP 10 달성!</h3>
             <p id="scoreSubmitIntro">이 기록을 남기고 한 줄 소감을 적어주세요.</p>
@@ -1341,6 +1354,6 @@
       .coop-replay .hud { display:none !important; }
     </style>
     <script src="coop-runtime.js?v=v0.21.28"></script>
-    <script src="game.js?v=v0.21.29"></script>
+    <script src="game.js?v=v0.21.30"></script>
   </body>
 </html>
