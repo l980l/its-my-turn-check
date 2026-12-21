@@ -26,6 +26,7 @@
       beat: $("#beatText"),
       hint: $("#hint"),
       meter: $("#meterFill"),
+      meterTrack: $(".meter"),
       app: $("#app"),
       rewindControls: $("#rewindControls"),
       rewindPrev: $("#rewindPrev"),
@@ -204,7 +205,11 @@
     D = 1,
     last = 0,
     // Where the board canvas starts in #app pixels; the HUD owns the band above it.
-    boardTop = 0;
+    boardTop = 0,
+    // How far above the bottom of #app it ends; on landscape phones the beat meter owns the band below it.
+    boardBottom = 0,
+    // Set by fitBoard on every resize, so size() does not ask matchMedia for each cell it draws.
+    landscapePhone = false;
   const DEV_PASSWORD_HASH = "c4876de490dcf38b74d6c0d4f120cf01126c3d6a3a49b93ec81caae38ea1497e";
   let devUnlocked = sessionStorage.getItem("its-my-turn-dev-unlocked") === "1",
     passwordTarget = "dev",
@@ -1006,14 +1011,23 @@
   // The board starts just below the HUD, so no cell, piece or edge marker is drawn
   // (or tapped) under it, and the player is centred in the space that is left.
   // Rewind and the co-op replay hide the HUD and get the whole screen back.
+  // A landscape phone is too short for a queen's 7 rows at full size, so there the board also
+  // ends above the beat meter and size() shrinks the cells to fit between the two bands.
+  const LANDSCAPE_PHONE = "(max-height: 519px) and (min-width: 561px)";
   function fitBoard(force = false) {
     const bar = ui.xpProgress.getBoundingClientRect(), app = ui.app.getBoundingClientRect();
     let top = ui.app.classList.contains("rewinding") || !bar.height ? 0 : Math.max(0, Math.round(bar.top + bar.height - app.top + 6));
     // A view this short (a co-op DEV split on a phone) would keep almost no board, so its HUD floats over the board as before.
     if (top > app.height * 0.4) top = 0;
-    if (top !== boardTop) {
+    landscapePhone = matchMedia(LANDSCAPE_PHONE).matches;
+    // Co-op hides the meter, so its board runs to the bottom.
+    const meter = ui.meterTrack.getBoundingClientRect(),
+      bottom = top && meter.height && landscapePhone ? Math.max(0, Math.round(app.bottom - meter.top + 6)) : 0;
+    if (top !== boardTop || bottom !== boardBottom) {
       boardTop = top;
+      boardBottom = bottom;
       c.style.setProperty("--board-top", top + "px");
+      c.style.setProperty("--board-bottom", bottom + "px");
     }
     const r = c.getBoundingClientRect();
     if (force || r.width !== W || r.height !== H) resize();
@@ -2725,12 +2739,14 @@
       reach = S.moveReach;
     // Persist the scale selected for the current move set through the move
     // animation; it is refreshed only when the next move set is generated.
-    if (!matchMedia("(max-width:560px)").matches || !reach) return base;
+    if (!(landscapePhone || matchMedia("(max-width:560px)").matches) || !reach) return base;
     // Keep every currently selectable square inside the practical mobile
     // viewport. Long Stride can stack with field/terrain range boosts, so a
     // 70% floor leaves edge moves hidden; 30% is the intentional hard floor.
-    // With the board below the HUD, 56px a side keeps the outer moves clear of the chip row and the ⚙.
-    let fitted = Math.min((W - 28) / (reach.x * 2 + 1.35), (H - (boardTop ? 112 : 156)) / (reach.y * 2 + 1.35));
+    // Portrait: with the board below the HUD, 56px a side keeps the outer moves clear of the chip row and the ⚙.
+    // Landscape: the board already stops at the HUD and the meter, and the ⚙ sits right of the moves.
+    let margin = landscapePhone ? 0 : boardTop ? 112 : 156,
+      fitted = Math.min((W - 28) / (reach.x * 2 + 1.35), (H - margin) / (reach.y * 2 + 1.35));
     return Math.max(base * 0.3, Math.min(base, fitted));
   }
   function pos(x, y) {
