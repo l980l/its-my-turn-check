@@ -54,6 +54,7 @@
       resultScore: $("#resultScore"),
       result: $("#resultText"),
       resultRank: $("#resultRank"),
+      rankRetry: $("#rankRetry"),
       devBar: $("#devBar"),
       devToggle: $("#devToggle"),
       buildVersion: $("#buildVersion"),
@@ -741,23 +742,37 @@
     ui.resultRank.textContent = text;
     ui.resultRank.classList.toggle("muted", muted);
   }
+  // A dropped connection can leave the lookup hanging instead of failing. After this long it
+  // counts as failed, so the retry button shows instead of "확인하는 중…" staying for good.
+  const RANK_LOOKUP_TIMEOUT = 8000;
+  let scoreOffer = 0;
   async function offerScoreSubmission(score) {
+    const call = ++scoreOffer;
+    // A newer lookup, or leaving the result screen, makes this answer stale.
+    const stale = () => call !== scoreOffer || ui.over.classList.contains("hidden");
     ui.scoreSubmit.classList.add("hidden");
+    ui.rankRetry.classList.add("hidden");
     // A 0-point run can never be recorded, so skip the rank estimate ("예상 2위" next to "TOP 10,000 밖").
     if (!(score > 0)) {
       rankLine("0점 기록은 랭킹에 오르지 않습니다.", true);
       ui.scoreStatus.textContent = "적을 잡아 점수를 얻고 다시 도전해보세요.";
       return;
     }
+    rankLine("현재 점수의 순위를 계산하는 중…", true);
     ui.scoreStatus.textContent = "글로벌 랭킹을 확인하는 중…";
+    let timer;
     try {
-      let [rows, cutoff, rank] = await Promise.all([
-          leaderboardTopTen(),
-          leaderboardCutoff(),
-          leaderboardRank(score).catch(() => null),
+      let [rows, cutoff, rank] = await Promise.race([
+          Promise.all([
+            leaderboardTopTen(),
+            leaderboardCutoff(),
+            leaderboardRank(score).catch(() => null),
+          ]),
+          new Promise((_, reject) => (timer = setTimeout(() => reject(new Error("timeout")), RANK_LOOKUP_TIMEOUT))),
         ]),
         topTen = isTopTenScore(score, rows),
         qualifies = score > 0 && (cutoff === null || score > cutoff);
+      if (stale()) return;
       rankLine(rank
         ? rank <= LEADERBOARD_STORE_LIMIT
           ? "현재 점수 기준 예상 " + rank.toLocaleString() + "위"
@@ -782,8 +797,13 @@
         ui.scoreStatus.textContent = "이번 기록은 TOP 10,000 밖입니다. 다시 도전해보세요.";
       }
     } catch (_) {
+      if (stale()) return;
+      // Without the lookup the record form never opens, so offer another try.
       rankLine("현재 점수의 순위를 불러오지 못했습니다.", true);
       ui.scoreStatus.textContent = "";
+      ui.rankRetry.classList.remove("hidden");
+    } finally {
+      clearTimeout(timer);
     }
   }
   async function submitScore() {
@@ -2693,7 +2713,6 @@
       S.kills + "개 처치",
       S.deathReason || "적 기물에게 잡힘",
     ].filter(Boolean).join(" · ");
-    rankLine("현재 점수의 순위를 계산하는 중…", true);
     ui.scoreSubmit.classList.add("hidden");
     ui.scoreName.value = localStorage.getItem("its-my-turn-ranking-name") || "";
     ui.scoreMessage.value = "";
@@ -4226,6 +4245,11 @@
   ui.scoreButton.addEventListener("click", () => {
     localStorage.setItem("its-my-turn-ranking-name", ui.scoreName.value.trim());
     submitScore();
+  });
+  // The button hides while it loads, which drops keyboard focus; give it back if the retry fails too.
+  ui.rankRetry.addEventListener("click", async () => {
+    await offerScoreSubmission(S.finalScore);
+    if (!ui.rankRetry.classList.contains("hidden")) ui.rankRetry.focus();
   });
   // DEV and PRE are developer switches: hidden until the build label is tapped five
   // times within three seconds, or shown at once when this session already unlocked them.

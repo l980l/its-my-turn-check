@@ -982,6 +982,9 @@
     .score-submit textarea { min-height: 66px; resize: vertical; }
     .score-submit button { margin: 3px 0 0; }
     .score-status { min-height: 1.4em; margin: 10px 0 0; color: #ffd166; font-size: 12px; }
+    /* Only after a failed lookup, in place of the status line, which is empty then. */
+    .rank-retry { margin-top: 10px; padding: 10px 16px; font-size: 13px; }
+    .rank-retry.hidden, .score-status:empty { display: none; }
     .leaderboard-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
     .leaderboard-actions button { margin-top: 18px; }
     .secondary-button { border-color: #ffffff44; background: #171a32; color: #dce3ff; box-shadow: none; }
@@ -1184,7 +1187,7 @@
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.30</b> · 2026.12.20</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.31</b> · 2026.12.21</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1311,6 +1314,7 @@
           <h2 class="result-score" id="resultScore">0점</h2>
           <p class="result-text" id="resultText"></p>
           <p class="score-rank muted" id="resultRank">현재 점수의 순위를 계산하는 중…</p>
+          <button class="secondary-button rank-retry hidden" id="rankRetry">순위 다시 불러오기</button>
           <div class="score-submit hidden" id="scoreSubmit">
             <h3 id="scoreSubmitTitle">TOP 10 달성!</h3>
             <p id="scoreSubmitIntro">이 기록을 남기고 한 줄 소감을 적어주세요.</p>
@@ -1354,6 +1358,6 @@
       .coop-replay .hud { display:none !important; }
     </style>
     <script src="coop-runtime.js?v=v0.21.28"></script>
-    <script src="game.js?v=v0.21.30"></script>
+    <script src="game.js?v=v0.21.31"></script>
   </body>
 </html>

@@ -129,7 +129,7 @@ try{
   assert.equal(submits[0].score,Math.round(rawScore*1.75),"the team score carries the mean of rook ×1.5 and king ×2.0");
   assert.equal(await b.ev("document.querySelector('#endScore').textContent"),await b.ev("("+submits[0].score+").toLocaleString()+'점'"),"the team score is the result's headline");
   assert.match(await b.ev("document.querySelector('#endText').textContent"),/^팀 점수 [\d,]+점 × 1\.75 · /,"the result shows the team multiplication");
-  assert.match(await b.ev("document.querySelector('#endText').textContent"),/ · \d+턴 · \d+기 처치$/,"the result counts turns, not waves");
+  assert.match(await b.ev("document.querySelector('#endText').textContent"),/ · \d+턴 · \d+개 처치$/,"the result counts turns, not waves");
   assert.match(await b.ev("document.querySelector('#rankStatus').textContent"),/등록했어요/);assert.equal(await b.ev("document.querySelector('#rankSubmit').disabled"),true);
   await b.ev("document.querySelector('#rankSubmit').disabled=false");await enter(b,"Again");await wait(600);
   assert.equal(JSON.parse(await a.ev("localStorage.getItem('fakeSubmits')")).length,1,"a run is never submitted twice");
