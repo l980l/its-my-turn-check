@@ -35,6 +35,8 @@ for (const trait of all) {
     const before = TraitSystem.atLevel(trait.id, level).rule, after = TraitSystem.atLevel(trait.id, level + 1).rule;
     const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])]
       .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+    // A level that plays like the one before would be a wasted pick (relay Lv. 5 was, before v0.21.33).
+    assert.ok(changed.length, trait.id + " Lv." + level + "→" + (level + 1) + " changes a rule value");
     const note = TraitSystem.changeNote(trait.id, level, level + 1);
     assert.doesNotMatch(note, /undefined|NaN/);
     assert.equal(note ? note.split(" · ").length : 0, changed.length,
@@ -45,6 +47,7 @@ const notes = [
   ["shockwave", 1, "최대 1 → 2기"], ["diagonalBurst", 2, "범위 1 → 2칸"], ["longStride", 1, "상하좌우 이동 +1 추가"],
   ["longStride", 2, "기본 사거리 +1 → +2"], ["chainSpark", 1, "처치 8 → 6회마다 XP"], ["slipstream", 1, "재사용 대기 8 → 7턴"],
   ["guard", 4, "동료 거리 3 → 4칸 · 재사용 대기 8 → 6턴"], ["rally", 2, "동료 거리 5 → 6칸 · 사거리 +1 → +2"], ["relay", 1, "동료 이동 1 → 2회"],
+  ["relay", 4, "동료 이동 3 → 4회"],
 ];
 for (const [id, level, text] of notes) assert.equal(plain(TraitSystem.changeNote(id, level, level + 1)), text, id + " Lv." + level + "→" + (level + 1));
 assert.equal(TraitSystem.changeNote("relay", 3, 3), "", "no change, no note");

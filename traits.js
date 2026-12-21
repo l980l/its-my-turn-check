@@ -89,7 +89,7 @@
     ["pin", "⊗", "핀", "coop", { coop:"pin", reach:[3,4,5,6,8] }],
     ["guard", "⛨", "수호", "coop", { coop:"guard", reach:[2,2,3,3,4], cooldown:[12,10,9,8,6] }],
     ["castling", "⇄", "캐슬링", "coop", { coop:"castling", cooldown:[10,9,8,7,6] }],
-    ["relay", "➶", "릴레이", "coop", { coop:"relay", boost:[1,1,2,2,2], moves:[1,2,2,3,3] }],
+    ["relay", "➶", "릴레이", "coop", { coop:"relay", boost:[1,1,2,2,2], moves:[1,2,2,3,4] }],
   ];
   const SHAPES = { adjacent:"주변", diagonal:"대각선", cross:"상하좌우", forward:"이동 방향 직선", fork:"나이트 위치", forkCross:"나이트 위치와 인접 상하좌우", ring:"바깥 고리", fan:"이동 방향 전방 부채꼴" };
   function levelOf(id, levels) {
