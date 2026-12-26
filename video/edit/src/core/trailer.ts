@@ -20,7 +20,7 @@ export function trailer(clips: Clips): Film {
   f.add("strips", 24, (s) => ["piece-queen", "piece-rook", "piece-bishop", "piece-knight", "piece-king"].map((id, i) => heroTake(clips[id], ...s(i * 4, 24 - i * 4))), { enter: "slash", step: 4, labels: ([["퀸", C.cyan], ["룩", C.gold], ["비숍", C.pink], ["나이트", C.cyan], ["킹", C.gold]] as const).map(([name, color]) => ({ name, color }) as Label) });
   words("처치하면", 4, { color: C.pink });
   words("한 번 더", 4, { color: C.pink, flip: true });
-  f.hit("bleed", "chain", 16, { enter: "flash", pick: /./ });
+  f.hit("bleed", "chain", 16, { enter: "flash", pick: /^chain 8/, align: 0.9, rate: 1.6 });
 
   f.chapter = "traits";
   words("특성을 모아", 8, { color: C.gold, piece: "queen" });
@@ -36,6 +36,7 @@ export function trailer(clips: Clips): Film {
   burst([["boss-rook", "IRON ROOK"], ["boss-bloodQueen", "BLOOD QUEEN"], ["boss-bishop", "VOID BISHOP"], ["boss-checkmateBishop", "CHECKMATE BISHOP"]], 8, { color: C.red, flip: true, align: 0.72, near: 1 });
   // The last boss gets the longest cut: two lines at once, the dodge and the strike.
   f.hit("bleed", "boss-queen", 12, { color: C.gold, enter: "flash", pick: /^kill/, align: 0.9, rate: 1.15, near: 1.3 });
+  f.hit("bleed", "play-mid", 12, { enter: "flash", pick: /^boss down/, align: 0.8, rate: 1.5 });
   burst([["item-judgement", "아이템"], ["terrain-wormhole", "웜홀"], ["risk", "위험한 계약"]], 8, { color: C.pink });
 
   f.chapter = "coop";
@@ -44,6 +45,7 @@ export function trailer(clips: Clips): Film {
   burst([["coop-master-tether", "사슬 번개", 1.6], ["coop-master-resonance", "공명 폭발", 1.8], ["coop-master-pincer", "포위 섬멸", 2.8]], 8, { color: "#5dff9b" }, "band");
 
   f.chapter = "finale";
+  f.hit("bleed", "play-late", 16, { enter: "flash", pick: 12.8, align: 0.8 });
   const rush = ["chain", "boss-rook", "master-shockwave", "coop-master-relay", "syn-forkedEcho", "enemy-split", "item-judgement", "boss-queen", "master-astralCrown", "coop-syn-encircle", "trait-magnet", "boss-bloodQueen", "syn-arcCircuit", "enemy-ember", "master-magnet", "play-late"];
   rush.forEach((id, i) => f.hit("bleed", id, 2, { enter: i % 4 ? "cut" : "flash", rate: 1.2, near: 1.3 }));
   f.hit("bleed", "checkmate", 8, { color: C.red, bgm: "low", pick: /^captured/ });

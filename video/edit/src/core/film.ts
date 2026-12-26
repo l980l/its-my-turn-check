@@ -10,6 +10,8 @@ export type Scene = {
   takes: Take[]; labels: Label[]; cues: Cue[]; title?: string; sub?: string; piece?: string; flip?: boolean; step?: number; steps?: number; crop?: "full" | "board";
   /** Tilt only: a tall window for a centred dialog, or a closer look at one corner (0 to 1 across the picture). */
   tall?: boolean; look?: { x: number; y: number; zoom: number };
+  /** Tilt only: things the camera visits one after another, by mark. x and y are the middle of each, 0 to 1 across the picture. */
+  visit?: { zoom: number; spots: { mark: string; x: number; y: number }[] };
   /** Cinema camera: pushes in at the first mark that matches, so small menu text can be read, and back out at `out`. */
   push?: { zoom: number; in?: string; out?: string };
   /** Full-picture layouts: how far the camera closes in on every hit. Leaves the score and trait slots out while it does. */

@@ -118,11 +118,11 @@ export function features(clips: Clips): Film {
   f.one("cinema", "checkmate", { max: 9, color: C.red, bgm: "low", cues: [{ text: "피할 곳이 없으면, 체크메이트" }] });
   f.one("cinema", "rewind", { max: 11, enter: "tiles", cues: [{ text: "마지막 다섯 수를 되감아 볼 수 있어요" }] });
   f.one("tilt", "result", { tall: true, max: 9, enter: "slash", color: C.gold, title: "결과", cues: [{ text: "순위에 들면 이름과 소감을 남겨요" }] });
-  f.one("tilt", "ranking", { tall: true, max: 9, flip: true, color: C.gold, title: "랭킹", cues: [{ text: "종합, 기물별, 2인 순위를 따로 봐요" }] });
-  f.one("tilt", "codex", { tall: true, max: 10, enter: "slash", color: C.pink, title: "특성 도감", cues: [{ text: "모든 특성을 레벨별로 미리 봐요" }] });
-  f.one("tilt", "howto", { tall: true, max: 9, flip: true, title: "HOW TO PLAY", cues: [{ text: "규칙은 그림으로 알려 줘요" }] });
-  f.one("tilt", "tooltip", { max: 14, rate: 1.6, enter: "slash", color: C.red, title: "정보 보기", cues: [{ text: "마우스를 올리면 바로 설명이 나와요" }] });
-  f.one("tilt", "settings", { look: { x: 1, y: 1, zoom: 1.5 }, max: 11, flip: true, title: "게임 설정", cues: [{ text: "소리와 글자 크기를 입맛대로 바꿔요" }] });
+  f.one("tilt", "ranking", { tall: true, look: { x: 0.5, y: 0.3, zoom: 1.3 }, max: 9, flip: true, color: C.gold, title: "랭킹", cues: [{ text: "종합, 기물별, 2인 순위를 따로 봐요" }] });
+  f.one("tilt", "codex", { tall: true, look: { x: 0.5, y: 0.5, zoom: 1.28 }, max: 10, enter: "slash", color: C.pink, title: "특성 도감", cues: [{ text: "모든 특성을 레벨별로 미리 봐요" }] });
+  f.one("tilt", "howto", { tall: true, look: { x: 0.5, y: 0.4, zoom: 1.2 }, max: 9, flip: true, title: "HOW TO PLAY", cues: [{ text: "규칙은 그림으로 알려 줘요" }] });
+  f.one("tilt", "tooltip", { tall: true, max: 18, rate: 1.4, visit: { zoom: 1.75, spots: [{ mark: "enemy", x: 0.34, y: 0.62 }, { mark: "boss", x: 0.74, y: 0.52 }, { mark: "item", x: 0.68, y: 0.74 }, { mark: "terrain", x: 0.44, y: 0.74 }] }, enter: "slash", color: C.red, title: "정보 보기", cues: [{ text: "마우스를 올리면 바로 설명이 나와요" }] });
+  f.one("tilt", "settings", { look: { x: 1, y: 1, zoom: 2.45 }, max: 11, flip: true, title: "게임 설정", cues: [{ text: "소리와 화면 크기를 입맛대로 바꿔요" }] });
 
   // 여러 기기
   chapter("devices", "ANYWHERE", "PC에서도, 폰에서도", "pawn", C.cyan, "tiles");

@@ -203,11 +203,21 @@ const Duo: React.FC<P> = ({ scene, clips }) => {
     <div style={{ position: "absolute", left: 80, top: 952, height: 116, display: "flex", alignItems: "center" }}><Caption cues={scene.cues} frames={cueFrames(scene.cues, clip, scene.takes)} color={scene.color} /></div>
   </AbsoluteFill>;
 };
+/** Goes from one spot to the next, arriving just after each mark. Starts on the whole picture. */
+const useVisit = (scene: Scene, clip: Clip, take: Take, aspect: number) => {
+  const f = useCurrentFrame() - take.at, visit = scene.visit; if (!visit) return scene.look;
+  const marks = takeMarks(clip, take), ease = (v: number) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
+  let x = 0.5, y = 0.5, zoom = 1;
+  visit.spots.forEach((s) => { const m = marks.find((k) => k.name === s.mark); if (!m) return; const t = ease((f - m.frame + 24) / 30); x = mix(x, s.x, t); y = mix(y, s.y, t); zoom = mix(zoom, visit.zoom, t); });
+  // From the middle of the window to its place between the two edges.
+  const w = Math.min(clip.width, clip.height * aspect) / zoom, h = w / aspect, place = (c: number, size: number, full: number) => (full - size < 1 ? 0.5 : clamp((c * full - size / 2) / (full - size), 0, 1));
+  return { zoom, x: place(x, w, clip.width), y: place(y, h, clip.height) };
+};
 // Menus float at an angle, so still screens keep some movement.
 const Tilt: React.FC<P> = ({ scene, clips }) => {
-  const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], e = useIn(0, 24), t = useIn(6, 18), s = scene.flip ? -1 : 1, turn = s * (mix(34, 9, e) - (f / scene.dur) * 6), title = scene.title!, w = scene.tall ? 1080 : 1240, h = scene.tall ? 960 : 698, space = 1920 - w - 40 - 50 - 50;
+  const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], e = useIn(0, 24), t = useIn(6, 18), s = scene.flip ? -1 : 1, turn = s * (mix(34, 9, e) - (f / scene.dur) * 6), title = scene.title!, w = scene.tall ? 1080 : 1240, h = scene.tall ? 960 : 698, space = 1920 - w - 40 - 50 - 50, look = useVisit(scene, clip, take, w / h);
   return <AbsoluteFill><Floor color={scene.color} opacity={0.26} speed={1} />
-    <div style={{ position: "absolute", left: scene.flip ? 1920 - 40 - w : 40, top: (1080 - h) / 2, width: w, height: h, perspective: 2000 }}><Frame color={scene.color} w={w} h={h} style={{ transform: `rotateY(${turn}deg) rotateX(2deg) translateX(${-s * (1 - e) * 300}px)`, opacity: e }}><ClipView clip={clip} take={take} w={w} h={h} zoom={scene.look?.zoom} look={scene.look} /></Frame></div>
+    <div style={{ position: "absolute", left: scene.flip ? 1920 - 40 - w : 40, top: (1080 - h) / 2, width: w, height: h, perspective: 2000 }}><Frame color={scene.color} w={w} h={h} style={{ transform: `rotateY(${turn}deg) rotateX(2deg) translateX(${-s * (1 - e) * 300}px)`, opacity: e }}><ClipView clip={clip} take={take} w={w} h={h} zoom={look?.zoom} look={look} /></Frame></div>
     <div style={{ position: "absolute", left: scene.flip ? 50 : w + 90, top: 0, bottom: 0, width: space, display: "flex", flexDirection: "column", justifyContent: "center", gap: 30, opacity: t, transform: `translateY(${(1 - t) * 70}px)` }}>
       <Text size={fit(title, space, 150)} color={scene.color} glow={scene.color + "88"}>{title}</Text>
       <Caption cues={scene.cues} frames={cueFrames(scene.cues, clip, scene.takes)} color={scene.color} size={scene.tall ? 64 : 58} align="left" width={space} />
