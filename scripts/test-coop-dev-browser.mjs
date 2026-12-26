@@ -25,7 +25,7 @@ const ev = async expression => {
 };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function click(selector) {
-  const pos = await ev(`(()=>{const e=document.querySelector('${selector}');e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e};})()`);
+  const pos = await ev(`(()=>{const e=document.querySelector('${selector}');e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};})()`);
   assert.ok(pos.hit, "click target is visible: " + selector);
   await send("Input.dispatchMouseEvent", { type: "mousePressed", x: pos.x, y: pos.y, button: "left", clickCount: 1 });
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pos.x, y: pos.y, button: "left", clickCount: 1 });
@@ -116,7 +116,7 @@ try {
     const panels = await ev(`[...document.querySelectorAll('#boardViews iframe')].map(f=>{const d=f.contentDocument,p=d.querySelector('#upgradeScreen .panel');if(d.querySelector('#upgradeScreen').classList.contains('hidden'))return null;const b=p.getBoundingClientRect();return{over:p.scrollHeight-p.clientHeight,cards:[...p.querySelectorAll('.upgrade-choice')].filter(c=>c.offsetParent).map(c=>{const r=c.getBoundingClientRect();return r.top>=b.top-0.5&&r.bottom<=b.bottom+0.5})}}).filter(Boolean)`);
     assert.ok(panels.length > 0);
     for (const p of panels) assert.ok(p.over <= 1 && p.cards.every(Boolean), width + "x" + height + " reward panel fits its split half: " + JSON.stringify(p));
-    await click("#leaveButton");
+    await click("#menuButton"); await click("#leaveButton");
     assert.equal(await ev("document.querySelector('#coopApp').dataset.screen"), "lobby");
     assert.equal(await ev("window.channelCalls"), 0);
   }

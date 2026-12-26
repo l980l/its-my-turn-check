@@ -2,22 +2,20 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#08091a" />
     <title>It's My Turn… Check! — Co-op Alpha</title>
     <link rel="preload" as="font" href="assets/fonts/Bungee-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="font" href="assets/fonts/GowunBatang-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" type="image/webp" />
-    <link rel="stylesheet" href="coop.css?v=v0.21.35" />
-    <script src="ui-scale.js?v=v0.21.19"></script>
+    <link rel="stylesheet" href="coop.css?v=v0.21.37" />
+    <script src="ui-scale.js?v=v0.21.37"></script>
   </head>
   <body>
     <main id="coopApp" data-screen="lobby">
       <header>
         <a href="index.html" class="back">← 메인으로</a>
         <div class="mode-label"><strong>CO-OP ALPHA</strong></div>
-        <div id="netStatus" class="net-status" role="status" aria-label="연결 상태" hidden><i></i><span>측정 중</span></div>
-        <button id="leaveButton" class="ghost" hidden>나가기</button>
       </header>
       <section id="lobby" class="screen">
         <div class="lobby-content">
@@ -31,7 +29,7 @@
           <p id="lobbyStatus" class="status" role="status" aria-live="polite"></p>
         </div>
         <button id="devButton" class="ghost lobby-dev" type="button">DEV</button>
-        <p class="build-version">BUILD <b>v0.21.36</b> · CO-OP ALPHA</p>
+        <p class="build-version">BUILD <b>v0.21.37</b> · CO-OP ALPHA</p>
       </section>
       <dialog id="joinDialog" class="coop-dialog" aria-labelledby="joinTitle">
         <button id="joinClose" class="dialog-close" type="button" aria-label="초대 코드 입력 닫기">×</button>
@@ -79,20 +77,32 @@
         </div>
       </dialog>
       <section id="gameScreen" class="screen hidden">
-        <div class="matchbar">
-          <div><small>초대 코드</small><b id="roomCode">------</b><button id="copyButton" class="copy">COPY</button></div>
-          <div class="timer"><small id="phaseText">WAITING</small><progress id="timerText" max="100" value="0" aria-label="이동 선택 차례"></progress></div>
-          <div><small>팀 점수</small><b id="scoreText">0</b></div>
-        </div>
+        <div class="stage">
         <div id="boardViews" class="board-views">
           <iframe id="coopFrame0" src="index.html?coop=1" title="플레이어 1 게임 시점"></iframe>
           <iframe id="coopFrame1" src="index.html?coop=1" title="플레이어 2 게임 시점"></iframe>
         </div>
-        <div class="match-actions">
+        <div class="turn-line">
+          <small id="phaseText">WAITING</small><progress id="timerText" max="100" value="0" aria-label="이동 선택 차례"></progress>
           <div id="actionHint" class="action-hint">방 참가자를 기다리는 중입니다.</div>
-          <button id="cameraButton" class="ghost" type="button" disabled>동료 보기</button>
-          <button id="reviewDeathButton" class="ghost" type="button" hidden>사망 직전 10수</button>
-          <button id="autoButton" class="ghost" type="button" aria-pressed="false" aria-label="내 기물 자동 플레이">AUTO OFF</button>
+        </div>
+        <ol class="chat-log" id="chatLog" aria-label="채팅" aria-live="polite"></ol>
+        <button id="cameraButton" class="corner corner-left" type="button" disabled>동료 보기</button>
+        <button id="menuButton" class="corner corner-right" type="button" aria-label="채팅과 방 메뉴" aria-expanded="false" aria-controls="roomPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><i></i></button>
+        <div id="roomPanel" class="room-panel" role="group" aria-label="채팅과 방 메뉴" hidden>
+          <div class="chat" id="chat">
+            <p class="chat-note" id="chatNote" role="status"></p>
+            <form class="chat-form" id="chatForm" autocomplete="off">
+              <input id="chatInput" maxlength="60" placeholder="동료에게 메시지 (60자)" aria-label="채팅 메시지" enterkeyhint="send" />
+              <button class="ghost" type="submit">보내기</button>
+            </form>
+          </div>
+          <div class="room-row"><small>초대 코드</small><b id="roomCode">------</b><button id="copyButton" class="copy ghost" type="button">COPY</button><div id="netStatus" class="net-status" role="status" aria-label="연결 상태" hidden><i></i><span>측정 중</span></div></div>
+          <div class="room-row room-buttons">
+            <button id="reviewDeathButton" class="ghost" type="button" hidden>사망 직전 10수</button>
+            <button id="autoButton" class="ghost" type="button" aria-pressed="false" aria-label="내 기물 자동 플레이">AUTO OFF</button>
+            <button id="leaveButton" class="ghost" type="button">나가기</button>
+          </div>
         </div>
         <div id="pickScreen" class="pick-screen" hidden>
           <div class="solo-panel pick-panel" role="dialog" aria-labelledby="pickTitle">
@@ -103,18 +113,10 @@
             <div id="pickList" class="pick-list" role="group" aria-label="시작 기물"></div>
             <ul id="pickPlayers" class="pick-players" aria-live="polite"></ul>
             <p id="pickStatus" class="pick-status" role="status"></p>
-            <div class="result-actions"><button id="pickReady" class="primary-button" type="button" disabled>준비</button></div>
+            <div class="result-actions"><button id="pickLeave" class="secondary-button" type="button">나가기</button><button id="pickReady" class="primary-button" type="button" disabled>준비</button></div>
           </div>
         </div>
-        <div class="chat" id="chat">
-          <ol class="chat-log" id="chatLog" aria-label="채팅" aria-live="polite"></ol>
-          <p class="chat-note" id="chatNote" role="status"></p>
-          <form class="chat-form" id="chatForm" autocomplete="off">
-            <input id="chatInput" maxlength="60" placeholder="동료에게 메시지 (60자)" aria-label="채팅 메시지" enterkeyhint="send" />
-            <button class="ghost" type="submit">보내기</button>
-          </form>
         </div>
-        <div class="legend"><i class="mine"></i>내 기물 <i class="ally"></i>동료 (초록 테두리) · 공격 시 추가 행동</div>
         <aside id="devTools" class="dev-tools" aria-label="로컬 코옵 개발 도구" hidden>
           <div class="dev-heading"><strong>LOCAL DEV</strong><button id="devToolsToggle" class="ghost" type="button" aria-expanded="true" aria-controls="devControls">도구 숨기기</button></div>
           <div id="devControls" class="dev-controls">
@@ -168,6 +170,6 @@
     </main>
     <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
     <script src="coop-session.js?v=v0.21.23"></script>
-    <script src="coop.js?v=v0.21.35"></script>
+    <script src="coop.js?v=v0.21.37"></script>
   </body>
 </html>

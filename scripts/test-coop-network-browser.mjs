@@ -32,7 +32,7 @@ try{
   await a.ev("document.querySelector('#hostButton').click()");
   for(let n=0;n<100&&!/^[A-Z2-9]{6}$/.test(await a.ev("document.querySelector('#roomCode').textContent"));n++)await wait(50);
   const code=await a.ev("document.querySelector('#roomCode').textContent");assert.match(code,/^[A-Z2-9]{6}$/);
-  // The picker covers the match bar, so the host still needs the code inside it.
+  // The picker covers the room panel, so the host still needs the code inside it.
   const pickRoom=await a.ev("(()=>{const b=document.querySelector('#pickRoomCode'),r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {text:b.textContent,shown:!document.querySelector('#pickScreen').hidden,top:hit===b||b.contains(hit)}})()");
   assert.deepEqual(pickRoom,{text:code,shown:true,top:true},"the waiting host sees the room code on the piece picker");
   await b.ev(`document.querySelector('#roomInput').value=${JSON.stringify(code)};document.querySelector('#joinForm').requestSubmit()`);
@@ -73,10 +73,10 @@ try{
   for(let i=1;i<=6;i++)await say(a,"도배"+i);await wait(300);
   assert.equal((await chatLog(b)).at(-1),"P1도배5","the sixth message in 10 s is not sent");assert.equal((await chatLog(a)).at(-1),"나도배5");
   assert.equal(await draft(a),"도배6","a blocked message stays in the input");assert.match(await note(a),/잠시 후 다시/,"the sender is told to wait");
-  // The partner's turn has the longest usual hint, which leaves the chat the least room in landscape.
+  await a.ev("document.querySelector('#menuButton').click()");
   for(const [width,height] of [[390,844],[320,568],[844,390],[740,360]]){
     await a.cmd("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:true});await wait(200);
-    assert.equal(await a.ev("(()=>{const e=document.querySelector('#chatNote'),f=document.querySelector('#chatForm'),h=document.querySelector('#actionHint'),hint=h.textContent;h.textContent='P2 차례 · 칸을 누르면 이동을 추천해요';f.scrollIntoView({block:'nearest'});const n=e.getBoundingClientRect(),i=f.getBoundingClientRect(),seen=n.height>0&&n.bottom<=i.top&&[n.left+2,n.right-2].every(x=>document.elementFromPoint(x,(n.top+n.bottom)/2)===e);h.textContent=hint;return seen})()"),true,"the notice is visible above the input at "+width+"x"+height);
+    assert.equal(await a.ev("(()=>{const e=document.querySelector('#chatNote'),f=document.querySelector('#chatForm');f.scrollIntoView({block:'nearest'});const n=e.getBoundingClientRect(),i=f.getBoundingClientRect(),seen=n.height>0&&n.bottom<=i.top&&[n.left+2,n.right-2].every(x=>document.elementFromPoint(x,(n.top+n.bottom)/2)===e);return seen})()"),true,"the notice is visible above the input at "+width+"x"+height);
   }
   await a.cmd("Emulation.clearDeviceMetricsOverride");
   await later(a,10000);await say(a,"도배6");await wait(300);
@@ -87,9 +87,9 @@ try{
   // Record every status line: each player's own move reads as "내 기물", never as watching P1/P2.
   const watchHints=p=>p.ev("(()=>{window.__hints=new Set();new MutationObserver(()=>window.__hints.add(document.querySelector('#actionHint').textContent+' | '+document.querySelector('#phaseText').textContent)).observe(document.querySelector('#gameScreen'),{subtree:true,childList:true,characterData:true})})()");
   await watchHints(a);await watchHints(b);
-  // Online AUTO is a DEV tool: hidden for players, shown only after the DEV password and five quick taps on CO-OP ALPHA.
+  // Online AUTO is a DEV tool: hidden for players, shown only after the DEV password and five quick taps on the connection badge.
   const autoShown=p=>p.ev("!document.querySelector('#autoButton').hidden");
-  const tapLabel=p=>p.ev("(()=>{for(let i=0;i<5;i++)document.querySelector('.mode-label').click()})()");
+  const tapLabel=p=>p.ev("(()=>{for(let i=0;i<5;i++)document.querySelector('#netStatus').click()})()");
   assert.equal(await autoShown(a),false,"players do not see AUTO");assert.equal(await autoShown(b),false);
   await tapLabel(b);assert.equal(await autoShown(b),false,"taps without the DEV password do nothing");
   await a.ev("sessionStorage.setItem('its-my-turn-dev-unlocked','1')");assert.equal(await autoShown(a),false,"unlocked DEV still starts hidden");
