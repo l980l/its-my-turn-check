@@ -303,7 +303,7 @@ const End: React.FC<P> = ({ scene }) => {
     <div style={{ position: "absolute", left: 800, top: 170, width: 1060 }}>
       <div style={{ opacity: a, transform: `translateX(${(1 - a) * 140}px)` }}><Text size={84} glow={C.cyan}>IT’S MY TURN…</Text><Text size={196} glow={C.pink} style={{ marginTop: 6 }}>CHECK!</Text></div>
       <div style={{ opacity: b, marginTop: 76, transform: `translateY(${(1 - b) * 50}px)` }}><Text size={92} color={C.gold} style={{ whiteSpace: "nowrap" }}>{scene.title!}</Text></div>
-      <div style={{ opacity: c, marginTop: 44, padding: "20px 0 26px", width: 1060, background: C.cyan, boxShadow: `0 0 60px ${C.cyan}66`, textAlign: "center", clipPath: `inset(-80px ${(1 - c) * 100}% -80px 0)` }}><div style={{ fontFamily: "'Film Gowun'", fontSize: 59, color: C.bg, WebkitTextStroke: `1.6px ${C.bg}`, whiteSpace: "nowrap" }}>{scene.sub}</div></div>
+      <div style={{ opacity: c, marginTop: 44, padding: "20px 0 26px", width: 1060, background: C.cyan, boxShadow: `0 0 60px ${C.cyan}66`, textAlign: "center", clipPath: `inset(-80px ${(1 - c) * 100}% -80px 0)` }}><div style={{ fontFamily: "Menlo, monospace", fontSize: 50, fontWeight: 700, color: C.bg, whiteSpace: "nowrap" }}>{scene.sub}</div></div>
     </div>
     <AbsoluteFill style={{ background: "#000", opacity: out }} />
   </AbsoluteFill>;

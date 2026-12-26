@@ -37,7 +37,7 @@ export async function build() {
   const hash = createHash("sha256").update(DIR); for (const f of [...files, shots].sort()) if (statSync(f).isFile()) hash.update(f).update(readFileSync(f));
   const outDir = path.join(EDIT, "out/bundle-" + hash.digest("hex").slice(0, 12)); if (existsSync(path.join(outDir, "done"))) return outDir;
   mkdirSync(path.join(EDIT, "out"), { recursive: true });
-  for (const old of readdirSync(path.join(EDIT, "out"))) if (old.startsWith("bundle-")) rmSync(path.join(EDIT, "out", old), { recursive: true, force: true });
+  for (const old of readdirSync(path.join(EDIT, "out"))) if (old.startsWith("bundle-") && Date.now() - statSync(path.join(EDIT, "out", old)).mtimeMs > 864e5) rmSync(path.join(EDIT, "out", old), { recursive: true, force: true }); // a newer one may still be feeding a render
   const { bundle } = await import("@remotion/bundler");
   await bundle({ entryPoint: path.join(EDIT, "src/index.ts"), outDir, publicDir: DIR, symlinkPublicDir: true, rspack: true, onProgress: () => {} }); writeFileSync(path.join(outDir, "done"), ""); return outDir;
 }

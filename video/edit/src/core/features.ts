@@ -33,7 +33,7 @@ export function features(clips: Clips): Film {
   chapter("traits", "TRAITS", "특성", "knight", C.pink, "tiles");
   f.one("cinema", "cards", { max: 13, color: C.pink, push: { zoom: 1.22, in: "levelup|open", out: "pick" }, cues: [{ text: "세 장을 비교하고 하나를 골라요" }, { text: "돋보기를 누르면 자세한 설명이 나와요", mark: "detail" }, { text: "마음에 안 들면 다시 뽑아요", mark: "reroll" }] });
   f.turns("accordion", ["trait-shockwave", "trait-crossCheck", "trait-diagonalBurst"], { max: 8, enter: "slash", labels: [
-    trait("충격파", "두 칸 넘게 달려가 잡으면 주변까지"), trait("십자 타격", "잡은 자리에서 상하좌우로", C.gold), trait("대각 파동", "잡은 자리에서 대각선으로", C.pink)] });
+    trait("충격파", "두 칸 이상 달려가 잡으면 주변까지"), trait("십자 타격", "잡은 자리에서 상하좌우로", C.gold), trait("대각 파동", "잡은 자리에서 대각선으로", C.pink)] });
   f.one("board", "trait-magnet", { max: 9, enter: "flash", color: C.pink, title: "자력 충격", labels: [trait("자력 충격", "")], cues: [{ text: "주변에서 약한 적부터 때려요" }] });
   f.one("board", "trait-fork", { max: 9, flip: true, color: C.cyan, title: "기사의 일격", labels: [trait("기사의 일격", "")], cues: [{ text: "나이트가 닿는 칸까지 때려요" }] });
   f.turns("accordion", ["trait-echoBlade", "trait-echoMonarch", "trait-astralCrown"], { max: 8, enter: "tiles", labels: [

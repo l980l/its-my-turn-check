@@ -11,7 +11,7 @@ export function trailer(clips: Clips): Film {
 
   f.chapter = "hook";
   words("한 수 두면", 8, { piece: "knight", bgm: "low" });
-  words("적도 한 수 온다", 8, { piece: "rook", color: C.red, bgm: "low", flip: true });
+  words("적도 한 수 둔다", 8, { piece: "rook", color: C.red, bgm: "low", flip: true });
   f.hit("bleed", "turn-cycle", 8, { enter: "flash" });
   f.hit("bleed", "play-early", 8, { rate: 1.5 });
   f.add("title", 16, () => [], { enter: "flash" });
