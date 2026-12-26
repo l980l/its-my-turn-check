@@ -125,14 +125,20 @@ const pawn=(x,y,hp=1)=>({x,y,type:"pawn",face:{x:0,y:1},hp,maxHp:hp,enemyTraits:
   const {h,e,S}=setup();S.enemies=[pawn(5,1)];e.roster[1].alive=false;e.roster[1].deathReason="PAWN에게 잡힘";e.turns[1].grace=0;
   const before={piece:e.roster[1].piece,rank:e.roster[1].rank};
   e.debug("xp",null,0);assert.equal(e.pending().slot,0);assert.equal(S.upgradeMode,"revive");
-  assert.equal(S.upgradeOptions[0].kind,"revive");assert.match(h.elements.get("#upgradeTitle").textContent,/P2/);
+  assert.equal(S.upgradeOptions[0].kind,"revive");assert.equal(h.elements.get("#upgradeTitle").textContent,"P2를 살릴까요?");
   h.advance(700);const rank=e.roster[0].rank,r=e.choose(0,0,"upgrade");
-  assert.equal(r.pending,false);assert.equal(e.roster[1].alive,true);assert.equal(e.roster[1].deathReason,undefined);
+  assert.equal(r.pending,false);assert.equal(h.elements.get("#hint").textContent,"P2가 돌아왔습니다.");assert.equal(e.roster[1].alive,true);assert.equal(e.roster[1].deathReason,undefined);
   assert.equal(Math.max(Math.abs(e.roster[1].x-e.roster[0].x),Math.abs(e.roster[1].y-e.roster[0].y)),1,"revived next to the survivor");
   assert.ok(!(e.roster[1].x===5&&e.roster[1].y===1),"never revived onto an enemy");
   assert.equal(e.roster[1].piece,before.piece,"revived ally keeps its piece");assert.equal(e.roster[1].rank,e.roster[0].rank,"and shares the team level");
   assert.equal(e.turns[1].grace,2,"revived ally is briefly uncapturable");assert.equal(e.roster[0].rank,rank+1,"the level still counts");
   S.enemies=[pawn(e.roster[1].x,e.roster[1].y+1)];e.turns[0].grace=5;e.enemyTurn();assert.equal(e.roster[1].alive,true,"grace protects right after revive");
+}
+{
+  // P1 ends in a consonant when read aloud, P2 in a vowel, so their particles differ.
+  const {h,e,S}=setup();S.enemies=[];e.roster[0].alive=false;e.debug("xp",null,1);
+  assert.equal(h.elements.get("#upgradeTitle").textContent,"P1을 살릴까요?");
+  h.advance(700);e.choose(1,0,"upgrade");assert.equal(h.elements.get("#hint").textContent,"P1이 돌아왔습니다.");
 }
 {
   const {h,e,S}=setup();S.enemies=[];e.roster[1].alive=false;e.debug("xp",null,0);
@@ -145,7 +151,7 @@ const pawn=(x,y,hp=1)=>({x,y,type:"pawn",face:{x:0,y:1},hp,maxHp:hp,enemyTraits:
   const {h,e,S}=setup();S.enemies=[];S.wave=10;e.roster[1].alive=false;e.debug("xp",null,0);h.advance(700);e.choose(0,0,"upgrade");
   assert.equal(e.roster[1].alive,true);e.roster[1].alive=false;S.wave=10+e.balance.reviveCooldown-1;
   e.debug("xp",null,0);h.advance(700);assert.notEqual(S.upgradeMode,"revive","no revive during the cooldown");
-  assert.match(h.elements.get("#hint").textContent,/P2 부활까지 1웨이브/);assert.equal(e.reviveAlly(),null);
+  assert.match(h.elements.get("#hint").textContent,/P2 부활까지 1턴 /);assert.equal(e.reviveAlly(),null);
   e.choose(0,0,"upgrade");S.wave++;e.debug("xp",null,0);assert.equal(S.upgradeMode,"revive","offered again once the cooldown ends");
 }
 {

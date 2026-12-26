@@ -61,6 +61,14 @@ e.present({ view: 1 });
 assert.ok(!shown(), "then it closes");
 assert.ok(!ui.choices[0].classList.contains("coop-picked"));
 
+// The other way round the note names P2, whose particle differs.
+session.debug("xp", null, 1);
+assert.equal(e.pending().slot, 1);
+e.present({ view: 0 });
+assert.match(ui.coopRewardNote.textContent, /^P2가 고르는 중/);
+h.advance(700);
+assert.equal(session.choose(1, 0, "upgrade"), true);
+
 // A recommendation is refused outside a reward choice.
 assert.equal(session.recommend(1, 0), false);
 assert.equal(Session.create(e).recommend(1, 0), false);

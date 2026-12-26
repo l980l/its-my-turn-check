@@ -91,6 +91,16 @@ try {
       const [top, bar] = await p.ev("[document.querySelector('#game').getBoundingClientRect().top, document.querySelector('.xp-track').getBoundingClientRect().bottom]");
       assert.ok(top >= bar && top - bar < 12, name + ": a taller HUD pushes the board down (" + top + " vs " + bar + ")");
       await p.ev("document.querySelector('.xp-progress').style.paddingTop=''");
+      await wait(200);
+      // A status chip resizes the board after that frame was drawn, and resizing a canvas clears it.
+      // This observer runs right after the game's own, so it sees the pixels the browser is about to paint.
+      const frames = await p.ev(`(async()=>{const {S}=window.__hud,canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),seen=[],
+        rest=()=>new Promise(r=>setTimeout(r,200));let height=canvas.height;
+        const watch=new ResizeObserver(()=>{if(canvas.height===height)return;height=canvas.height;
+          seen.push(ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v>0));});
+        watch.observe(document.querySelector(".hud"));S.grace=S.riskBeats=0;await rest();seen.length=0;
+        S.riskBeats=5;await rest();S.riskBeats=0;await rest();watch.disconnect();return seen})()`);
+      assert.deepEqual(frames, [true, true], name + ": the board is never painted blank when a status chip appears or goes");
     }
     if (name === "phone 390") {
       // Long Stride plus range boosts: a 7-row reach shrinks cells only as far as the board below the HUD needs.
@@ -103,7 +113,7 @@ try {
     assert.deepEqual(p.errors, [], name + ": no page errors");
     await p.close();
   }
-  console.log("PASS HUD layout: board below the HUD band (and above the beat meter on landscape phones), every queen move whole on the board and clear of HUD controls, 44px trait slots, long reaches fit, meter clear of ⚙ · " + cellSizes.join(" · "));
+  console.log("PASS HUD layout: board below the HUD band (and above the beat meter on landscape phones), every queen move whole on the board and clear of HUD controls, 44px trait slots, long reaches fit, meter clear of ⚙, no blank board when chips change · " + cellSizes.join(" · "));
 } catch (error) {
   console.error(error); await closeTabs(); process.exit(1);
 }
