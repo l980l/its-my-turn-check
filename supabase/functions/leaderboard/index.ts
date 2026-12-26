@@ -1,10 +1,11 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const url = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const tokenSecret = Deno.env.get("RUN_TOKEN_SECRET")!;
 const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 
+const startsPerMinute = 120;
 const allowedOrigins = new Set([
   "https://l980l.github.io",
   "http://localhost:3000",
@@ -56,6 +57,12 @@ Deno.serve(async (request) => {
   try { body = await request.json(); } catch { return reply(origin, { error: "Invalid request" }, 400); }
 
   if (body.action === "start") {
+    // Every score needs its own ticket, so this one cap bounds both tables. It is shared by
+    // all players: far above real traffic, and the game retries a refused ticket by itself.
+    const { count, error: countError } = await admin.from("game_runs").select("id", { count: "exact", head: true })
+      .gte("created_at", new Date(Date.now() - 60000).toISOString());
+    if (countError) return reply(origin, { error: "Could not start a verified run" }, 500);
+    if ((count ?? 0) >= startsPerMinute) return reply(origin, { error: "Too many runs, try again shortly" }, 429);
     const { data: run, error } = await admin
       .from("game_runs")
       .insert({ created_at: new Date().toISOString(), mode: body.mode === "coop" ? "coop" : "solo" })
@@ -86,10 +93,19 @@ Deno.serve(async (request) => {
   const maxScore = Math.floor(Math.max(5000, seconds * 1500) * multiplier);
   if ((score as number) > maxScore) return reply(origin, { error: "Score exceeds this run's verified time limit" }, 422);
 
+  // Claim the ticket before saving: of several submissions sent at once, only one finds it free.
+  const { data: claimed, error: claimError } = await admin.from("game_runs").update({ claimed_at: new Date().toISOString(), submitted_score: score })
+    .eq("id", run.id).is("claimed_at", null).select("id");
+  if (claimError) return reply(origin, { error: "Could not save score" }, 500);
+  if (!claimed?.length) return reply(origin, { error: "This run has already expired" }, 403);
+
   const { error: insertError } = coop
     ? await admin.from("coop_leaderboard").insert({ name1: (names as string[])[0].trim(), name2: (names as string[])[1].trim(), piece1: pieceOf((teamPieces as unknown[])?.[0]), piece2: pieceOf((teamPieces as unknown[])?.[1]), score, wave })
     : await admin.from("leaderboard").insert({ name: (name as string).trim(), piece: pieceOf(piece), score, message: String(message).trim() });
-  if (insertError) return reply(origin, { error: "Could not save score" }, 500);
-  await admin.from("game_runs").update({ claimed_at: new Date().toISOString(), submitted_score: score }).eq("id", run.id);
+  if (insertError) {
+    // Free the ticket again so the player can retry.
+    await admin.from("game_runs").update({ claimed_at: null, submitted_score: null }).eq("id", run.id);
+    return reply(origin, { error: "Could not save score" }, 500);
+  }
   return reply(origin, { ok: true });
 });

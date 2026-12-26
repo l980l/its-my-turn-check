@@ -2543,7 +2543,9 @@
         description = "현재 Lv. " + current + " — " + TraitSystem.atLevel(option.id, current).desc +
           "\n→ Lv. " + option.level + " — " + option.desc;
       }
-      button.querySelector("b").innerHTML = isTrait ? traitIcon(option.id) : icon;
+      // In co-op the options come from the partner's device, so their text never becomes HTML.
+      if (isTrait) button.querySelector("b").innerHTML = traitIcon(option.id);
+      else button.querySelector("b").textContent = icon;
       button.querySelector("strong").textContent = name;
       if (isTrait) button.dataset.level = String(option.level);
       else delete button.dataset.level;
