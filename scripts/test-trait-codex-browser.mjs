@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 const base = process.argv[2] || "http://localhost:8000";
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const pages = await (await fetch("http://127.0.0.1:9225/json/list")).json();
-const ws = new WebSocket(pages.find(p => p.type === "page").webSocketDebuggerUrl);
+// Its own tab: a tab left over from another run can carry that run's emulation and state.
+const target = await (await fetch("http://127.0.0.1:9225/json/new?about:blank", { method: "PUT" })).json();
+const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise(r => ws.addEventListener("open", r, { once: true }));
 let serial = 0; const pending = new Map();
 ws.addEventListener("message", e => { const m = JSON.parse(e.data); if (m.id) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(new Error(JSON.stringify(m.error))) : p.resolve(m.result); } });
@@ -29,4 +30,4 @@ try {
     }
   }
   console.log("PASS 5 viewports × Lv. 1–5: trait codex text stays inside every entry.");
-} finally { ws.close(); }
+} finally { ws.close(); await fetch("http://127.0.0.1:9225/json/close/" + target.id).catch(() => {}); }

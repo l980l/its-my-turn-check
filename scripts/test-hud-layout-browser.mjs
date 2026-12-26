@@ -10,11 +10,15 @@ const base = process.argv[2] || "http://localhost:8000";
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const BOOT = "  reset();\n  requestAnimationFrame(tick);";
 
+// Every tab this run opened, closed at the end even when a check fails.
+const tabs = [];
+const closeTabs = () => Promise.all(tabs.map(id => fetch("http://127.0.0.1:9225/json/close/" + id).catch(() => {})));
+
 async function page(width, height, mobile) {
   const browser = await (await fetch("http://127.0.0.1:9225/json/version")).json();
   const control = new WebSocket(browser.webSocketDebuggerUrl); await new Promise(r => control.onopen = r);
   const created = await new Promise(resolve => { control.onmessage = e => resolve(JSON.parse(e.data).result); control.send(JSON.stringify({ id: 1, method: "Target.createTarget", params: { url: "about:blank", newWindow: true } })); });
-  control.close();
+  control.close(); tabs.push(created.targetId);
   const target = (await (await fetch("http://127.0.0.1:9225/json/list")).json()).find(p => p.id === created.targetId);
   const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
   let id = 0; const pending = new Map(), errors = [];
@@ -101,6 +105,6 @@ try {
   }
   console.log("PASS HUD layout: board below the HUD band (and above the beat meter on landscape phones), every queen move whole on the board and clear of HUD controls, 44px trait slots, long reaches fit, meter clear of ⚙ · " + cellSizes.join(" · "));
 } catch (error) {
-  console.error(error); process.exit(1);
+  console.error(error); await closeTabs(); process.exit(1);
 }
 process.exit(0);

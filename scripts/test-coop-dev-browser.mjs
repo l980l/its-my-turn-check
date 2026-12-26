@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 const base = process.argv[2] || "http://localhost:8000";
-const pages = await (await fetch("http://127.0.0.1:9225/json/list")).json();
-const ws = new WebSocket(pages.find(p => p.type === "page").webSocketDebuggerUrl);
+// Its own tab: a tab left over from another run can carry that run's emulation and state.
+const target = await (await fetch("http://127.0.0.1:9225/json/new?about:blank", { method: "PUT" })).json();
+const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise(resolve => ws.addEventListener("open", resolve, { once: true }));
 let serial = 0;
 const pending = new Map(), errors = [], records = [];
@@ -123,4 +124,4 @@ try {
   const hashes = Object.fromEntries(["coop.js","coop.html","coop.css","scripts/test-coop-dev-browser.mjs"].map(file=>[file,createHash("sha256").update(fs.readFileSync(file)).digest("hex")]));
   fs.writeFileSync("/tmp/coop-dev-browser-results.json", JSON.stringify({ timestamp:new Date().toISOString(),unit:"css_px",records,errors,hashes },null,2));
   console.log("PASS 5 viewports: pointer DEV start, both AUTO, pause/step/resume by restart, speed, player/piece, spawn/clear, hide/show, real-time rounds and exit. No SDK initialization; no runtime exceptions.");
-} finally { ws.close(); }
+} finally { ws.close(); await fetch("http://127.0.0.1:9225/json/close/" + target.id).catch(() => {}); }
