@@ -1,6 +1,5 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, interpolateColors, useCurrentFrame } from "remotion";
-import titleArt from "../../../../assets/its-my-turn-check-thumbnail.png";
 import endArt from "../../../../assets/its-my-turn-check-desktop-art.png";
 import { cueFrames, takeMarks, type Clip, type Clips, type Cue, type Take } from "../core/clips.ts";
 import { C, type Label, type Scene } from "../core/film.ts";
@@ -277,8 +276,14 @@ const Chapter: React.FC<P> = ({ scene }) => {
   </AbsoluteFill>;
 };
 const Title: React.FC<P> = () => {
-  const f = useCurrentFrame(), e = usePop(0, 16);
-  return <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}><Img src={titleArt} style={{ position: "absolute", width: 1920, height: 1081, transform: `scale(${mix(1.45, 1.06, e) - f * 0.0003})`, transformOrigin: "62% 30%" }} /><Burst x={1500} y={900} color={C.pink} count={44} /><Burst x={380} y={560} color={C.pink} start={4} count={44} /></AbsoluteFill>;
+  const f = useCurrentFrame(), e = usePop(0, 16), a = useIn(2, 12), b = usePop(7, 14);
+  return <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}><Img src={endArt} style={{ position: "absolute", width: 1920, height: 1081, transform: `scale(${mix(1.5, 1.1, e) - f * 0.0003})`, transformOrigin: "18% 34%" }} />
+    <AbsoluteFill style={{ background: `linear-gradient(90deg, transparent 30%, ${C.bg}b0 66%)` }} />
+    <div style={{ position: "absolute", left: 760, top: 330, width: 1120 }}>
+      <Text size={108} glow={C.cyan} style={{ whiteSpace: "nowrap", opacity: a, transform: `translateX(${(1 - a) * 200}px)` }}>IT’S MY TURN…</Text>
+      <Text size={252} glow={C.pink} style={{ marginTop: 10, whiteSpace: "nowrap", opacity: clamp((f - 7) / 3, 0, 1), transform: `scale(${mix(1.5, 1, b)})`, transformOrigin: "left center" }}>CHECK!</Text>
+    </div>
+    <Burst x={1300} y={640} color={C.pink} start={9} count={44} /></AbsoluteFill>;
 };
 const Words: React.FC<P> = ({ scene }) => {
   const f = useCurrentFrame(), quick = scene.dur < 60, t = useIn(0, quick ? 7 : 13), title = scene.title!, s = scene.flip ? -1 : 1, size = fit(title.replaceAll(" ", ""), 1560, 270);
