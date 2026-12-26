@@ -1,0 +1,55 @@
+import type { Clips } from "./clips.ts";
+import { heroTake } from "./clips.ts";
+import { C, Cutter, type Film, type Label } from "./film.ts";
+import { URL_TEXT } from "./features.ts";
+
+export function trailer(clips: Clips): Film {
+  const f = new Cutter(clips);
+  const words = (title: string, notes: number, options: object = {}) => f.add("words", notes, () => [], { title, bgm: "full", ...options });
+  /** Quick cuts inside one scene, so the big name stays where the eye already is. */
+  const burst = (cuts: [id: string, name: string, pick?: number][], each: number, options: { color?: string; flip?: boolean; align?: number; near?: number } = {}, layout: "deck" | "band" = "deck") => cuts.forEach(([id, name, pick], i) => f.hit(layout, id, each, { pick, title: name, step: i, steps: cuts.length, enter: i ? "cut" : "flash", color: C.cyan, ...options }));
+
+  f.chapter = "hook";
+  words("한 수 두면", 8, { piece: "knight", bgm: "low" });
+  words("적도 한 수 온다", 8, { piece: "rook", color: C.red, bgm: "low", flip: true });
+  f.hit("bleed", "turn-cycle", 8, { enter: "flash" });
+  f.hit("bleed", "play-early", 8, { rate: 1.5 });
+  f.add("title", 16, () => [], { enter: "flash" });
+
+  f.chapter = "play";
+  f.add("strips", 24, (s) => ["piece-queen", "piece-rook", "piece-bishop", "piece-knight", "piece-king"].map((id, i) => heroTake(clips[id], ...s(i * 4, 24 - i * 4))), { enter: "slash", step: 4, labels: ([["퀸", C.cyan], ["룩", C.gold], ["비숍", C.pink], ["나이트", C.cyan], ["킹", C.gold]] as const).map(([name, color]) => ({ name, color }) as Label) });
+  words("처치하면", 4, { color: C.pink });
+  words("한 번 더", 4, { color: C.pink, flip: true });
+  f.hit("bleed", "chain", 16, { enter: "flash", pick: /^chain 8/, align: 0.9, rate: 1.6 });
+
+  f.chapter = "traits";
+  words("특성을 모아", 8, { color: C.gold, piece: "queen" });
+  burst([["trait-shockwave", "충격파"], ["trait-crossCheck", "십자 타격"], ["trait-echoBlade", "잔향검"], ["trait-fork", "기사의 일격"], ["trait-echoMonarch", "부채날"], ["trait-astralCrown", "고리 타격"]], 4);
+  burst([["syn-prismaticImpact", "무지개 충격"], ["syn-eclipse", "일식"]], 8, { color: "#d66efd", flip: true, near: 1 });
+  words("달인으로 키우고", 8, { color: C.gold });
+  burst([["master-shockwave", "초신성"], ["master-diagonalBurst", "빛의 창"], ["master-fork", "기사의 심판"], ["master-crossCheck", "십자 심판"], ["master-echoMonarch", "폭풍의 칼날"], ["master-circuitSovereign", "교차 섬멸"]], 4, { color: C.gold });
+  f.hit("bleed", "evolve", 8, { enter: "flash", pick: /^evolve/, near: 1.3 });
+  f.hit("bleed", "late-build", 24, { enter: "flash", pick: /^strike4/, align: 0.5 });
+
+  f.chapter = "boss";
+  words("30턴마다, 보스", 8, { color: C.red, piece: "queen", bgm: "low" });
+  burst([["boss-rook", "IRON ROOK"], ["boss-bloodQueen", "BLOOD QUEEN"], ["boss-bishop", "VOID BISHOP"], ["boss-checkmateBishop", "CHECKMATE BISHOP"]], 8, { color: C.red, flip: true, align: 0.72, near: 1 });
+  // The last boss gets the longest cut: two lines at once, the dodge and the strike.
+  f.hit("bleed", "boss-queen", 12, { color: C.gold, enter: "flash", pick: /^kill/, align: 0.9, rate: 1.15, near: 1.3 });
+  f.hit("bleed", "play-mid", 12, { enter: "flash", pick: /^boss down/, align: 0.8, rate: 1.5 });
+  burst([["item-judgement", "아이템"], ["terrain-wormhole", "웜홀"], ["risk", "위험한 계약"]], 8, { color: C.pink });
+
+  f.chapter = "coop";
+  words("이번엔 둘이서", 8, { color: "#5dff9b", piece: "knight" });
+  f.hit("duo", "coop-play", 24, { color: "#5dff9b", enter: "slash", cues: [{ text: "한 보드, 두 사람" }] });
+  burst([["coop-master-tether", "사슬 번개", 1.6], ["coop-master-resonance", "공명 폭발", 1.8], ["coop-master-pincer", "포위 섬멸", 2.8]], 8, { color: "#5dff9b" }, "band");
+
+  f.chapter = "finale";
+  f.hit("bleed", "play-late", 16, { enter: "flash", pick: 12.8, align: 0.8 });
+  const rush = ["chain", "boss-rook", "master-shockwave", "coop-master-relay", "syn-forkedEcho", "enemy-split", "item-judgement", "boss-queen", "master-astralCrown", "coop-syn-encircle", "trait-magnet", "boss-bloodQueen", "syn-arcCircuit", "enemy-ember", "master-magnet", "play-late"];
+  rush.forEach((id, i) => f.hit("bleed", id, 2, { enter: i % 4 ? "cut" : "flash", rate: 1.2, near: 1.3 }));
+  f.hit("bleed", "checkmate", 8, { color: C.red, bgm: "low", pick: /^captured/ });
+  words("다시, 내 차례", 8, { bgm: "off" });
+  f.add("end", 48, () => [], { enter: "flash", title: "지금 브라우저에서 바로", sub: URL_TEXT });
+  return f.film();
+}
