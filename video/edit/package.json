@@ -1,0 +1,25 @@
+{
+  "name": "its-my-turn-check-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "node scripts/studio.mjs",
+    "bgm": "node scripts/bgm.mjs",
+    "missing": "node scripts/missing.mjs",
+    "stills": "node scripts/stills.mjs",
+    "render": "node scripts/render.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "7.1.2"
+  }
+}
