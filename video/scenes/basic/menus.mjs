@@ -77,9 +77,9 @@ export default [
     for (let page = 2; page <= pages; page++) { await t.click("#tutorialNext", { time: page === 2 ? 420 : 60 }); t.mark("page " + page); await t.wait(1450); }
     await t.wait(600);
   } },
-  { id: "settings", title: "게임 설정", view: "close", seed: 6, async run(t) {
+  { id: "settings", title: "게임 설정", view: "pc", seed: 6, async run(t) {
     const flip = async (id, name) => { await t.click(id, { time: 380 }); t.mark(name); };
-    await t.stage({ piece: "queen", level: 20, wave: 26, score: 18800, traits: { shockwave: 3, magnet: 2, echoBlade: 2 }, enemies: [{ x: -5, y: -3 }, { x: 5, y: -3, type: "knight" }, { x: 6, y: 3, type: "bishop" }, { x: -6, y: 2, type: "rook" }, { x: 13, y: -2, type: "queen" }, { x: -14, y: 3, type: "knight" }, { x: 2, y: 9 }, { x: -12, y: -6, type: "king" }], phase: "enemy" });
+    await t.stage({ piece: "queen", level: 20, wave: 26, score: 18800, traits: { shockwave: 3, magnet: 2, echoBlade: 2 }, enemies: [{ x: -5, y: -3 }, { x: 5, y: -3, type: "knight" }, { x: 6, y: 3, type: "bishop" }, { x: -6, y: 2, type: "rook" }, { x: 24, y: -2, type: "queen" }, { x: -24, y: 3, type: "knight" }, { x: 2, y: 15 }, { x: -23, y: -5, type: "king" }], phase: "enemy" });
     await t.cursor(); await myTurn(t); await t.wait(300); await t.roll(); await t.wait(600);
     await t.click("#soundToggle"); t.mark("open"); await t.wait(700);
     await slide(t, "#bgmVolumeRange", 40); t.mark("bgm"); await t.wait(250); await slide(t, "#sfxVolumeRange", 70); t.mark("sfx"); await t.wait(350);

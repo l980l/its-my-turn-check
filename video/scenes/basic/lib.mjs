@@ -4,8 +4,8 @@ const FRAME = 1000 / 60;
 // Real AUTO runs. `seed` and `from` were picked with scout(): the run stays alive for `seconds`.
 // The game first plays unseen up to turn `from`, so the board, terrain and enemies are natural.
 export const RUNS = {
-  early: { seconds: 36, delay: 0.62, pick: 1.6, stage: { piece: "queen", wave: 0, grace: 3, noSpawn: false, enemies: [{ x: 0, y: -6 }, { x: -2, y: -7 }] } },
-  mid: { seconds: 32, delay: 0.62, pick: 1.6, from: 29, stage: { piece: "queen", wave: 20, score: 21400, level: 7, elapsedPlaySeconds: 900, noSpawn: false, traits: { shockwave: 1, magnet: 1, echoBlade: 1 } } },
+  early: { seconds: 34.9, delay: 0.62, pick: 1.6, stage: { piece: "queen", wave: 0, grace: 3, noSpawn: false, enemies: [{ x: 0, y: -6 }, { x: -2, y: -7 }] } },
+  mid: { seconds: 34.5, delay: 0.62, pick: 1.6, from: 29, stage: { piece: "queen", wave: 20, score: 21400, level: 7, elapsedPlaySeconds: 900, noSpawn: false, traits: { shockwave: 1, magnet: 1, echoBlade: 1 } } },
   late: { seconds: 38, delay: 0.62, pick: 1.6, from: 90, stage: { piece: "queen", wave: 80, score: 236500, level: 21, elapsedPlaySeconds: 2700, noSpawn: false, traits: { shockwave: 5, diagonalBurst: 4, magnet: 4, chainSpark: 3, echoBlade: 4, longStride: 3 }, mastered: ["shockwave"] } },
   portrait: { seconds: 17, delay: 0.62, pick: 1.6, from: 12, stage: { piece: "queen", wave: 6, score: 2600, level: 3, elapsedPlaySeconds: 500, noSpawn: false, traits: { shockwave: 1, magnet: 1 } } },
   landscape: { seconds: 16, delay: 0.62, pick: 1.6, from: 42, stage: { piece: "queen", wave: 34, score: 64200, level: 12, elapsedPlaySeconds: 1200, noSpawn: false, traits: { shockwave: 3, diagonalBurst: 2, magnet: 2, chainSpark: 2, echoBlade: 2 } } },
