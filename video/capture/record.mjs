@@ -2,6 +2,7 @@
 // Each scene gives <id>.mp4 (no sound), <id>.sfx.wav, <id>.bgm.wav and <id>.json. See video/scenes/README.md.
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -15,15 +16,34 @@ const ONLY = option("only", "");
 const VIEWS = { close: { width: 1280, height: 720, scale: 1.5 }, pc: { width: 1920, height: 1080, scale: 1 }, portrait: { width: 390, height: 844, scale: 2, phone: true }, landscape: { width: 844, height: 390, scale: 2, phone: true }, half: { width: 640, height: 720, scale: 1.5 } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// At most three recorders run on this computer at once; the rest wait here.
+async function slot() {
+  const dir = path.join(tmpdir(), "imtc-slots"); await mkdir(dir, { recursive: true });
+  for (let told = false; ; await sleep(1000)) {
+    for (let i = 0; i < 3; i++) {
+      const file = path.join(dir, String(i));
+      const owner = Number(await readFile(file, "utf8").catch(() => 0));
+      if (owner) { try { process.kill(owner, 0); continue; } catch (_) { await rm(file, { force: true }); } }
+      try { await writeFile(file, String(process.pid), { flag: "wx" }); return () => rmSync(file, { force: true }); } catch (_) {}
+    }
+    if (!told) { told = true; console.log("waiting for a free recorder slot"); }
+  }
+}
 async function launch() {
   const profile = await mkdtemp(path.join(tmpdir(), "imtc-rec-"));
-  const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--mute-audio", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--force-color-profile=srgb", "about:blank"], { stdio: "ignore" });
-  let port; for (let i = 0; i < 100 && !port; i++) { await sleep(100); port = await readFile(path.join(profile, "DevToolsActivePort"), "utf8").then((t) => t.split("\n")[0], () => null); }
+  const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--mute-audio", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--force-color-profile=srgb", "about:blank"], { stdio: "ignore" });
+  process.once("exit", () => chrome.kill());
+  let port; for (let i = 0; i < 300 && !port; i++) { await sleep(100); port = await readFile(path.join(profile, "DevToolsActivePort"), "utf8").then((t) => t.split("\n")[0], () => null); }
   if (!port) throw new Error("Chrome did not start");
   return { base: "http://127.0.0.1:" + port, async close() { const gone = new Promise((r) => chrome.once("exit", r)); chrome.kill(); await gone; await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } };
 }
 async function openPage(browser) {
-  const target = await (await fetch(browser.base + "/json/new?about:blank", { method: "PUT" })).json();
+  // A window of its own: a tab behind another one is not drawn, and its screenshot never returns.
+  const { webSocketDebuggerUrl } = await (await fetch(browser.base + "/json/version")).json(), control = new WebSocket(webSocketDebuggerUrl);
+  await new Promise((r) => (control.onopen = r));
+  const targetId = await new Promise((r) => { control.onmessage = (e) => r(JSON.parse(e.data).result.targetId); control.send(JSON.stringify({ id: 1, method: "Target.createTarget", params: { url: "about:blank", newWindow: true } })); });
+  control.close();
+  const target = (await (await fetch(browser.base + "/json/list")).json()).find((t) => t.id === targetId);
   const ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
   let id = 0; const pending = new Map(), errors = [];
   ws.onmessage = (e) => {
@@ -159,6 +179,8 @@ const cursorScript = String((on, phone) => {
   };
 });
 
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => process.exit(1));
+const release = await slot(); process.once("exit", release);
 const server = await serve(root), browser = await launch(); let failed = 0;
 try {
   for (const file of args) {
