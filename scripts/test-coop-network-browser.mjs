@@ -23,7 +23,7 @@ async function page(){
   await send("Page.addScriptToEvaluateOnNewDocument",{source:`window.supabase={createClient(){return{channel(name){const bus=new BroadcastChannel(name),listeners=[];bus.onmessage=e=>{if(window.__offline)return;for(const [event,fn] of listeners)if(event===e.data.event)fn({payload:e.data.payload})};return{on(type,filter,fn){listeners.push([filter.event,fn]);return this},subscribe(fn){setTimeout(()=>fn('SUBSCRIBED'),20);return this},send(message){if(!window.__offline)bus.postMessage(message);return Promise.resolve('ok')},unsubscribe(){bus.close()}}}}}};`});
   await send("Page.navigate",{url:base+"/coop.html"});
   for(let n=0;n<200;n++){if(await ev("Boolean(document.querySelector('#coopFrame0')?.contentWindow?.CoopGame)"))break;await wait(30);}
-  return{ev,errors};
+  return{ev,errors,cmd:send};
 }
 try{
   const a=await page(),b=await page();
@@ -65,6 +65,25 @@ try{
   assert.equal((await chatLog(a)).at(-1),"P2"+"가".repeat(60),"long messages are cut to 60 characters");
   await say(a,"   ");await say(a,"넷째");await wait(300);
   assert.deepEqual(await chatLog(b),["나"+markup,"나"+"가".repeat(60),"P1넷째"],"blank messages are not sent; only the last three lines stay");
+  // Chat rate limit: the sender stops at 5 per 10 s and keeps the draft; the receiver shows at most 8
+  // even from a client that skips its own limit. The clock the limit reads is moved instead of waiting.
+  const later=(p,ms)=>p.ev(`(()=>{const real=window.__realNow??=performance.now.bind(performance);window.__shift=(window.__shift||0)+${ms};performance.now=()=>real()+window.__shift})()`);
+  const note=p=>p.ev("document.querySelector('#chatNote').textContent"),draft=p=>p.ev("document.querySelector('#chatInput').value");
+  await later(a,10000);await later(b,10000);
+  for(let i=1;i<=6;i++)await say(a,"도배"+i);await wait(300);
+  assert.equal((await chatLog(b)).at(-1),"P1도배5","the sixth message in 10 s is not sent");assert.equal((await chatLog(a)).at(-1),"나도배5");
+  assert.equal(await draft(a),"도배6","a blocked message stays in the input");assert.match(await note(a),/잠시 후 다시/,"the sender is told to wait");
+  // The partner's turn has the longest usual hint, which leaves the chat the least room in landscape.
+  for(const [width,height] of [[390,844],[320,568],[844,390],[740,360]]){
+    await a.cmd("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:true});await wait(200);
+    assert.equal(await a.ev("(()=>{const e=document.querySelector('#chatNote'),f=document.querySelector('#chatForm'),h=document.querySelector('#actionHint'),hint=h.textContent;h.textContent='P2 차례 · 칸을 누르면 이동을 추천해요';f.scrollIntoView({block:'nearest'});const n=e.getBoundingClientRect(),i=f.getBoundingClientRect(),seen=n.height>0&&n.bottom<=i.top&&[n.left+2,n.right-2].every(x=>document.elementFromPoint(x,(n.top+n.bottom)/2)===e);h.textContent=hint;return seen})()"),true,"the notice is visible above the input at "+width+"x"+height);
+  }
+  await a.cmd("Emulation.clearDeviceMetricsOverride");
+  await later(a,10000);await say(a,"도배6");await wait(300);
+  assert.equal((await chatLog(b)).at(-1),"P1도배6","sending works again after the window");assert.equal(await note(a),"","the notice clears");
+  await later(b,10000);for(let i=1;i<=9;i++){await later(a,10000);await say(a,"우회"+i);}await wait(300);
+  assert.equal((await chatLog(a)).at(-1),"나우회9");assert.equal((await chatLog(b)).at(-1),"P1우회8","the receiver drops the ninth message in 10 s");
+  for(const p of [a,b])await p.ev("performance.now=window.__realNow");
   // Record every status line: each player's own move reads as "내 기물", never as watching P1/P2.
   const watchHints=p=>p.ev("(()=>{window.__hints=new Set();new MutationObserver(()=>window.__hints.add(document.querySelector('#actionHint').textContent+' | '+document.querySelector('#phaseText').textContent)).observe(document.querySelector('#gameScreen'),{subtree:true,childList:true,characterData:true})})()");
   await watchHints(a);await watchHints(b);

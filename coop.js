@@ -8,7 +8,13 @@
   let session=null, remote=null, generation=0, runId=null, joinTimer, submittedKey="";
   let auto=false, autos=[true,true], speed=1, paused=false, controlled=0, votedKey="", chat=[];
   // Free-text room chat over the broadcast channel; the last three lines show.
-  const CHAT_MAX=60, CHAT_LINES=3;
+  const CHAT_MAX=60, CHAT_LINES=3, CHAT_WINDOW=10000;
+  // At most `limit` messages per window; returns the wait in ms, 0 when this one may pass.
+  const chatGate=limit=>{let times=[];return()=>{const now=performance.now();times=times.filter(t=>now-t<CHAT_WINDOW);if(times.length>=limit)return times[0]+CHAT_WINDOW-now;times.push(now);return 0;};};
+  // The receiver limits too, since a partner can edit its own client. It allows a few more,
+  // because a slow connection can deliver messages in a bunch.
+  const sendGate=chatGate(5), receiveGate=chatGate(8);let chatNoteTimer;
+  function chatNote(ms){clearTimeout(chatNoteTimer);$("#chatNote").textContent=ms?"잠시 후 다시 보내주세요.":"";if(ms)chatNoteTimer=setTimeout(chatNote,ms,0);}
   function showChat(line){
     chat=line?[...chat,line].slice(-CHAT_LINES):[];
     $("#chatLog").replaceChildren(...chat.map(({who,text,mine})=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=who;li.append(b,text);li.classList.toggle("mine",mine);return li;}));
@@ -354,7 +360,7 @@
     }).on("broadcast",{event:"chat"},({payload})=>{
       // Partner text is untrusted: textContent only, trimmed to the same limit.
       const text=String(payload.text??"").trim().slice(0,CHAT_MAX);
-      if(token!==generation||payload.from!==peer||!text)return;showChat({who:"P"+(2-slot),text,mine:false});
+      if(token!==generation||payload.from!==peer||!text||receiveGate())return;showChat({who:"P"+(2-slot),text,mine:false});
     }).on("broadcast",{event:"rank-name"},({payload})=>{
       if(token!==generation||!host||payload.from!==peer||payload.runId!==runId)return;setName(1-slot,String(payload.name).slice(0,18));
     }).on("broadcast",{event:"guest-left"},({payload})=>{
@@ -376,6 +382,7 @@
   $("#chatForm").addEventListener("submit",event=>{
     event.preventDefault();const input=$("#chatInput"),text=input.value.trim().slice(0,CHAT_MAX);
     if(!text||!channel||localDev)return;
+    const wait=sendGate();chatNote(wait);if(wait)return;
     send("chat",{text});showChat({who:"나",text,mine:true});input.value="";
   });
   $("#cameraButton").addEventListener("click",()=>{const view=localDev?controlled:slot;if(remote&&cameras[view].toggle(apis[0].players()))render(remote);});
