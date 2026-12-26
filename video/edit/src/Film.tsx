@@ -30,7 +30,7 @@ const HEAD = 0.5;
 /** How loud each clip's own sounds are. Clips that play together share the room. */
 const LEVEL: Partial<Record<Scene["layout"], number>> = { split: 0.5, grid: 0.35, strips: 0.4, phones: 0.5, tilt: 0.7, bleed: 0.65, band: 0.65, deck: 0.7, formula: 0.75 };
 const SLAM: Partial<Record<Scene["layout"], [string, number, number]>> = { chapter: ["slam", 22, 0.7], title: ["boom", 0, 0.8], boss: ["boom", 0, 0.9], words: ["slam", 0, 0.5], end: ["rise", 4, 0.8], formula: ["rise", 28, 0.45] };
-/** One BGM runs under the whole film; its level only moves between scenes. */
+/** Songs change with the chapters; inside one, only the level moves between scenes. */
 const bgmAt = (film: Film, f: number) => {
   let i = 0; while (i + 1 < film.scenes.length && film.scenes[i + 1].from <= f) i++;
   const level = (s?: Scene) => (s?.bgm === "off" ? [0, 0] : s?.bgm === "low" ? [0, 1] : [1, 0]), a = level(film.scenes[i - 1] ?? film.scenes[0]), b = level(film.scenes[i]), t = clamp((f - film.scenes[i].from) / 8, 0, 1), out = clamp((film.total - f) / 90, 0, 1);
@@ -46,6 +46,6 @@ export const FilmView: React.FC<FilmProps & { plan: keyof typeof PLANS }> = ({ p
       {music && SLAM[scene.layout] && <Sequence layout="none" from={SLAM[scene.layout]![1]}><Audio src={staticFile(`edit/${SLAM[scene.layout]![0]}.wav`)} volume={SLAM[scene.layout]![2] * HEAD} /></Sequence>}
     </Sequence>; })}
     {film.scenes.map((scene) => scene.enter !== "cut" && scene.from > 0 && <Sequence key={"t" + scene.key} name="전환" from={scene.from - LEAD} durationInFrames={SPAN}><Cover scene={scene} /></Sequence>)}
-    {music && <><Audio src={staticFile("edit/bgm.wav")} volume={(f) => bgmAt(film, f)[0] * 0.62 * HEAD} /><Audio src={staticFile("edit/bgm-low.wav")} volume={(f) => bgmAt(film, f)[1] * 0.8 * HEAD} /></>}
+    {music && film.songs.map((song) => <Sequence key={song.from} name={`BGM · ${song.name}`} from={song.from} durationInFrames={song.dur} layout="none">{["", "-low"].map((kind, k) => <Audio key={kind} src={staticFile(`edit/${song.name}${kind}.wav`)} trimBefore={song.skip} volume={(f) => bgmAt(film, song.from + f)[k] * clamp((song.dur - f) / 6, 0, 1) * [0.5, 0.65][k] * HEAD} />)}</Sequence>)}
   </AbsoluteFill>;
 };

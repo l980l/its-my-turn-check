@@ -14,7 +14,7 @@ const json = (path: string) => fetch(staticFile(path), { cache: "no-store" }).th
 const metadata = (plan: keyof typeof PLANS): CalculateMetadataFunction<FilmProps> => async ({ props: { filmed } }) => {
   const [music, ...list] = await Promise.all([json("edit/audio.json"), ...(shots as Shot[]).map(async (s) => fromJson(s, filmed && !filmed.includes(s.id) ? null : await json(`clips/${s.bundle}/${s.id}.json`)))]);
   const clips: Clips = Object.fromEntries(list.map((c) => [c.id, c])), film = PLANS[plan](clips);
-  if (music && music.seconds * FPS < film.total) throw new Error(`BGM is shorter than the film: run npm run bgm -- --seconds ${Math.ceil(film.total / FPS) + 10}`);
+  for (const song of film.songs) if (music && music.seconds * FPS < song.skip + song.dur) throw new Error(`${song.name} is shorter than its part of the film: add bars in scripts/songs.mjs or change song sooner`);
   return { durationInFrames: film.total, props: { clips, music: Boolean(music) } };
 };
 const Features: React.FC<FilmProps> = (p) => <FilmView plan="features" {...p} />;

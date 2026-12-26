@@ -1,4 +1,4 @@
-import { at, BEAT, clamp, FPS, NOTE, secondsToBeats } from "./time.ts";
+import { at, BAR, BEAT, clamp, FPS, NOTE, secondsToBeats } from "./time.ts";
 import { endTake, heroTake, type Clips, type Cue, type Take } from "./clips.ts";
 
 export type Layout = "title" | "chapter" | "cinema" | "board" | "accordion" | "split" | "grid" | "deck" | "formula" | "boss" | "duo" | "tilt" | "phones" | "words" | "wall" | "strips" | "tabs" | "band" | "bleed" | "end";
@@ -17,7 +17,9 @@ export type Scene = {
   /** Full-picture layouts: how far the camera closes in on every hit. Leaves the score and trait slots out while it does. */
   near?: number;
 };
-export type Film = { scenes: Scene[]; total: number; ids: string[] };
+/** A song from scripts/songs.mjs, in frames of the film. `skip` is how far into its two-bar build-up it starts. */
+export type Song = { name: string; from: number; dur: number; skip: number };
+export type Film = { scenes: Scene[]; songs: Song[]; total: number; ids: string[] };
 
 export const C = { bg: "#08091a", cyan: "#53f0e4", pink: "#f45cf4", gold: "#ffd166", red: "#ff4d6d", white: "#f4f7ff" };
 
@@ -25,8 +27,10 @@ type Options = Partial<Omit<Scene, "from" | "dur" | "takes" | "chapter" | "layou
 /** Lays scenes end to end on the note grid. */
 export class Cutter {
   note = 0; chapter = "open"; scenes: Scene[] = [];
-  clips: Clips;
+  clips: Clips; private cues: { name: string; note: number; lead: number }[] = [];
   constructor(clips: Clips) { this.clips = clips; }
+  /** Changes the song here. It drops `lead` notes from now (16 at most), so the beat comes in with the picture. */
+  song(name: string, lead: number) { this.cues.push({ name, note: this.note, lead }); }
   clip(id: string) { const c = this.clips[id]; if (!c) throw new Error("not in shots.json: " + id); return c; }
   /** Beats that show a whole clip, within limits. */
   beats(id: string, min: number, max: number) { return clamp(Math.round(secondsToBeats(this.clip(id).seconds)), min, max); }
@@ -71,5 +75,8 @@ export class Cutter {
     const { min = 6, max = 11, rate, ...rest } = options, notes = Math.max(...ids.map((id) => this.beats(id, min, max))) * BEAT;
     this.add(layout, notes, (s) => ids.map((id) => endTake(this.clip(id), ...s(0, notes), rate)), rest);
   }
-  film(): Film { return { scenes: this.scenes, total: at(this.note), ids: [...new Set(this.scenes.flatMap((s) => s.takes.map((t) => t.id)))] }; }
+  film(): Film {
+    const songs = this.cues.map(({ name, note, lead }, i) => ({ name, from: at(note), dur: at(this.cues[i + 1]?.note ?? this.note) - at(note), skip: at(BAR - lead) }));
+    return { scenes: this.scenes, songs, total: at(this.note), ids: [...new Set(this.scenes.flatMap((s) => s.takes.map((t) => t.id)))] };
+  }
 }

@@ -7,14 +7,16 @@ const trait = (name: string, line: string, color = C.cyan): Label => ({ name, li
 
 export function features(clips: Clips): Film {
   const f = new Cutter(clips);
-  const chapter = (id: string, title: string, sub: string, piece: string, color: string, enter: "slash" | "tiles" = "slash") => {
-    f.chapter = id; f.add("chapter", 12, () => [], { title, sub, piece, color, enter, bgm: "low" });
+  const chapter = (id: string, title: string, sub: string, piece: string, color: string, song?: string, enter: "slash" | "tiles" = "slash") => {
+    // A new song builds up under the card and drops with the first shot.
+    f.chapter = id; if (song) f.song(song, 12); f.add("chapter", 12, () => [], { title, sub, piece, color, enter, bgm: song ? "full" : "low" });
   };
 
   // 여는 화면
-  f.hit("bleed", "late-build", 8, { bgm: "low", pick: /^strike4/ });
-  f.hit("bleed", "boss-queen", 4, { bgm: "low", align: 0.6 });
-  f.hit("bleed", "coop-master-tether", 4, { bgm: "low" });
+  f.song("board", 16);
+  f.hit("bleed", "late-build", 8, { pick: /^strike4/ });
+  f.hit("bleed", "boss-queen", 4, { align: 0.6 });
+  f.hit("bleed", "coop-master-tether", 4);
   f.add("title", 16, () => [], { enter: "flash" });
   f.one("cinema", "menu", { max: 8, cues: [{ text: "체스 기물로 싸우는 턴제 생존 게임" }] });
 
@@ -30,7 +32,7 @@ export function features(clips: Clips): Film {
   f.one("bleed", "play-early", { min: 12, max: 20, rate: 1.6, enter: "slash", title: "실제 플레이 · 초반" });
 
   // 특성
-  chapter("traits", "TRAITS", "특성", "knight", C.pink, "tiles");
+  chapter("traits", "TRAITS", "특성", "knight", C.pink, "rush", "tiles");
   f.one("cinema", "cards", { max: 13, color: C.pink, push: { zoom: 1.22, in: "levelup|open", out: "pick" }, cues: [{ text: "레벨업하면 특성 카드가 세 장 나와요" }, { text: "돋보기를 누르면 자세한 설명이 나와요", mark: "detail" }, { text: "리롤로 카드를 다시 뽑을 수 있어요", mark: "reroll" }] });
   f.turns("accordion", ["trait-shockwave", "trait-crossCheck", "trait-diagonalBurst"], { max: 8, enter: "slash", labels: [
     trait("충격파", "두 칸 이상 움직여 잡으면 주변도 공격해요"), trait("십자 타격", "잡으면 상하좌우도 공격해요", C.gold), trait("대각 파동", "잡으면 대각선도 공격해요", C.pink)] });
@@ -43,7 +45,7 @@ export function features(clips: Clips): Film {
   f.together("split", ["trait-slipstream", "trait-chainSpark"], { max: 11, enter: "cut", flip: true, labels: [trait("바람걸음", "잡은 뒤 한 번 더 움직일 수 있어요", C.pink), trait("연쇄의 깨달음", "여러 번 잡으면 경험치를 더 받아요", C.cyan)] });
 
   // 시너지·달인
-  chapter("growth", "SYNERGY", "시너지와 달인", "queen", C.gold);
+  chapter("growth", "SYNERGY", "시너지와 달인", "queen", C.gold, "climb");
   const SYN: [string, string, string, string, string][] = [
     ["prismaticImpact", "무지개 충격", "충격파", "대각 파동", "#d66efd"], ["forkedEcho", "갈라진 잔향", "잔향검", "기사의 일격", "#67e8f9"], ["arcCircuit", "연쇄 방전", "자력 충격", "연쇄의 깨달음", "#facc15"],
     ["royalVector", "왕의 진군", "큰 걸음", "왕의 걸음", "#86efac"], ["eclipse", "일식", "고리 타격", "부채날", "#a5b0ff"]];
@@ -57,7 +59,7 @@ export function features(clips: Clips): Film {
   f.one("bleed", "late-build", { max: 14, enter: "flash", color: C.gold, title: "완성된 빌드" });
 
   // 적과 특성 적
-  chapter("enemies", "ENEMIES", "적과 특성 적", "bishop", C.red, "tiles");
+  chapter("enemies", "ENEMIES", "적과 특성 적", "bishop", C.red, "boss", "tiles");
   f.one("cinema", "enemy-pieces", { max: 13, color: C.red, cues: [{ text: "적도 체스 규칙대로 움직여요" }, { text: "색을 보면 남은 내구도를 알 수 있어요" }] });
   f.one("board", "enemy-guardian", { max: 11, enter: "slash", color: "#55e6e0", title: "수호", sub: "특성 적", cues: [{ text: "주변 적은 특성 공격이 안 통해요" }, { text: "수호 적을 먼저 잡으면 돼요" }] });
   f.one("board", "enemy-ember", { max: 11, flip: true, color: "#ff9f43", title: "잔불", sub: "특성 적", cues: [{ text: "잡은 자리가 다음 적 턴에 터져요" }, { text: "터지기 전에 피해야 해요" }] });
@@ -78,7 +80,7 @@ export function features(clips: Clips): Film {
   });
 
   // 아이템과 지형
-  chapter("items", "ITEMS", "아이템과 지형", "king", C.gold, "tiles");
+  chapter("items", "ITEMS", "아이템과 지형", "king", C.gold, "rush", "tiles");
   const ITEM: [string, string, string, string][] = [["aegis", "KING'S AEGIS", "적 턴 두 번 동안 무적이에요", C.cyan], ["stride", "LONG STRIDE RUNE", "이동 세 번 동안 사거리 +2", C.pink], ["necklace", "SILVER NECKLACE", "적을 안 잡고 움직여도 두 번까지 턴이 유지돼요", "#dfe6ff"],
     ["judgement", "JUDGEMENT", "모든 적에게 피해 1을 줘요", C.red], ["chest", "TREASURE CHEST", "현재 턴 × 100점을 받아요", C.gold]];
   ITEM.forEach(([id, name, text, color], i) => f.one("board", "item-" + id, { min: 5, max: 8, color, title: name, cues: [{ text }], flip: i % 2 === 1, step: i, steps: 5, enter: i ? "cut" : "slash" }));
@@ -91,7 +93,7 @@ export function features(clips: Clips): Film {
   f.one("bleed", "play-mid", { min: 12, max: 20, rate: 1.6, enter: "slash", color: C.pink, title: "실제 플레이 · 중반" });
 
   // 2인 모드
-  chapter("coop", "CO-OP", "2인 모드", "knight", "#5dff9b", "tiles");
+  chapter("coop", "CO-OP", "2인 모드", "knight", "#5dff9b", "duo", "tiles");
   const G = "#5dff9b", duo = (id: string, texts: string[], max = 12) => f.one("duo", id, { max, min: 7, color: G, cues: texts.map((text) => ({ text })), rate: 1.4, enter: "cut" });
   duo("coop-lobby", ["방을 만들고 초대 코드를 보내요", "친구가 코드를 입력하면 들어와요"], 14);
   duo("coop-pick", ["기물은 각자 골라요", "둘 다 준비를 누르면 시작해요"]);
@@ -103,6 +105,7 @@ export function features(clips: Clips): Film {
   const ct = (name: string, line: string, color = G): Label => ({ name, line, color });
   f.turns("tabs", ["coop-trait-tether", "coop-trait-resonance", "coop-trait-pincer"], { min: 4, max: 7, color: G, enter: "tiles", labels: [ct("연결선", "나와 동료 사이의 적을 공격해요"), ct("공명 파동", "내가 잡으면 동료 주변 적도 공격해요", C.cyan), ct("협공 일격", "동료가 가까우면 내 주변 적도 공격해요", C.gold)] });
   f.turns("tabs", ["coop-trait-rally", "coop-trait-join", "coop-trait-pin"], { min: 4, max: 7, color: G, enter: "slash", labels: [ct("집결", "동료가 가까우면 사거리가 늘어요", C.gold), ct("합류", "동료 옆으로 바로 이동해요"), ct("핀", "둘 사이에 낀 적은 못 움직여요", C.pink)] });
+  f.song("climb", 0);
   f.turns("tabs", ["coop-trait-guard", "coop-trait-castling", "coop-trait-relay"], { min: 4, max: 7, color: G, enter: "tiles", labels: [ct("수호", "내가 잡히면 동료가 그 적을 잡고 살려요", C.cyan), ct("캐슬링", "동료와 자리를 바꿔요", C.pink), ct("릴레이", "내가 잡으면 동료 사거리가 늘어요")] });
   const CSYN: [string, string, string, string, string][] = [["chainPrison", "사슬 감옥", "연결선", "핀", "#fca5a5"], ["encircle", "포위망", "협공 일격", "공명 파동", "#fb923c"], ["warHorn", "진군 나팔", "집결", "릴레이", "#bef264"], ["ironShift", "철벽 교대", "수호", "캐슬링", "#93c5fd"], ["escortJoin", "호위 합류", "합류", "수호", "#c4b5fd"]];
   CSYN.forEach(([id, name, a, b, color], i) => f.one("formula", "coop-syn-" + id, { min: 4, max: 6, color, title: name, sub: `${a}+${b}`, enter: i ? "cut" : "flash", flip: i % 2 === 1 }));
@@ -114,7 +117,7 @@ export function features(clips: Clips): Film {
   f.one("duo", "coop-result", { max: 16, color: G, enter: "slash", cues: [{ text: "점수는 팀 점수로 기록돼요" }, { text: "죽기 전 10수를 다시 볼 수 있어요", mark: "^replay" }] });
 
   // 끝과 메뉴
-  chapter("menus", "GAME OVER", "게임 오버와 메뉴", "king", C.cyan);
+  chapter("menus", "GAME OVER", "게임 오버와 메뉴", "king", C.cyan, "board");
   f.one("cinema", "checkmate", { max: 9, color: C.red, bgm: "low", cues: [{ text: "적에게 잡히면 게임 오버예요" }] });
   f.one("cinema", "rewind", { max: 11, enter: "tiles", cues: [{ text: "죽기 전 5수를 다시 볼 수 있어요" }] });
   f.one("tilt", "result", { tall: true, max: 9, enter: "slash", color: C.gold, title: "결과", cues: [{ text: "순위에 들면 이름과 소감을 남길 수 있어요" }] });
@@ -125,7 +128,7 @@ export function features(clips: Clips): Film {
   f.one("tilt", "settings", { look: { x: 1, y: 1, zoom: 2.45 }, max: 11, flip: true, title: "게임 설정", cues: [{ text: "소리와 화면 크기를 바꿀 수 있어요" }] });
 
   // 여러 기기
-  chapter("devices", "ANYWHERE", "PC와 모바일", "pawn", C.cyan, "tiles");
+  chapter("devices", "ANYWHERE", "PC와 모바일", "pawn", C.cyan, "rush", "tiles");
   f.together("phones", ["phone-portrait", "phone-landscape"], { min: 14, max: 20, rate: 1.2, cues: [{ text: "폰에서도 할 수 있어요" }, { text: "가로 화면도 지원해요" }] });
 
   // 마무리

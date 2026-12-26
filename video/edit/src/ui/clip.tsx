@@ -10,9 +10,10 @@ type Rect = { x: number; y: number; w: number; h: number };
 /** The part of the picture that holds the board, below the score, traits and XP bar. */
 function boardOf(clip: Clip): Rect {
   const { width: w, height: h } = clip;
-  if (clip.view === "close" && clip.bundle === "coop") return { x: 48, y: 278, w: 1824, h: 776 };
+  // Co-op has two corner buttons and the turn line at the bottom: a tighter view would cut them in half.
+  if (clip.view === "close" && clip.bundle === "coop") return { x: 0, y: 156, w, h: 824 };
   if (clip.view === "close") return { x: 0, y: 156, w, h: h - 156 };
-  if (clip.view === "half") return { x: 24, y: 356, w: w - 48, h: 518 };
+  if (clip.view === "half") return { x: 0, y: 160, w, h: h - 160 };
   if (clip.view === "pc") return { x: 0, y: 150, w, h: h - 150 };
   return { x: 0, y: 0, w, h };
 }
@@ -45,7 +46,7 @@ export const ClipView: React.FC<{ clip: Clip; take: Take; w: number; h: number; 
     </Freeze>
   </div>;
 };
-/** The clip's own game sounds; the music in <id>.bgm.wav is left out because one BGM runs under the film. */
+/** The clip's own game sounds; the music in <id>.bgm.wav is left out because the film has its own. */
 export const ClipSound: React.FC<{ clip: Clip; take: Take; volume: number }> = ({ clip, take, volume }) => {
   if (!clip.ready || !take.rate) return null;
   const dur = Math.min(take.dur, Math.floor(((clip.seconds - take.from) * FPS) / take.rate));
