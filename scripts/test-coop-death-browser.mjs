@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {createHash} from "node:crypto";
 const captures=[];
-const pages=await(await fetch("http://127.0.0.1:9225/json/list")).json();
-const ws=new WebSocket(pages.find(p=>p.type==="page").webSocketDebuggerUrl);
+// Its own tab: a tab left over from another run can carry that run's emulation and state.
+const target=await(await fetch("http://127.0.0.1:9225/json/new?about:blank",{method:"PUT"})).json();
+const ws=new WebSocket(target.webSocketDebuggerUrl);
 await new Promise(resolve=>ws.onopen=resolve);let id=0;const pending=new Map(),errors=[];
 ws.onmessage=event=>{const m=JSON.parse(event.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(m.error):p.resolve(m.result);}if(m.method==="Runtime.exceptionThrown")errors.push(m.params.exceptionDetails);};
 const send=(method,params={})=>new Promise((resolve,reject)=>{const key=++id;pending.set(key,{resolve,reject});ws.send(JSON.stringify({id:key,method,params}));});
@@ -84,4 +85,4 @@ try{
   assert.deepEqual(errors,[]);
   fs.writeFileSync('/tmp/coop-death-ui-results.json',JSON.stringify({schema_version:1,unit:'css_px',evidence:{timestamp:new Date().toISOString(),source_hashes:Object.fromEntries(['coop.js','coop.css','coop.html','coop-session.js','game.js','scripts/test-coop-death-browser.mjs'].map(p=>[p,createHash('sha256').update(fs.readFileSync(p)).digest('hex')]))},captures},null,2));
   console.log("PASS mobile/desktop: one-dead continues, personal death dialog, previous/next replay, isolated live survivor progression, both-dead results, separate P1/P2 replay, enemy paths and lobby return. Deterministic injected board fixtures.");
-}finally{ws.close();}
+}finally{ws.close();await fetch("http://127.0.0.1:9225/json/close/"+target.id).catch(()=>{});}

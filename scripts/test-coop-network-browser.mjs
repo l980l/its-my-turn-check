@@ -76,7 +76,10 @@ try{
   await a.ev("sessionStorage.setItem('its-my-turn-dev-unlocked','1')");assert.equal(await autoShown(a),false,"unlocked DEV still starts hidden");
   await tapLabel(a);assert.equal(await autoShown(a),true,"five quick taps show AUTO to a DEV session");
   await tapLabel(a);assert.equal(await autoShown(a),false,"five more taps hide it");await tapLabel(a);
-  await a.ev("document.querySelector('#autoButton').click()");await b.ev("document.querySelector('#autoButton').click()");await wait(7500);
+  await a.ev("document.querySelector('#autoButton').click()");await b.ev("document.querySelector('#autoButton').click()");
+  // Watch for each piece leaving its start square: the king may step out and be back on it at the end.
+  const left=[false,false];
+  for(const end=Date.now()+7500;Date.now()<end;await wait(100))(await state(a)).players.forEach((p,i)=>{if(p.x!==[-2,2][i]||p.y!==0)left[i]=true;});
   const hints=async p=>p.ev("[...window.__hints]");
   for(const [p,me,other] of [[a,"P1","P2"],[b,"P2","P1"]]){
     const seen=await hints(p);
@@ -85,7 +88,7 @@ try{
     assert.ok(seen.some(h=>h.includes(other+"의 행동")),me+" watches "+other+": "+JSON.stringify(seen));
   }
   as=await state(a);bs=await state(b);assert.ok(as.wave>=2);assert.deepEqual(as.players,bs.players);assert.equal(as.wave,bs.wave);
-  assert.ok(as.players.every((p,i)=>p.x!==[-2,2][i]||p.y!==0),"both clients submit their own core AI moves");
+  assert.deepEqual(left,[true,true],"both clients submit their own core AI moves");
   // The connection badge shows the ping, measured from the beats already exchanged.
   const net=p=>p.ev("(()=>{const b=document.querySelector('#netStatus');return {shown:!b.hidden,state:b.dataset.state,text:b.textContent}})()");
   for(const p of [a,b]){const n=await net(p);assert.ok(n.shown&&["good","slow","bad"].includes(n.state)&&/^\d+ms$/.test(n.text),"online players see the partner's ping: "+JSON.stringify(n));}
