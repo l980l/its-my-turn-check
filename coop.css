@@ -174,6 +174,8 @@ header {
 .chat-log li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-log b { margin-right: 6px; color: var(--cyan); font-weight: 600; }
 .chat-log li.mine b { color: #ffd166; }
+.chat-note { margin: 0; font-size: 13px; line-height: 1.45; color: #ffd166; }
+.chat-note:empty { display: none; }
 .chat-form { display: flex; gap: 6px; min-width: 0; }
 .chat-form input { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid #ffffff2e; background: #0e1128; color: #eef3ff; font: inherit; font-size: 14px; }
 .chat-form button { flex: none; min-height: 36px; padding: 6px 12px; }
@@ -277,6 +279,8 @@ header {
   #coopApp:not([data-dev="true"]) #gameScreen > .legend { grid-column: 2; grid-row: 4; line-height: 1.5; }
   #coopApp:not([data-dev="true"]) #gameScreen > .chat { grid-column: 2; grid-row: 2; align-content: end; min-height: 0; overflow: hidden; }
   #coopApp:not([data-dev="true"]) .chat-log li:not(:nth-last-child(-n+2)) { display: none; }
+  /* The chat cell may only fit the input here, so the notice floats just above it, outside the clip. */
+  .chat-note { position: absolute; z-index: 1; align-self: end; transform: translateY(-42px); padding: 0 6px; background: #08091a; }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-action, .menu-action::after { transition: none; }
