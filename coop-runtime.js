@@ -108,7 +108,7 @@
       }else fn.renderChoices();
       if(watching)ui.upgradePanel.dataset.watching="true";else delete ui.upgradePanel.dataset.watching;
       ui.coopRewardNote.hidden=!watching;
-      ui.coopRewardNote.textContent=watching?"P"+(owner+1)+"이 고르는 중 · 카드를 누르면 추천해요":"";
+      ui.coopRewardNote.textContent=watching?"P"+(owner+1)+(owner?"가":"이")+" 고르는 중 · 카드를 누르면 추천해요":"";
       const rec=api.recommendation;
       ui.choices.forEach((button,i)=>{
         button.classList.remove("coop-picked");

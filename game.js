@@ -1036,8 +1036,9 @@
   addEventListener("resize", () => {
     if (!ui.tutorial.classList.contains("hidden")) fitTutorialPanel();
   });
-  // Status chips, web fonts and the UI size all change the HUD's height.
-  if (typeof ResizeObserver === "function") new ResizeObserver(() => fitBoard()).observe(ui.xpProgress.closest(".hud"));
+  // Status chips, web fonts and the UI size all change the HUD's height. This runs after the frame
+  // was drawn and resizing clears the canvas, so draw again or the board is blank for one frame.
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => { fitBoard(); draw(); }).observe(ui.xpProgress.closest(".hud"));
   fitBoard(true);
   const TRAITS = TraitSystem.traits;
   const TRAIT_SVG = {
@@ -2498,7 +2499,7 @@
         {kind: "reward", icon: "✦", name: "내 보상 받기", desc: "동료는 그대로 두고 이번 보상을 받습니다"},
       ];
       ui.upgradeEyebrow.textContent = "ALLY DOWN";
-      ui.upgradeTitle.textContent = fallen.label + "를 살릴까요?";
+      ui.upgradeTitle.textContent = fallen.label + (fallen.slot ? "를" : "을") + " 살릴까요?";
     }
     S.phase = "upgrade";
     S.upgradeContinueTurn = continueTurn;
@@ -2506,7 +2507,7 @@
     S.upgradeLock = performance.now() + 550;
     renderChoices();
     ui.upgrade.classList.remove("hidden");
-    ui.hint.textContent = fallen?.wait ? fallen.label + " 부활까지 " + fallen.wait + "웨이브 · 레벨업 보상을 선택하세요." : "레벨업 보상을 선택하세요.";
+    ui.hint.textContent = fallen?.wait ? fallen.label + " 부활까지 " + fallen.wait + "턴 · 레벨업 보상을 선택하세요." : "레벨업 보상을 선택하세요.";
   }
   function renderChoices() {
     const isTrait = S.upgradeMode === "trait";
@@ -2588,7 +2589,7 @@
       if (option.kind === "revive") {
         const ally = coopSession.reviveAlly();
         finishUpgrade();
-        ui.hint.textContent = ally.label + "가 돌아왔습니다.";
+        ui.hint.textContent = ally.label + (ally.slot ? "가" : "이") + " 돌아왔습니다.";
         burst(ally.x, ally.y, "#f1ffff", 40);
         return;
       }
