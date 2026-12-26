@@ -20,7 +20,7 @@
     $("#chatLog").replaceChildren(...chat.map(({who,text,mine})=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=who;li.append(b,text);li.classList.toggle("mine",mine);return li;}));
   }
   // Online AUTO is a developer tool: only after the DEV password (same tab, see game.js),
-  // and even then hidden until CO-OP ALPHA (or the connection badge) is tapped 5 times within a second.
+  // and even then hidden until the connection badge is tapped 5 times within a second.
   const devUnlocked=()=>{try{return sessionStorage.getItem("its-my-turn-dev-unlocked")==="1";}catch(_){return false;}};
   let devShown=false,devTaps=[];
   // Host handoff: each authority change raises the epoch; a device that hears a
@@ -51,8 +51,10 @@
   const enginesReady=frames.map((frame,i)=>new Promise(resolve=>{
     frame.addEventListener("load",()=>{if(frame.contentWindow.CoopGame){apis[i]=frame.contentWindow.CoopGame;apis[i].onInput=event=>input({...event,slot:localDev?i:slot});resolve(apis[i]);}});
   }));
+  // Chat, room code, connection and leaving live in one panel, so nothing but two corner buttons sits on the board.
+  function openPanel(open){$("#roomPanel").hidden=!open;$("#menuButton").setAttribute("aria-expanded",String(open));}
   function closeDialogs(){for(const d of [$("#joinDialog"),$("#helpDialog")])if(d.open)d.close();}
-  function show(which){[lobby,gameScreen,endScreen].forEach(n=>n.classList.toggle("hidden",n!==which&&!(n===gameScreen&&which===endScreen)));$("#coopApp").dataset.screen=which.id;$("#leaveButton").hidden=which!==gameScreen;$("#devRestartEnd").hidden=!localDev;closeDialogs();}
+  function show(which){[lobby,gameScreen,endScreen].forEach(n=>n.classList.toggle("hidden",n!==which&&!(n===gameScreen&&which===endScreen)));$("#coopApp").dataset.screen=which.id;openPanel(false);$("#devRestartEnd").hidden=!localDev;closeDialogs();}
   function status(message){$("#lobbyStatus").textContent=message;if($("#joinDialog").open)$("#joinStatus").textContent=message;}
   function resetReviews(){
     replays=[null,null];sentReplays=[false,false];deathNotified=[false,false];
@@ -134,11 +136,11 @@
     present(apis[0],localDev?0:slot,flow);
     if(localDev){apis[1].apply(snapshot.game);present(apis[1],1,flow);}
     const multiplier=teamMultiplier(snapshot.game);
-    $("#scoreText").textContent=snapshot.game.world.score.toLocaleString()+(multiplier!==1?" ×"+multiplier.toFixed(2).replace(/0$/,""):"");
     const me=localDev?controlled:slot,myTurn=flow.phase==="planning"&&flow.eligible.includes(me);
     // The status line names the partner by P1/P2, and the local player as "내".
     const mine=flow.actor===me,actor="P"+(flow.actor+1);
     $("#phaseText").textContent=paused?"PAUSED":flow.phase==="planning"?(myTurn?"YOUR TURN":"P"+(flow.current+1)+" TURN"):flow.phase==="acting"?(mine?"YOUR MOVE":actor+" MOVE"):flow.phase==="upgrade"?(mine?"YOUR LEVEL UP":actor+" LEVEL UP"):flow.phase==="risk"?"RISK":"ENEMY TURN";
+    $("#actionHint").dataset.turn=flow.phase==="planning"?(myTurn?"mine":"ally"):"";
     $("#actionHint").textContent=flow.phase==="planning"?(myTurn?"내 차례 · 이동할 칸을 고르세요":"P"+(flow.current+1)+" 차례 · 칸을 누르면 이동을 추천해요"):flow.phase==="upgrade"?(mine?"내 보상 선택 중":actor+" 보상 선택 중"):flow.phase==="acting"?(mine?"내 기물이 움직이는 중입니다.":actor+"의 행동을 보고 있습니다."):flow.phase==="risk"?"위험 계약 투표 · 둘 다 수락해야 계약이 걸립니다":"몬스터 이동";
     if(host&&peerAway&&!localDev&&flow.phase!=="over")$("#actionHint").textContent="동료 연결이 끊겨 AUTO가 대신 움직입니다 · "+$("#actionHint").textContent;
     if(flow.phase==="over"){
@@ -284,12 +286,12 @@
     const fraction=f.phase!=="planning"?0:f.duration?Math.max(0,Math.min(1,left/f.duration)):1;
     $("#timerText").value=fraction*100;$("#timerText").setAttribute("aria-valuetext",f.phase==="planning"&&!f.duration?"시간 제한 없음":"남은 선택 시간 "+Math.round(fraction*100)+"%");
   }
-  // Top-right connection badge for online rooms: the partner's ping, or why it is missing.
+  // Connection badge for online rooms, in the room panel; the menu button carries its colour: the partner's ping, or why it is missing.
   function netStatus(){
     const badge=$("#netStatus"),online=Boolean(channel&&!localDev&&remote&&$("#coopApp").dataset.screen==="gameScreen");
-    badge.hidden=!online;if(!online)return;
+    badge.hidden=!online;if(!online){delete $("#menuButton").dataset.state;return;}
     const quiet=Date.now()-lastHeard>QUIET_MS,state=!peer||peerAway?"lost":quiet?"quiet":rtt==null?"wait":rtt<150?"good":rtt<400?"slow":"bad";
-    badge.dataset.state=state;
+    badge.dataset.state=$("#menuButton").dataset.state=state;
     badge.querySelector("span").textContent={lost:"연결 끊김",quiet:"응답 없음",wait:"측정 중"}[state]||rtt+"ms";
     badge.title=state==="lost"?"동료 연결이 끊겨 AUTO가 대신 움직입니다":"동료와의 왕복 지연 시간";
   }
@@ -401,14 +403,13 @@
   for(const type of ["pawn","rook"])$("#devSpawn"+type).addEventListener("click",()=>debug("spawn",{type,hp:Number($("#devEnemyHp").value)}));
   $("#devClear").addEventListener("click",()=>debug("clear"));
   $("#devToolsToggle").addEventListener("click",()=>{const node=$("#devControls");node.hidden=!node.hidden;$("#devToolsToggle").textContent=node.hidden?"도구 보기":"도구 숨기기";$("#devToolsToggle").setAttribute("aria-expanded",String(!node.hidden));});
-  // On narrow phones the connection badge stands in for the hidden mode label.
   const devTap=()=>{
     if(!devUnlocked())return;
     const now=Date.now();devTaps=devTaps.filter(t=>now-t<1000);devTaps.push(now);
     if(devTaps.length<5)return;
     devTaps=[];devShown=!devShown;updateTools();
   };
-  $(".mode-label").addEventListener("click",devTap);$("#netStatus").addEventListener("click",devTap);
+  $("#netStatus").addEventListener("click",devTap);
   $("#autoButton").addEventListener("click",()=>{auto=!auto;$("#autoButton").textContent="AUTO "+(auto?"ON":"OFF");$("#autoButton").setAttribute("aria-pressed",String(auto));});
   for(const i of [0,1])$("#endReview"+i).addEventListener("click",()=>openReview(i));
   $("#deathReview").addEventListener("click",()=>openReview(localDev?controlled:slot));
@@ -428,12 +429,19 @@
     event.preventDefault();const name=$("#rankName").value.trim();if(!name||!remote)return;
     $("#rankSubmit").disabled=true;if(host)setName(slot,name);else send("rank-name",{name});
   });
-  // The picker covers the match bar, so it repeats the room code with its own COPY.
+  $("#menuButton").addEventListener("click",()=>{const open=$("#roomPanel").hidden;openPanel(open);if(open&&matchMedia("(hover: hover)").matches)$("#chatInput").focus();});
+  addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#roomPanel").hidden){openPanel(false);$("#menuButton").focus();}});
+  // Tapping the board moves focus into its frame: get the panel out of the way.
+  addEventListener("blur",()=>{if(frames.includes(document.activeElement))openPanel(false);});
+  // A frame does not know about notches, so tell its HUD how far to stay in.
+  function safeSides(){const style=getComputedStyle($(".stage"));for(const frame of frames)for(const side of ["left","right"])frame.contentDocument?.documentElement.style.setProperty("--safe-"+side,style.getPropertyValue("scroll-padding-"+side));}
+  addEventListener("resize",safeSides);Promise.all(enginesReady).then(safeSides);
+  // The picker covers the room panel, so it repeats the room code with its own COPY.
   function copyRoomCode(button){
     navigator.clipboard?.writeText(roomCode).then(()=>{button.textContent="COPIED";setTimeout(()=>{button.textContent="COPY";},1500);}).catch(()=>{});
   }
   // Closing the tab or app tells the partner at once instead of waiting out PEER_TIMEOUT.
   addEventListener("pagehide",()=>{if(channel&&!localDev)send(host?"host-left":"guest-left");});
-  for(const id of ["#copyButton","#pickCopy"])$(id).addEventListener("click",event=>copyRoomCode(event.currentTarget));$("#leaveButton").addEventListener("click",leaveRoom);$("#backToLobby").addEventListener("click",leaveRoom);
+  for(const id of ["#copyButton","#pickCopy"])$(id).addEventListener("click",event=>copyRoomCode(event.currentTarget));for(const id of ["#leaveButton","#pickLeave"])$(id).addEventListener("click",leaveRoom);$("#backToLobby").addEventListener("click",leaveRoom);
   tick();
 })();

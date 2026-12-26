@@ -7,7 +7,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "ui-scale.js"), "utf8");
-function load({ width, height, search = "", saved = null }) {
+function load({ width, height, search = "", saved = null, split = false }) {
   const store = new Map(saved === null ? [] : [["its-my-turn-ui-scale-v1", saved]]);
   const props = new Map();
   const events = [];
@@ -15,6 +15,7 @@ function load({ width, height, search = "", saved = null }) {
     innerWidth: width,
     innerHeight: height,
     location: { search },
+    parent: { document: { querySelector: () => (split ? {} : null) } },
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
     document: { documentElement: { style: { setProperty: (k, v) => props.set(k, v) } } },
     addEventListener: () => {},
@@ -35,12 +36,15 @@ assert.equal(load({ width: 3840, height: 2000 }).UiScale.value(), 1.5, "auto sto
 const qhd = load({ width: 2560, height: 1300 });
 assert.equal(qhd.props.get("--ui-scale"), "1.45", "the scale is published as a CSS variable");
 
-// Co-op board frames are about half a window wide, so they use a smaller base.
-assert.equal(load({ width: 1270, height: 1200, search: "?coop=1" }).UiScale.value(), 1.4, "a QHD co-op frame grows too");
-assert.equal(load({ width: 1243, height: 850, search: "?coop=1" }).UiScale.value(), 1.35, "a QHD co-op frame under the DEV tools grows too");
-assert.equal(load({ width: 940, height: 700, search: "?coop=1" }).UiScale.value(), 1.05, "a full-HD co-op frame stays near 1:1");
+// A co-op board fills the window, so it scales exactly like solo.
+assert.equal(load({ width: 1920, height: 1080, search: "?coop=1" }).UiScale.value(), load({ width: 1920, height: 1080 }).UiScale.value(), "co-op and solo share one scale");
+
+// The two boards of the local test are about half a window wide, so they use a smaller base.
+assert.equal(load({ width: 1270, height: 1200, search: "?coop=1", split: true }).UiScale.value(), 1.4, "a QHD co-op frame grows too");
+assert.equal(load({ width: 1243, height: 850, search: "?coop=1", split: true }).UiScale.value(), 1.35, "a QHD co-op frame under the DEV tools grows too");
+assert.equal(load({ width: 940, height: 700, search: "?coop=1", split: true }).UiScale.value(), 1.05, "a full-HD co-op frame stays near 1:1");
 assert.equal(load({ width: 302, height: 96, search: "?coop=1" }).UiScale.value(), 1, "phone split halves stay 1:1");
-assert.equal(load({ width: 940, height: 700, search: "?coop=1", saved: "1.5" }).UiScale.value(), 1.2, "a manual choice in a frame keeps 800×560");
+assert.equal(load({ width: 940, height: 700, search: "?coop=1", saved: "1.5", split: true }).UiScale.value(), 1.2, "a manual choice in a frame keeps 800×560");
 
 // Manual choices.
 assert.equal(load({ width: 2560, height: 1300, saved: "1" }).UiScale.value(), 1, "100% turns growth off");

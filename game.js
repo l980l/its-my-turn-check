@@ -1020,7 +1020,6 @@
     // A view this short (a co-op DEV split on a phone) would keep almost no board, so its HUD floats over the board as before.
     if (top > app.height * 0.4) top = 0;
     landscapePhone = matchMedia(LANDSCAPE_PHONE).matches;
-    // Co-op hides the meter, so its board runs to the bottom.
     const meter = ui.meterTrack.getBoundingClientRect(),
       bottom = top && meter.height && landscapePhone ? Math.max(0, Math.round(app.bottom - meter.top + 6)) : 0;
     if (top !== boardTop || bottom !== boardBottom) {
@@ -1153,7 +1152,9 @@
     ui.xpProgress.setAttribute("aria-valuenow", String(progress));
     ui.xpProgress.setAttribute("aria-valuetext", S.player.xp + " / " + requiredXp);
     ui.score.textContent = S.score.toLocaleString();
-    ui.scoreMultiplier.textContent = S.startPiece && scoreMultiplier() !== 1 ? "×" + scoreMultiplier().toFixed(1) : "";
+    // A co-op team plays for the mean of both pieces' multipliers (coop.js teamMultiplier).
+    const factor = S.startPiece === "coop" ? coopSession.roster.reduce((sum, p) => sum + (START_PIECES.find((option) => option.piece === p.piece)?.multiplier || 1), 0) / coopSession.roster.length : scoreMultiplier();
+    ui.scoreMultiplier.textContent = S.startPiece && factor !== 1 ? "×" + factor.toFixed(2).replace(/0$/, "") : "";
     const synergies = TraitSystem.activeSynergies(S.player.traits);
     const traitKey = S.player.traits.map((id) => id + ":" + (S.player.traitLevels[id] || 1) + ":" + Boolean(S.player.mastered[id])).join("|");
     if (S.heldTraitKey !== traitKey) {

@@ -62,7 +62,7 @@ try{
     assert.equal(await ev("document.querySelector('#replayFrame').contentWindow.CoopGame.snapshot().players[0].alive"),false);
     await click("#replayClose");assert.equal(await ev(`${core}.players()[1].alive`),true);
     // While a replay is open, the authority is not replaced or paused by it.
-    await click("#reviewDeathButton");await until("document.querySelector('#replayDialog').open");
+    await click("#menuButton");await click("#reviewDeathButton");await until("document.querySelector('#replayDialog').open");
     const before=await ev(`${core}.snapshot().world.wave`);
     await ev("document.querySelector('#devStep').click();document.querySelector('#devStep').click();document.querySelector('#devStep').click();document.querySelector('#devStep').click()");
     assert.ok(await ev(`${core}.snapshot().world.wave`)>before,"live survivor game advances independently of replay");

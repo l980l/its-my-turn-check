@@ -11,7 +11,7 @@
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(min-width: 561px)" type="image/webp" />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(max-width: 560px)" type="image/webp" />
     <link rel="stylesheet" href="style.css?v=v0.21.29" />
-    <script src="ui-scale.js?v=v0.21.19"></script>
+    <script src="ui-scale.js?v=v0.21.37"></script>
     <!-- Kept local so the Android build is fully playable without a network connection. -->
     <style>
       @font-face { font-family: "Bungee"; src: url("assets/fonts/Bungee-Regular.ttf") format("truetype"); font-display: swap; }
@@ -134,7 +134,7 @@
       @media (max-height: 340px) and (max-width: 560px) {
         .panel.upgrade[data-mode] .choice-effect { display: none; }
       }
-      @media (max-height: 180px) {
+      @media (max-height: 215px) {
         .panel.upgrade[data-mode] { padding: 6px 10px; }
         .panel.upgrade[data-mode] h2 { font-size: 14px; margin: 0 0 4px; }
         .panel.upgrade[data-mode] .choices b { font-size: 18px; }
@@ -163,8 +163,8 @@
           width: 100%;
           grid-template-columns: minmax(0, 1fr) auto;
           row-gap: 10px;
-          padding-left: max(18px, env(safe-area-inset-left));
-          padding-right: max(18px, env(safe-area-inset-right));
+          padding-left: max(18px, env(safe-area-inset-left), var(--safe-left, 0px));
+          padding-right: max(18px, env(safe-area-inset-right), var(--safe-right, 0px));
         }
         .brand {
           min-width: 0;
@@ -552,6 +552,11 @@
     #game { top: var(--board-top, 0px); height: calc(100% - var(--board-top, 0px) - var(--board-bottom, 0px)); }
     /* The beat meter stays clear of the ⚙ in the bottom-right corner on both sides of centre. */
     .meter { width: min(calc(82vw / var(--ui-scale, 1)), 520px, calc(100% - 144px)); }
+    /* Half-width windows: a six-digit score and its multiplier would run under the trait slots, so the word goes. */
+    @media (min-width: 561px) and (max-width: 760px) {
+      .stats > span:first-child { gap: 0; font-size: 0; }
+      .stats > span:first-child .score-multiplier { font-size: 13px; }
+    }
     /* Landscape phones: a shorter HUD band leaves more board above the player. */
     @media (max-height: 519px) and (min-width: 561px) {
       .hud { padding-top: 14px; }
@@ -1188,7 +1193,7 @@
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.36</b> · 2026.12.26</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.37</b> · 2026.12.26</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1354,11 +1359,13 @@
     <script src="enemy-trait-icons.js?v=v0.15.2"></script>
     <style>
       .coop-embedded #startScreen, .coop-embedded #devBar,
-      .coop-embedded #soundToggle, .coop-embedded .meter { display:none !important; }
+      .coop-embedded #soundToggle { display:none !important; }
+      /* Halves of the local two-board test can be too short for it. */
+      @media (max-height: 300px) { .coop-embedded .meter { display:none; } }
       .coop-embedded .overlay { background:rgba(7,9,24,.6); }
       .coop-replay .hud { display:none !important; }
     </style>
     <script src="coop-runtime.js?v=v0.21.35"></script>
-    <script src="game.js?v=v0.21.36"></script>
+    <script src="game.js?v=v0.21.37"></script>
   </body>
 </html>
