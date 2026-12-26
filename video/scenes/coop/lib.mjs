@@ -41,14 +41,17 @@ export async function local(t, options) {
   const view = options.view ?? 0; t.view2p = view;
   await t.ev(call(hookSession));
   await t.ev(`(view=>{
-    const s=document.createElement("style");s.textContent='header,.legend,.match-actions,#devTools,#devRestartEnd,.chat{display:none!important}#coopApp{grid-template-rows:minmax(0,1fr)!important}.board-views.split{display:block!important;position:relative;overflow:hidden}.board-views.split iframe{display:block!important;position:absolute;inset:0;border-color:#53f0e42b!important}.board-views.split iframe:nth-child('+(2-view)+'){left:-3000px!important}';
+    const s=document.createElement("style");s.textContent='#devTools,#devRestartEnd{display:none!important}.board-views iframe:nth-child('+(view+1)+'){display:block!important}.board-views iframe:nth-child('+(2-view)+'){display:block!important;position:fixed;left:-3000px;width:100vw;height:100vh}';
     document.head.append(s);
     // The second board repeats the first one's match. Keep its sounds apart so nothing plays twice.
     const w=document.querySelector("#coopFrame1").contentWindow;w.__clock=Object.create(window.__clock,{sounds:{value:[]}});
     document.querySelector("#devButton").click();
+    // Shown as in a real match: one board over the whole window.
+    document.querySelector("#coopApp").dataset.dev="false";document.querySelector("#boardViews").classList.remove("split");
+    for(const f of ["#coopFrame0","#coopFrame1"]){const w=document.querySelector(f).contentWindow;w.dispatchEvent(new w.Event("resize"));}
   })(${view})`);
   await t.until("window.__session?.flow()?.phase==='planning'");
-  await t.ev(`document.querySelector("#devAutoBoth").click();document.querySelector("#roomCode").textContent="K7QM2X";${view ? 'document.querySelector("#devPlayer").click()' : ""}`);
+  await t.ev(`document.querySelector("#devAutoBoth").click();${view ? 'document.querySelector("#devPlayer").click()' : ""}`);
   await t.ev(call(stagePage, options)); await centre(t, options.look ?? options.turn ?? 0);
   await t.cursor(); await t.wait(700);
 }

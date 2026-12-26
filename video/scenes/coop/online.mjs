@@ -4,7 +4,7 @@ const scene = (id, title, seed, run) => ({ id, title, seed, page: "online", view
 const F = "#coopFrame0", game = `document.querySelector("${F}").contentWindow`;
 const TRAITS = { tether: 2, rally: 1, guard: 1 };
 const calm = (n) => `(f=>f.phase==="planning"&&f.current===${n})(window.__session.flow())`;
-const say = async (t, page, text) => { await page.click("#chatInput", { time: 260 }); await page.type(text, 55); await t.wait(120); await page.click("#chatForm button", { time: 260 }); t.mark("chat"); await t.wait(260); };
+const say = async (t, page, text) => { if (await page.ev("document.querySelector('#roomPanel').hidden")) { await page.click("#menuButton", { time: 260 }); await t.wait(120); } await page.click("#chatInput", { time: 260 }); await page.type(text, 55); await t.wait(120); await page.click("#chatForm button", { time: 260 }); t.mark("chat"); await t.wait(260); };
 const choice = (i) => `.upgrade-choice[data-choice="${i}"]`;
 export default [
   scene("coop-lobby", "방 만들기와 초대 코드", 61, async (t, a, b) => {

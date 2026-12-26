@@ -84,6 +84,8 @@ async function record(scene, browser, server, dir) {
       // Both tabs move together, so an online match stays in step.
       const shots = await Promise.all(pages.map(async (page) => {
         await page.ev(`__clock.step(${ms})`);
+        // At a device scale other than 1, Chrome's own hover updates land at the position divided by the scale and light up the wrong button. Saying where the mouse is again puts it right.
+        if (capture && page.mouse) await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...page.mouse });
         return capture ? Buffer.from((await page.send("Page.captureScreenshot", { format: "jpeg", quality: 94, optimizeForSpeed: true })).data, "base64") : null;
       }));
       if (capture) { for (const [i, shot] of shots.entries()) await pens[i].write(shot); frames++; }
@@ -110,7 +112,7 @@ async function record(scene, browser, server, dir) {
           const to = await point(target, frame), from = { ...at }, n = Math.max(1, Math.round(time / ms));
           for (let i = 1; i <= n; i++) {
             const k = i / n, e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; at.x = from.x + (to.x - from.x) * e; at.y = from.y + (to.y - from.y) * e;
-            if (!view.phone) await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: at.x, y: at.y });
+            if (!view.phone) await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...(page.mouse = { x: at.x, y: at.y }) });
             await place(); await t.frame();
           }
         },
@@ -119,10 +121,10 @@ async function record(scene, browser, server, dir) {
           if (target && !(typeof target === "object" && !("cell" in target))) Object.assign(at, await point(target, frame));
           await place(true);
           if (view.phone) await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x, y: at.y }] });
-          else await page.send("Input.dispatchMouseEvent", { type: "mousePressed", x: at.x, y: at.y, button: "left", clickCount: 1 });
+          else { await page.send("Input.dispatchMouseEvent", { type: "mousePressed", x: at.x, y: at.y, button: "left", clickCount: 1 }); page.mouse = { x: at.x, y: at.y, button: "left", buttons: 1 }; }
           await t.wait(hold);
           if (view.phone) { await page.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(30); }
-          else await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: at.x, y: at.y, button: "left", clickCount: 1 });
+          else { await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: at.x, y: at.y, button: "left", clickCount: 1 }); page.mouse = { x: at.x, y: at.y }; }
           await place(false);
         },
         clickCell: (x, y, options) => me.click({ cell: [x, y] }, options),

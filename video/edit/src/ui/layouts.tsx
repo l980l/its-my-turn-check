@@ -169,7 +169,7 @@ const Deck: React.FC<P> = ({ scene, clips }) => {
 };
 // Trait + trait = synergy, then the synergy at work.
 const Formula: React.FC<P> = ({ scene, clips }) => {
-  const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], [a, b] = scene.sub!.split("+"), join = clamp((f - 16) / 12, 0, 1), e = join ** 3, name = usePop(28), body = useIn(2, 18), punch = usePunch(clip, take), closer = useCloser(clip, take, clip.bundle === "coop" ? 1 : 1.3);
+  const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], [a, b] = scene.sub!.split("+"), join = clamp((f - 16) / 12, 0, 1), e = join ** 3, name = usePop(28), body = useIn(2, 18), punch = usePunch(clip, take), closer = useCloser(clip, take);
   const chip = (text: string, dir: number) => <div style={{ transform: `translateX(${dir * (1 - e) * 90}px)`, opacity: clamp(f / 8, 0, 1), padding: "10px 26px 14px", boxShadow: `inset 0 0 0 3px ${scene.color}99`, background: "#101130" }}><Text size={56} style={{ whiteSpace: "nowrap" }}>{text}</Text></div>;
   return <AbsoluteFill><Floor color={scene.color} opacity={0.22} />
     <Frame color={scene.color} w={1500} h={844} style={{ left: 210, top: scene.flip ? 22 : 210, transform: `translateY(${(1 - body) * (scene.flip ? -140 : 140)}px) scale(${1 + punch})` }}><ClipView clip={clip} take={take} w={1500} h={844} zoom={closer} look={IN_FULL} /></Frame>

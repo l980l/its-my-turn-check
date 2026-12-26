@@ -3,14 +3,14 @@
 `video/shots.json`의 장면으로 영상 두 개를 만들어요.
 
 - `Features`: 기능 전체 영상. 장면 110개가 모두 나와요. 11분 안팎이에요.
-- `Trailer`: 소개 영상. 약 88초이고 길이가 고정이에요.
+- `Trailer`: 소개 영상. 약 81초이고 길이가 고정이에요.
 
 둘 다 1920×1080, 60fps예요. 클립과 결과는 저장소 밖 `~/Movies/its-my-turn-check/`에 있어요.
 
 | 위치 | 내용 |
 | --- | --- |
 | `clips/<bundle>/` | 촬영한 클립 (`video/capture/record.mjs`가 만들어요) |
-| `edit/` | 이어지는 BGM과 효과음 (`npm run bgm`이 만들어요) |
+| `edit/` | 영상용 음악 5곡과 효과음 (`npm run bgm`이 만들어요) |
 | `its-my-turn-check-features.mp4`, `its-my-turn-check-trailer.mp4` | 최종 결과 |
 
 ## 처음 한 번
@@ -69,6 +69,8 @@ npm run render -- Trailer --from 28 --to 36
 
 - `src/core/features.ts`, `src/core/trailer.ts`: 순서, 길이, 자막
 - `src/ui/layouts.tsx`: 화면 구성, 처치 순간 확대(`useCloser`, 1.3배)
-- `src/Film.tsx`: 전환, BGM과 효과음 크기
+- `scripts/songs.mjs`: 음악 5곡의 멜로디, 화음, 악기. 고친 뒤 `npm run bgm -- --only rush`처럼 그 곡만 다시 만들 수 있어요
+- `f.song("rush", 12)`: 그 자리에서 곡을 바꿔요. 숫자는 몇 음표 뒤에 본격적으로 시작할지예요. 한 곡은 약 100초라 그보다 길게 쓰면 렌더가 멈추고 알려 줘요
+- `src/Film.tsx`: 전환, 음악과 효과음 크기
 
-게임 BGM의 음표나 속도가 바뀌면 `npm run bgm`이 멈추고 알려 줘요.
+음악은 게임 BGM과 빠르기가 같아요. 게임 BGM의 속도가 바뀌면 `npm run bgm`이 멈추고 알려 줘요.
