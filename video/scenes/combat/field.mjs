@@ -28,7 +28,7 @@ export default [
   scene("terrain-wall", "지형 · 벽", { piece: "rook", terrain: wall([[2, 0], [2, -1], [2, 1], [-2, -2], [-1, -2], [5, -3]]), enemies: at(0, 0, [[4, 0, "rook", 2], [0, -4]]) }, async (t) => {
     await t.move({ cell: [1, 0] }, 500); await t.move({ cell: [3, 0] }, 400); t.mark("blocked"); await t.wait(700);
     await check(t, "!S.moves.some((m) => m.x >= 2 && m.y === 0)", "the wall did not block");
-    await pass(t, 0, 1, { enemyMark: "enemy", rest: 700 }); await retreat(t, { enemyMark: "enemy2", rest: 600 });
+    await pass(t, 0, 1, { enemyMark: "enemy", rest: 700 }); await retreat(t, { enemyMark: "enemy2", rest: 500 }); await t.move({ x: 640, y: 620 }, 350);
   }, { lead: 700 }),
   scene("terrain-amplifier", "지형 · 증폭 지대", { piece: "rook", terrain: at(0, 0, [[1, 0], [1, 1], [2, 1]]).map((c) => ({ x: c.x, y: c.y, type: "amplifier" })), enemies: at(0, 0, [[5, 0, "knight", 1], [1, -5], [-6, 2]]) }, async (t) => {
     await check(t, "S.moveReach.x === 3", "reach 3 expected");

@@ -9,7 +9,8 @@ export default [
   }),
   compare("trait-diagonalBurst", "대각 파동", {
     options: { piece: "bishop", enemies: at(2, -2, [[0, 0], [1, -1, "bishop"], [1, 1, "bishop"], [-2, -2], [2, 2], [2, -2]]) },
-    act: (t, level) => hit(t, 2, -2, { mark: "strike" + level, gone: level === 1 ? 2 : 5 }),
+    // Resting on an enemy for two seconds opens its tooltip, so the cursor leaves.
+    async act(t, level) { await hit(t, 2, -2, { mark: "strike" + level, gone: level === 1 ? 2 : 5 }); await t.move({ x: 790, y: 590 }, 300); },
   }),
   compare("trait-longStride", "큰 걸음", {
     options: { piece: "rook", enemies: [...at(0, 0, [[4, 0], [8, 0, "rook"], [8, -4, "knight"], [-5, 2], [1, 3]])] },
