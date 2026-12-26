@@ -69,6 +69,19 @@ assert.match(ui.coopRewardNote.textContent, /^P2가 고르는 중/);
 h.advance(700);
 assert.equal(session.choose(1, 0, "upgrade"), true);
 
+// The cards come from the partner's device: markup in one shows as text and never becomes HTML.
+{
+  const crafted = JSON.parse(JSON.stringify(e.snapshot())), markup = "<img src=x onerror=alert(1)>";
+  Object.assign(crafted.world, { phase: "upgrade", upgradeMode: "revive", upgradeOptions: [{ kind: "revive", icon: markup, name: markup, desc: markup }] });
+  crafted.pendingOwner = 0;
+  const guest = createGameHarness({ coop: true, withUpgradeUi: true, withHeldUi: true, seed: 5 }), api = guest.context.window.CoopGame;
+  api.apply(crafted);
+  api.present({ view: 1 });
+  const icon = guest.game.ui.choices[0].querySelector("b");
+  assert.equal(icon.textContent, markup, "the partner's icon is shown as text");
+  assert.ok(!icon.innerHTML.includes("<img"), "and not parsed as HTML");
+}
+
 // A recommendation is refused outside a reward choice.
 assert.equal(session.recommend(1, 0), false);
 assert.equal(Session.create(e).recommend(1, 0), false);
