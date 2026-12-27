@@ -8,7 +8,7 @@
     <link rel="preload" as="font" href="assets/fonts/Bungee-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="font" href="assets/fonts/GowunBatang-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" type="image/webp" />
-    <link rel="stylesheet" href="coop.css?v=v0.21.37" />
+    <link rel="stylesheet" href="coop.css?v=v0.21.39" />
     <script src="ui-scale.js?v=v0.21.37"></script>
   </head>
   <body>
@@ -19,7 +19,6 @@
       </header>
       <section id="lobby" class="screen">
         <div class="lobby-content">
-          <p class="eyebrow">TWO MINDS · ONE BOARD</p>
           <h1 class="game-title">IT'S MY TURN…<br />CHECK!</h1>
           <div class="lobby-actions">
             <button id="hostButton" class="menu-action">CREATE ROOM</button>
@@ -29,7 +28,7 @@
           <p id="lobbyStatus" class="status" role="status" aria-live="polite"></p>
         </div>
         <button id="devButton" class="ghost lobby-dev" type="button">DEV</button>
-        <p class="build-version">BUILD <b>v0.21.38</b> · CO-OP ALPHA</p>
+        <p class="build-version">BUILD <b>v0.21.39</b> · CO-OP ALPHA</p>
       </section>
       <dialog id="joinDialog" class="coop-dialog" aria-labelledby="joinTitle">
         <button id="joinClose" class="dialog-close" type="button" aria-label="초대 코드 입력 닫기">×</button>
@@ -53,10 +52,9 @@
           <li>위험한 계약은 둘이 함께 정합니다. 둘 다 수락해야 계약이 걸립니다.</li>
         </ol>
         <p class="help-note">2인 협동 알파 · 팀 점수는 메인 화면 랭킹의 2인 탭에 기록됩니다.</p>
-        <p class="help-note">DEV를 누르면 접속 없이 로컬 2인 테스트가 시작됩니다. 하단 도구에서 두 기물의 자동 플레이를 함께 제어할 수 있습니다.</p>
+        <p id="helpDev" class="help-note" hidden>DEV를 누르면 접속 없이 로컬 2인 테스트가 시작됩니다. 하단 도구에서 두 기물의 자동 플레이를 함께 제어할 수 있습니다.</p>
       </dialog>
       <dialog id="deathDialog" class="solo-panel" aria-labelledby="deathTitle">
-        <p class="eyebrow">CHECKMATE</p>
         <h2 id="deathTitle">CHECKMATE</h2>
         <p id="deathReason"></p>
         <p>동료가 생존해 있어 게임은 계속됩니다.</p>
@@ -106,7 +104,6 @@
         </div>
         <div id="pickScreen" class="pick-screen" hidden>
           <div class="solo-panel pick-panel" role="dialog" aria-labelledby="pickTitle">
-            <p class="eyebrow">CHOOSE YOUR PIECE</p>
             <h2 id="pickTitle">기물 선택</h2>
             <div class="pick-room"><small>초대 코드</small><b id="pickRoomCode">------</b><button id="pickCopy" class="copy" type="button">COPY</button></div>
             <p>고른 기물로 끝까지 싸웁니다. 팀 점수에는 두 기물 배율의 평균이 곱해집니다.</p>
@@ -163,13 +160,14 @@
           <div class="result-actions">
             <a class="secondary-button" href="index.html">메인 화면</a>
             <button id="devRestartEnd" class="secondary-button" type="button" hidden>로컬 테스트 다시 시작</button>
-            <button id="backToLobby" class="primary-button" type="button">새 방으로 돌아가기 ↻</button>
+            <button id="backToLobby" class="primary-button" type="button">새 방으로 돌아가기</button>
           </div>
         </div>
       </section>
     </main>
     <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
     <script src="coop-session.js?v=v0.21.23"></script>
-    <script src="coop.js?v=v0.21.38"></script>
+    <script src="piece-art.js?v=v0.21.39"></script>
+    <script src="coop.js?v=v0.21.39"></script>
   </body>
 </html>

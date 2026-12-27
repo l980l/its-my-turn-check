@@ -37,10 +37,10 @@
   let ticket=null, names=[null,null], ranked=false, rankText="";
   // Start pieces: both players pick in the room, and the host starts once both are ready.
   // Multipliers match game.js START_PIECES; the team score uses the mean of both.
-  const PIECES=[["queen","퀸","♛","8방향 직선 3칸",1],["rook","룩","♜","상하좌우 직선 3칸",1.5],["bishop","비숍","♝","대각선 3칸 · 위로 1칸",1.5],["knight","나이트","♞","L자로 뛰어넘기",1.5],["king","킹","♚","8방향 1칸",2]];
+  const PIECES=[["queen","퀸","8방향 직선 3칸",1],["rook","룩","상하좌우 직선 3칸",1.5],["bishop","비숍","대각선 3칸 · 위로 1칸",1.5],["knight","나이트","L자로 뛰어넘기",1.5],["king","킹","8방향 1칸",2]];
   const pieceName=piece=>PIECES.find(p=>p[0]===piece)?.[1]||"";
   const validPiece=piece=>PIECES.some(p=>p[0]===piece)?piece:null;
-  const pieceMultiplier=piece=>PIECES.find(p=>p[0]===piece)?.[4]||1;
+  const pieceMultiplier=piece=>PIECES.find(p=>p[0]===piece)?.[3]||1;
   // Runs started without chosen pieces (pawn promotion) keep the raw score.
   const teamMultiplier=game=>game.world.startPiece==="coop"?(pieceMultiplier(game.players[0]?.piece)+pieceMultiplier(game.players[1]?.piece))/2:1;
   const finalScore=game=>Math.round(game.world.score*teamMultiplier(game));
@@ -373,9 +373,9 @@
       if(!host){const started=Date.now(),hello=()=>{if(token!==generation||remote||peer)return;if(Date.now()-started>=6000){leaveRoom();status("방을 찾지 못했습니다. 코드를 확인해주세요.");return;}send("hello");joinTimer=setTimeout(hello,1000);};hello();}
     });
   }
-  $("#pickList").replaceChildren(...PIECES.map(([piece,name,glyph,move,multiplier])=>{
+  $("#pickList").replaceChildren(...PIECES.map(([piece,name,move,multiplier])=>{
     const button=document.createElement("button");button.type="button";button.className="pick-choice";button.dataset.piece=piece;
-    button.innerHTML='<span class="pick-glyph">'+glyph+'\uFE0E</span><strong>'+name+'</strong><small>'+move+'</small><em>×'+multiplier.toFixed(1)+'</em>';
+    button.innerHTML='<span class="pick-glyph">'+PieceArt.icon(piece)+'</span><strong>'+name+'</strong><small>'+move+'</small><em>×'+multiplier.toFixed(1)+'</em>';
     button.addEventListener("click",()=>{myPiece=piece;try{localStorage.setItem("its-my-turn-start-piece",piece);}catch(_){}sendPick();});
     return button;
   }));
@@ -422,7 +422,7 @@
   $("#hostButton").addEventListener("click",()=>connect(Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join(""),true));
   $("#openJoinButton").addEventListener("click",()=>{closeDialogs();$("#joinStatus").textContent="";$("#joinDialog").showModal();$("#roomInput").focus();$("#roomInput").select();});
   $("#joinForm").addEventListener("submit",event=>{event.preventDefault();const code=$("#roomInput").value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){ $("#joinStatus").textContent="6자리 초대 코드를 입력하세요.";return;}connect(code,false);});
-  $("#howToPlayButton").addEventListener("click",()=>{closeDialogs();$("#helpDialog").showModal();});
+  $("#howToPlayButton").addEventListener("click",()=>{closeDialogs();$("#helpDev").hidden=!devUnlocked();$("#helpDialog").showModal();});
   $("#joinClose").addEventListener("click",()=>$("#joinDialog").close());$("#helpClose").addEventListener("click",()=>$("#helpDialog").close());
   for(const dialog of [$("#joinDialog"),$("#helpDialog")])dialog.addEventListener("click",event=>{const r=dialog.getBoundingClientRect();if(event.target===dialog&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom))dialog.close();});
   $("#rankForm").addEventListener("submit",event=>{

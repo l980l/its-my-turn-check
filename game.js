@@ -98,7 +98,6 @@
       tutorial: $("#tutorialScreen"),
       tutorialButton: $("#tutorialButton"),
       tutorialStep: $("#tutorialStep"),
-      tutorialEyebrow: $("#tutorialEyebrow"),
       tutorialTitle: $("#tutorialTitle"),
       tutorialCopy: $("#tutorialCopy"),
       tutorialVisual: $("#tutorialVisual"),
@@ -116,6 +115,8 @@
       scoreSubmit: $("#scoreSubmit"),
       scoreSubmitTitle: $("#scoreSubmitTitle"),
       scoreSubmitIntro: $("#scoreSubmitIntro"),
+      quitButton: $("#quitButton"),
+      quitAsk: $("#quitAsk"),
       scoreName: $("#scoreName"),
       scoreMessage: $("#scoreMessage"),
       scoreButton: $("#submitScoreButton"),
@@ -137,23 +138,8 @@
       queen: "♛",
       king: "♚",
     },
-    // Main mode uses outlines extracted from macOS Apple Symbols — the exact
-    // font fallback used by the original canvas glyphs on this Mac. This
-    // prevents iOS from substituting a different pawn glyph. PRE MODE keeps
-    // the prior Unicode rendering for comparison.
-    preSvgShapes = {
-      pawn: 'M1422 -299H116Q116 -165 136.5 -75Q157 15 206 95Q268 196 336.5 255.5Q405 315 525 371Q477 432 459.5 480Q442 528 442 601Q442 686 490.5 758.5Q539 831 629 881Q574 960 574 1006Q574 1087 630 1143.5Q686 1200 767 1200Q843 1200 899 1143.5Q955 1087 955 1010Q955 957 899 884Q1007 828 1046 760Q1095 675 1095 591Q1095 481 1013 373Q1141 309 1208 251.5Q1275 194 1328 102Q1423 -61 1423 -246Z',
-      knight: 'M1420 -300H494Q489 -256 489 -231Q489 -156 535.5 -45Q582 66 651 155L721 245Q779 320 816 436Q749 348 681.5 306Q614 264 509 246Q473 162 440 127Q407 92 364 92Q356 92 335 93Q373 123 398 172Q322 102 293 102Q258 102 193.5 171Q129 240 129 277Q129 318 163.5 406.5Q198 495 241 566L300 662Q325 703 348 765Q379 851 404 879.5Q429 908 507 948Q485 993 473 1015L439 1072Q431 1087 431 1103Q431 1126 462 1126Q488 1126 539.5 1088Q591 1050 645 992Q659 1051 659 1071L657 1142Q657 1174 668 1186Q674 1193 685 1193Q775 1193 828 1003Q1011 935 1121 820Q1224 711 1308 537Q1358 434 1392.5 256.5Q1427 79 1427 -78L1423 -183ZM1357 -226L1361 -88Q1361 79 1331.5 237.5Q1302 396 1251 507Q1175 671 1084 765.5Q993 860 842 933L852 874Q1071 756 1191 509Q1311 262 1311 -71L1310 -133L1308 -226ZM593 828Q516 817 490 789.5Q464 762 464 691L477 703Q528 718 534 730L570 795Q576 807 593 828ZM288 312Q246 308 228 269Q242 265 252 265Q288 265 288 305Q288 306 288 312Z',
-      bishop: 'M1121 77Q978 121 888 121Q786 121 611 80Q757 20 865 20Q976 20 1121 77ZM1115 126L1059 281Q942 316 879 316Q808 316 677 281L624 130Q767 169 874 169Q973 169 1115 126ZM922 500V607H1071L1072 717H924L923 832H814V715L655 716L653 607H815L816 502ZM1560 -300Q1454 -232 1375 -201Q1266 -160 1248 -161L990 -182Q970 -184 888 -134V-29Q877 -30 873 -30Q865 -30 853 -28L852 -134Q761 -176 713 -179Q708 -179 587 -165Q561 -162 536 -162Q453 -162 377 -190.5Q301 -219 181 -296L179 -159Q282 -95 375 -63Q480 -28 489 -29L746 -67Q758 -69 816 -28Q721 -15 671.5 1Q622 17 534 62L618 289Q523 375 486 450.5Q449 526 449 636Q449 788 547 902.5Q645 1017 828 1080Q759 1143 759 1189Q759 1231 790.5 1261.5Q822 1292 866 1292Q910 1292 943 1261.5Q976 1231 976 1190Q976 1142 900 1077Q1001 1050 1060 1013.5Q1119 977 1183 903Q1293 776 1293 624Q1293 433 1118 294L1203 63Q1080 8 1042 -3.5Q1004 -15 920 -25Q978 -65 990 -63L1235 -29Q1240 -28 1292 -45L1414 -86Q1452 -98 1559 -158Z',
-      rook: 'M1390 -300H150V-107H243L241 28H293L448 182L445 738L346 835L272 834V1125L468 1124L469 1022L626 1020V1125H936V1019H1081V1122L1283 1124V837L1208 836L1107 733V173L1253 27H1300V-110H1390ZM1321 -247V-162H216L217 -246ZM1229 -110L1230 -27H313L314 -108ZM1176 28L1103 104H444L371 29ZM1067 773L1133 837H424L488 773ZM1229 893L1228 966H326V894Z',
-      queen: 'M1200 -140L1194 -65Q1095 -30 1031.5 -19Q968 -8 856 -8Q676 -8 512 -62L508 -139Q672 -87 855 -87Q1018 -87 1200 -140ZM1192 -13L1189 61Q1010 115 865 115Q704 115 516 59L513 -12Q682 43 855 43Q1013 43 1192 -13ZM1193 102L1198 184Q1027 240 847 240Q682 240 509 185L514 105Q684 159 848 159Q1017 159 1193 102ZM1287 -268Q1085 -295 844 -295Q673 -295 419 -271Q452 -70 452 61L450 175L241 758Q224 756 211 756Q176 756 146.5 791.5Q117 827 117 869Q117 913 151 945.5Q185 978 231 978Q273 978 308.5 948Q344 918 344 882Q344 842 297 779L530 425L515 906Q412 924 412 1018Q412 1063 444.5 1096Q477 1129 522 1129Q569 1129 602.5 1094.5Q636 1060 636 1013Q636 972 576 917L739 477L814 995Q739 1032 739 1096Q739 1146 771.5 1178.5Q804 1211 854 1211Q900 1211 932 1179.5Q964 1148 964 1103Q964 1039 885 994L964 481L1125 920Q1066 965 1066 1016Q1066 1064 1099.5 1097Q1133 1130 1181 1130Q1229 1130 1261.5 1098.5Q1294 1067 1294 1021Q1294 933 1184 906L1169 426L1403 782Q1357 838 1355 875Q1353 912 1391.5 947.5Q1430 983 1472 983Q1518 983 1551 949.5Q1584 916 1584 869Q1584 781 1458 761L1255 192Q1255 -76 1287 -268Z',
-      king: 'M1216 -271Q1040 -299 951 -299L803 -296H666Q589 -296 397 -270L419 168Q168 409 168 616Q168 776 282 860Q378 930 478 930Q558 930 664 846Q643 903 643 949Q643 1037 763 1047V1120H671L669 1190H763V1273L849 1272L851 1190L939 1189L940 1122H850L849 1043Q959 1031 959 951Q959 897 937 834Q998 887 1039.5 904Q1081 921 1152 921Q1279 921 1357 833Q1435 745 1435 602Q1435 381 1190 171ZM1132 -153L1123 -69Q922 -32 791 -32Q664 -32 488 -67L480 -154Q666 -120 791 -120Q916 -120 1132 -153ZM1116 5L1107 111Q929 138 798 138Q660 138 505 116L495 6Q654 38 779 38Q925 38 1116 5ZM1094 212Q1233 332 1292 423Q1351 514 1351 609Q1351 712 1293.5 776Q1236 840 1144 840Q1008 840 931 688Q854 536 854 269V227L976 220ZM1089 268L913 281Q913 503 976.5 641Q1040 779 1142 779Q1210 779 1251 731.5Q1292 684 1292 605Q1292 486 1149 335Q1128 313 1089 268ZM754 228Q754 500 701 645Q630 838 467 838Q378 838 315.5 775Q253 712 253 623Q253 521 311 427Q369 333 506 214Q647 228 754 228ZM700 284L516 270Q316 482 316 617Q316 688 357.5 734.5Q399 781 463 781Q572 781 636 646.5Q700 512 700 284ZM805 544Q839 631 862 729.5Q885 828 885 886Q885 933 861.5 965.5Q838 998 804 998Q777 998 751.5 970.5Q726 943 726 914Q726 762 805 544ZM804 687Q771 824 771 872Q771 900 781.5 924Q792 948 805 949Q837 951 837 886Q837 864 831 821L821 756Q818 738 804 687Z',
-    },
-    // Each glyph has a different font advance width. Offset its outline so
-    // the fixed SVG frame centers it exactly like canvas textAlign="center".
-    preSvgOffsets = { pawn: 98.5, knight: 91, bishop: 0, rook: 93, queen: 36, king: 75.5 },
     preSvgImages = new Map(),
-    optimizedSprites = new Map(),
+    pieceSprites = new Map(),
     gridCache = { key: "", canvas: null },
     S = {
       running: false,
@@ -175,6 +161,7 @@
       runTicket: null,
       runRequestId: 0,
       camera: { x: 0, y: 0 },
+      // Cells the view is shifted by to show moves beyond the screen edge.
       player: null,
       enemies: [],
       items: [],
@@ -210,7 +197,8 @@
     // How far above the bottom of #app it ends; on landscape phones the beat meter owns the band below it.
     boardBottom = 0,
     // Set by fitBoard on every resize, so size() does not ask matchMedia for each cell it draws.
-    landscapePhone = false;
+    landscapePhone = false,
+    boardInset = { top: 0, bottom: 0, side: 0 };
   const DEV_PASSWORD_HASH = "c4876de490dcf38b74d6c0d4f120cf01126c3d6a3a49b93ec81caae38ea1497e";
   let devUnlocked = sessionStorage.getItem("its-my-turn-dev-unlocked") === "1",
     passwordTarget = "dev",
@@ -218,6 +206,13 @@
   const K = (x, y) => x + "," + y,
     dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
     COMBO_COLORS = ["#ff4d6d", "#ff9f43", "#ffd166", "#6ee7b7", "#53f0e4", "#758bff", "#d66efd"],
+    // Every enemy is red; a number on the piece says how many hits are left. Cyan means a move and
+    // green the co-op partner, so an enemy never wears those colours.
+    ENEMY_COLOR = "#ff4d6d",
+    CELL_LIGHT = "#181b3b",
+    CELL_DARK = "#0c0e22",
+    DISPLAY_FONT = "'Bungee', 'Gowun Batang', sans-serif",
+    TEXT_FONT = "'Gowun Batang', serif",
     FIELD_ITEMS = {
       aegis: { icon: "✦", name: "KING'S AEGIS", color: "#8eeaff" },
       stride: { icon: "↔", name: "LONG STRIDE RUNE", color: "#7dffb2" },
@@ -527,8 +522,24 @@
   function closeTraitCodex() {
     ui.traitCodex.classList.add("hidden");
   }
+  // ⚙ → 메인 화면으로 asks once, because the run is lost.
+  function askQuit(ask) {
+    ui.quitAsk.classList.toggle("hidden", !ask);
+    ui.quitButton.classList.toggle("hidden", ask || !S.running || Boolean(coopSession));
+  }
+  function quitRun() {
+    ui.soundPanel.classList.add("hidden");
+    ui.upgrade.classList.add("hidden");
+    $("#riskScreen").classList.add("hidden");
+    closeHeldTrait();
+    clearTimeout(S.comboStepTimer);
+    clearTimeout(S.comboHideTimer);
+    ui.combo.classList.remove("show");
+    returnToMenu();
+  }
   function returnToMenu() {
     S.running = false;
+    askQuit(false);
     S.dev = false;
     reset();
     closeRanking();
@@ -565,42 +576,35 @@
       '<div class="tutorial-entry tutorial-scene-entry" style="color:' + color + '"><canvas data-tutorial-scene=\'' + JSON.stringify(scene) + '\' aria-hidden="true"></canvas><b>' + name + '</b><span>' + desc + '</span></div>';
   const TUTORIAL_PAGES = [
     {
-      eyebrow: "CHOOSE YOUR PIECE",
       title: "시작 기물",
       copy: "PLAY를 누르면 기물을 고르고, 그 기물로 끝까지 싸웁니다. 다루기 어려운 기물일수록 최종 점수 배율이 큽니다.\n\n2인 모드도 방에서 각자 기물을 고르며, 팀 점수에는 두 기물 배율의 평균이 붙습니다.",
       visual: '<div class="tutorial-pieces">' + START_PIECES.map((option) =>
-        '<div class="tutorial-piece"><span>' + glyph[option.piece] + '\uFE0E</span><b>' + option.name + '</b><small>×' + option.multiplier.toFixed(1) + '</small></div>'
+        '<div class="tutorial-piece"><span>' + PieceArt.icon(option.piece) + '</span><b>' + option.name + '</b><small>×' + option.multiplier.toFixed(1) + '</small></div>'
       ).join("") + '</div>',
     },
     {
-      eyebrow: "ONE MOVE · ONE TURN",
       title: "이동과 공격",
       copy: "빛나는 칸 중 한 곳으로 이동합니다. 적이 있는 칸으로 이동하면 공격입니다.\n\n공격했다면 한 번 더 움직이고, 공격하지 않았다면 적의 턴이 시작됩니다.",
       visual: tutorialShot("move", 600, 330, "나이트가 빛나는 칸 중 적이 있는 칸을 공격할 수 있는 장면"),
     },
     {
-      eyebrow: "ENEMY DURABILITY",
       title: "적 내구도",
-      copy: "적의 색은 남은 내구도입니다. 빨강은 한 번, 주황은 두 번, 보라는 일곱 번 공격해야 쓰러집니다.\n\n쓰러뜨리지 못해도 공격했다면 턴은 이어집니다.",
-      visual: '<figure class="tutorial-shot-frame">' + tutorialShot("durability", 600, 170, "내구도 1부터 7까지 색이 다른 적 일곱") +
-        '<figcaption class="tutorial-durability">' + COMBO_COLORS.map((color, i) => '<span style="color:' + color + ';left:' + (50 + (i - 3) * 76 / 6).toFixed(2) + '%">' + (i + 1) + '</span>').join("") + '</figcaption></figure>',
+      copy: "적은 모두 붉은색이고, 옆의 숫자는 남은 내구도입니다. 숫자가 없으면 한 번, 3이면 세 번 공격해야 쓰러집니다.\n\n쓰러뜨리지 못해도 공격했다면 턴은 이어집니다.",
+      visual: tutorialShot("durability", 600, 170, "내구도 숫자가 붙은 적 일곱"),
     },
     {
-      eyebrow: "ENEMY MOVES",
       title: "적 이동 거리",
       copy: "적은 적의 턴마다 내 쪽으로 한 번 움직입니다. 룩·비숍·퀸은 직선으로 최대 3칸, 나이트는 L자, 폰과 킹은 1칸입니다.\n\n4칸 이상 떨어진 룩·비숍·퀸은 다음 적 턴에 나를 공격하지 못합니다. 점선은 방금 움직인 길입니다.",
       visual: tutorialShot("enemy-reach", 600, 380, "룩·비숍·퀸이 각각 3칸씩 움직인 점선 자국"),
     },
     {
-      eyebrow: "ENEMY TRAITS",
       title: "적 특성",
-      copy: "적 기물 오른쪽 위의 배지는 특성입니다. 배지에 마우스를 올리거나 누르면 설명이 나옵니다.\n\n잔불이 남은 칸에서 턴을 끝내면 다음 적 턴에 폭발합니다.",
+      copy: "적 기물 오른쪽 위의 배지는 특성입니다. 적에 마우스를 올리거나 길게 누르면 설명이 나옵니다.\n\n잔불이 남은 칸에서 턴을 끝내면 다음 적 턴에 폭발합니다.",
       visual: tutorialShot("traits", 600, 250, "특성 배지를 단 적 넷과 잔불이 남은 칸") + '<div class="tutorial-codex">' + Object.entries(EnemyTraits.definitions).map(([id, data]) =>
         '<div class="tutorial-entry"><canvas width="64" height="64" style="width:32px;height:32px;float:right" data-enemy-badge="' + id + '" aria-hidden="true"></canvas><b>' + data.name + '</b><span>' + data.desc + '</span></div>'
       ).join("") + '</div>',
     },
     {
-      eyebrow: "FIELD ITEMS",
       title: "필드 아이템",
       copy: "적이 움직인 뒤 빈 칸에 가끔 나타나고, 밟으면 효과가 적용됩니다.\n\n보드에는 한 번에 하나만 놓이며, 14턴 안에 밟지 않으면 사라집니다.",
       visual: '<div class="tutorial-codex tutorial-codex-wide">' + TUTORIAL_ITEMS.map(([type, desc]) =>
@@ -608,14 +612,12 @@
       ).join("") + '</div>',
     },
     {
-      eyebrow: "BOSS MONSTER",
       title: "보스 몬스터",
       copy: "보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.",
       visual: '<div class="tutorial-boss-compare"><figure class="tutorial-boss-card">' + tutorialShot("boss-locked", 300, 300, "붉게 잠긴 보스") +
         '<figcaption>공격 불가</figcaption></figure><figure class="tutorial-boss-card open">' + tutorialShot("boss-open", 300, 300, "청록색으로 열린 보스") + '<figcaption>공격 가능</figcaption></figure></div>',
     },
     {
-      eyebrow: "LIVE TERRAIN",
       title: "특수 지형",
       copy: "턴이 지날수록 보드 곳곳에 새로 생깁니다. 벽·증폭·감쇠 지대는 여러 칸이 이어진 모양으로 나타납니다.",
       visual: '<div class="tutorial-codex">' + TUTORIAL_TERRAIN.map(([name, label, color, desc, cells]) =>
@@ -639,9 +641,9 @@
     for (let y = -2; y <= 2; y++)
       for (let x = -Math.ceil(w / s / 2) - 1; x <= Math.ceil(w / s / 2) + 1; x++) {
         let q = at(x, y);
-        ctx.fillStyle = (x + y) & 1 ? "#12142b" : "#0d1023";
+        ctx.fillStyle = (x + y) & 1 ? CELL_LIGHT : CELL_DARK;
         ctx.fillRect(q.x - s / 2, q.y - s / 2, s, s);
-        ctx.strokeStyle = "#66609422";
+        ctx.strokeStyle = "#8f9bff12";
         ctx.strokeRect(q.x - s / 2, q.y - s / 2, s, s);
       }
     (scene.cells || []).forEach(([x, y]) => terrainTile({ type: scene.terrain, x, y, pair: 1 }, ctx, at(x, y), s, 0.9));
@@ -652,7 +654,6 @@
   function renderTutorial() {
     let page = TUTORIAL_PAGES[tutorialPage];
     ui.tutorialStep.textContent = String(tutorialPage + 1).padStart(2, "0") + " / " + String(TUTORIAL_PAGES.length).padStart(2, "0");
-    ui.tutorialEyebrow.textContent = page.eyebrow;
     ui.tutorialTitle.textContent = page.title;
     ui.tutorialCopy.textContent = page.copy;
     ui.tutorialVisual.innerHTML = page.visual;
@@ -678,7 +679,8 @@
     tutorialPage = current;
     // The panel lives in a zoomed layer, so the window height is measured in its units.
     let room = (innerHeight / uiScale()) * 0.9;
-    panel.style.minHeight = Math.min(tallest, room) + "px";
+    // scrollHeight is rounded, so one spare pixel keeps the tallest page from growing the panel.
+    panel.style.minHeight = Math.min(tallest + 1, room) + "px";
     panel.classList.toggle("scrolls", tallest > room);
     renderTutorial();
   }
@@ -701,7 +703,7 @@
         button.className = "piece-choice";
         button.dataset.piece = option.piece;
         button.setAttribute("aria-pressed", String(option.piece === startPiece));
-        button.innerHTML = `<span class="piece-choice-glyph">${glyph[option.piece]}\uFE0E</span><strong>${option.name}</strong><span class="piece-choice-move">${option.move}</span><span class="piece-choice-bonus">점수 ×${option.multiplier.toFixed(1)}</span>`;
+        button.innerHTML = `<span class="piece-choice-glyph">${PieceArt.icon(option.piece)}</span><strong>${option.name}</strong><span class="piece-choice-move">${option.move}</span><span class="piece-choice-bonus">점수 ×${option.multiplier.toFixed(1)}</span>`;
         button.addEventListener("click", () => {
           startPiece = option.piece;
           localStorage.setItem("its-my-turn-start-piece", startPiece);
@@ -727,6 +729,7 @@
     // DEV tools start hidden even in DEV mode; ⚙ ×5 (or D) shows them.
     ui.devBar.classList.add("hidden");
     S.running = true;
+    askQuit(false);
     startVerifiedRun();
     startBgm();
     ui.start.classList.add("hidden");
@@ -810,9 +813,7 @@
         ui.scoreMessage.placeholder = topTen
           ? "한 줄 소감 (선택, 최대 120자)"
           : "한 줄 소감은 TOP 10만 작성할 수 있습니다.";
-        ui.scoreStatus.textContent = topTen
-          ? "현재 TOP 10 진입권입니다. 기록을 남겨주세요."
-          : "현재 TOP 10,000 진입권입니다. 기록을 남겨주세요.";
+        ui.scoreStatus.textContent = "";
         ui.scoreName.focus();
       } else {
         ui.scoreStatus.textContent = "이번 기록은 TOP 10,000 밖입니다. 다시 도전해보세요.";
@@ -1106,6 +1107,12 @@
       c.style.setProperty("--board-top", top + "px");
       c.style.setProperty("--board-bottom", bottom + "px");
     }
+    // The parts of the board that chips and corner buttons cover: moves there count as off-screen.
+    const portrait = matchMedia("(max-width:560px)").matches,
+      chips = portrait && ui.statusChips.children.length ? ui.statusChips.getBoundingClientRect() : null;
+    boardInset.top = chips?.height ? Math.max(0, chips.top + chips.height - app.top - top) : 0;
+    boardInset.bottom = landscapePhone ? 0 : portrait ? 62 : coopSession ? 66 : 38;
+    boardInset.side = landscapePhone ? 62 : 0;
     const r = c.getBoundingClientRect();
     if (force || r.width !== W || r.height !== H) resize();
   }
@@ -1127,6 +1134,9 @@
     chainSpark: '<path d="M35 5L15 34h15l-2 20 21-31H34z"/><path d="M10 48h10M44 48h10" opacity=".5"/>',
     echoBlade: '<path d="M8 32h38M35 17l15 15-15 15M14 21h19M14 43h19"/><circle cx="10" cy="32" r="3"/>',
     fork: '<path d="M18 48V30a14 14 0 0128 0v18M18 48h11M35 48h11M25 18l7-11 7 11"/><circle cx="18" cy="30" r="3"/><circle cx="46" cy="30" r="3"/>',
+    astralCrown: '<circle cx="32" cy="32" r="4"/><circle cx="32" cy="32" r="22" stroke-dasharray="9 8.3"/><path d="M32 4v6M32 54v6M4 32h6M54 32h6"/>',
+    echoMonarch: '<path d="M10 32L46 11a42 42 0 010 42z"/><path d="M10 32h40M10 32l38-11M10 32l38 11" opacity=".5"/><circle cx="10" cy="32" r="3"/>',
+    circuitSovereign: '<path d="M32 18v28M18 32h28"/><circle cx="32" cy="10" r="3"/><circle cx="32" cy="54" r="3"/><circle cx="10" cy="32" r="3"/><circle cx="54" cy="32" r="3"/><path d="M13 13l6 6M51 13l-6 6M13 51l6-6M51 51l-6-6"/>',
     crossCheck: '<path d="M32 7v50M7 32h50"/><path d="M32 15l-5 6M32 15l5 6M32 49l-5-6M32 49l5-6M15 32l6-5M15 32l6 5M49 32l-6-5M49 32l-6 5"/>',
     slipstream: '<path d="M7 22c8-12 16 12 24 0s16 12 26 0M7 36c8-12 16 12 24 0s16 12 26 0"/><path d="M45 15l12 7-12 7"/>',
     tether: '<circle cx="13" cy="32" r="6"/><circle cx="51" cy="32" r="6"/><path d="M19 32h26M28 24l4 8-4 8M36 24l4 8-4 8"/>',
@@ -1140,10 +1150,7 @@
     relay: '<path d="M8 44c10-2 16-12 22-22"/><path d="M24 18l7 3-2 7"/><path d="M34 46c10-2 16-12 22-22"/><path d="M50 20l7 3-2 7"/>',
   };
   function traitIcon(id) {
-    const roots = {
-      astralCrown: "shockwave", echoMonarch: "echoBlade", circuitSovereign: "chainSpark",
-    };
-    let body = TRAIT_SVG[roots[id] || id] || TRAIT_SVG.shockwave;
+    let body = TRAIT_SVG[id] || TRAIT_SVG.shockwave;
     return '<svg class="trait-svg-icon" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
   }
   function reset() {
@@ -1175,6 +1182,8 @@
     S.beat = 0.45;
     S.grace = 3;
     S.camera = { x: 0, y: 0 };
+    peek = { x: 0, y: 0 };
+    clearTouchTip();
     S.particles = [];
     S.effects = [];
     S.trail = [];
@@ -1441,7 +1450,7 @@
       S.displayChain = value;
       ui.combo.textContent = "CHAIN × " + value;
       ui.combo.style.color = color;
-      ui.combo.style.textShadow = "0 0 14px " + color + ", 0 0 32px " + color;
+      ui.combo.style.textShadow = "0 3px 0 #08091a, 0 0 22px " + color + "99";
       ui.combo.classList.remove("show");
       void ui.combo.offsetWidth;
       ui.combo.classList.add("show");
@@ -1528,6 +1537,11 @@
     });
     return [...base, ...royal].filter(([x, y], i, all) => all.findIndex(([a, b]) => a === x && b === y) === i);
   }
+  // Edge arrows slide the view without moving the piece. It belongs to this screen, not to the run,
+  // so a partner's suggestion or a snapshot leaves it alone. It ends once the watched piece moves.
+  let peek = { x: 0, y: 0 }, peekedFrom = "", peekSettles = 0;
+  // The moves drawn on this screen: the partner's while they plan, otherwise your own.
+  const shownMoves = () => (coopSession?.hintMoves?.length ? coopSession.hintMoves : S.moves);
   function moves() {
     let p = S.player;
     S.moves = dirs(p.piece)
@@ -2899,6 +2913,7 @@
       over();
       return;
     }
+    clearTouchTip();
     S.phase = "rewind";
     S.rewind = { index: S.rewindHistory.length - 1 };
     ui.phase.textContent = "LAST 5 MOVES";
@@ -2937,6 +2952,7 @@
   }
   function over() {
     S.running = false;
+    askQuit(false);
     ui.rewindControls.classList.add("hidden");
     ui.app.classList.remove("rewinding");
     fitBoard();
@@ -2957,20 +2973,24 @@
     ui.over.classList.remove("hidden");
     offerScoreSubmission(S.finalScore);
   }
+  const MIN_CELL = 34,
+    // Piece art as a share of its cell.
+    PIECE_SCALE = 0.72,
+    PLAYER_COLOR = "#f1ffff";
   function size() {
     let base = Math.max(48, Math.min(76, Math.min(W, H) / 8.5)),
       reach = S.moveReach;
     // Persist the scale selected for the current move set through the move
     // animation; it is refreshed only when the next move set is generated.
     if (!(landscapePhone || matchMedia("(max-width:560px)").matches) || !reach) return base;
-    // Keep every currently selectable square inside the practical mobile
-    // viewport. Long Stride can stack with field/terrain range boosts, so a
-    // 70% floor leaves edge moves hidden; 30% is the intentional hard floor.
+    // Shrink the board so the moves fit, but never below a cell a finger can hit and an eye can
+    // read. Moves that still fall outside are reached through the edge arrows (peekToward).
     // Portrait: with the board below the HUD, 56px a side keeps the outer moves clear of the chip row and the ⚙.
     // Landscape: the board already stops at the HUD and the meter, and the ⚙ sits right of the moves.
     let margin = landscapePhone ? 0 : boardTop ? 112 : 156,
       fitted = Math.min((W - 28) / (reach.x * 2 + 1.35), (H - margin) / (reach.y * 2 + 1.35));
-    return Math.max(base * 0.3, Math.min(base, fitted));
+    // A landscape phone with browser bars has so little height that a plain queen needs smaller cells.
+    return Math.max(landscapePhone ? MIN_CELL - 8 : MIN_CELL, Math.min(base, fitted));
   }
   function pos(x, y) {
     let s = size();
@@ -2978,9 +2998,9 @@
   }
   function cell(x, y, s) {
     let q = pos(x, y);
-    g.fillStyle = (x + y) & 1 ? "#12142b" : "#0d1023";
+    g.fillStyle = (x + y) & 1 ? CELL_LIGHT : CELL_DARK;
     g.fillRect(q.x - s / 2, q.y - s / 2, s, s);
-    g.strokeStyle = "#66609422";
+    g.strokeStyle = "#8f9bff12";
     g.strokeRect(q.x - s / 2, q.y - s / 2, s, s);
   }
   // The tutorial reuses this drawer on its own canvas, so the context, centre
@@ -3051,28 +3071,25 @@
       image = preSvgImages.get(key);
     if (!image) {
       image = new Image();
-      let offset = preSvgOffsets[type] ?? preSvgOffsets.pawn,
-        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 1600"><g transform="translate(' + offset + ' 1300) scale(1 -1)" fill="' + color + '"><path d="' + (preSvgShapes[type] || preSvgShapes.pawn) + '"/></g></svg>';
-      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(PieceArt.svg(type, color));
       preSvgImages.set(key, image);
     }
     if (image.complete && image.naturalWidth) {
-      if (S.optimized) {
-        let rasterScale = Math.round(scale * 10) / 10,
-          spriteKey = key + "|" + rasterScale + "|" + D,
-          sprite = optimizedSprites.get(spriteKey);
-        if (!sprite) {
-          sprite = document.createElement("canvas");
-          sprite.width = Math.ceil(rasterScale * D);
-          sprite.height = Math.ceil(rasterScale * D);
-          let spriteG = sprite.getContext("2d");
-          spriteG.imageSmoothingEnabled = true;
-          spriteG.imageSmoothingQuality = "high";
-          spriteG.drawImage(image, 0, 0, sprite.width, sprite.height);
-          optimizedSprites.set(spriteKey, sprite);
-        }
-        g.drawImage(sprite, x - scale / 2, y - scale / 2, scale, scale);
-      } else g.drawImage(image, x - scale / 2, y - scale / 2, scale, scale);
+      // Drawn from a cached bitmap: the shaded outline is costly to rasterise every frame.
+      let rasterScale = Math.round(scale * 10) / 10,
+        spriteKey = key + "|" + rasterScale + "|" + D,
+        sprite = pieceSprites.get(spriteKey);
+      if (!sprite) {
+        sprite = document.createElement("canvas");
+        sprite.width = Math.ceil(rasterScale * D);
+        sprite.height = Math.ceil(rasterScale * D);
+        let spriteG = sprite.getContext("2d");
+        spriteG.imageSmoothingEnabled = true;
+        spriteG.imageSmoothingQuality = "high";
+        spriteG.drawImage(image, 0, 0, sprite.width, sprite.height);
+        pieceSprites.set(spriteKey, sprite);
+      }
+      g.drawImage(sprite, x - scale / 2, y - scale / 2, scale, scale);
     } else {
       g.font = "700 " + scale * 0.72 + "px Georgia, serif";
       g.fillText(glyph[type] || glyph.pawn, x, y);
@@ -3092,9 +3109,9 @@
           for (let x = cx - cols; x <= cx + cols; x++) {
             let qx = W / 2 + (x - S.player.x) * s,
               qy = H / 2 + (y - S.player.y) * s;
-            cacheG.fillStyle = (x + y) & 1 ? "#12142b" : "#0d1023";
+            cacheG.fillStyle = (x + y) & 1 ? CELL_LIGHT : CELL_DARK;
             cacheG.fillRect(qx - s / 2, qy - s / 2, s, s);
-            cacheG.strokeStyle = "#66609422";
+            cacheG.strokeStyle = "#8f9bff12";
             cacheG.strokeRect(qx - s / 2, qy - s / 2, s, s);
           }
         gridCache.key = key;
@@ -3106,25 +3123,47 @@
     for (let y = cy - rows; y <= cy + rows; y++)
       for (let x = cx - cols; x <= cx + cols; x++) cell(x, y, s);
   }
-  function piece(x, y, t, enemy = false, hp = 1, maxHp = 1, risk = false, bossPiece = false, bossPhase = "", bossName = "", seals = 0, enraged = false) {
+  // The board is lit from the piece in play and falls into the dark at the edges, like the key art.
+  function drawBoardLight() {
+    const q = S.player ? pos(S.player.x, S.player.y) : { x: W / 2, y: H / 2 }, far = Math.hypot(W, H) * 0.62;
+    let light = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, Math.min(420, far * 0.62));
+    g.save();
+    light.addColorStop(0, "rgba(104,142,255,.26)");
+    light.addColorStop(0.45, "rgba(92,92,232,.11)");
+    light.addColorStop(1, "rgba(92,92,232,0)");
+    g.fillStyle = light;
+    g.fillRect(0, 0, W, H);
+    light = g.createRadialGradient(W / 2, H / 2, far * 0.45, W / 2, H / 2, far);
+    light.addColorStop(0, "rgba(5,6,18,0)");
+    light.addColorStop(1, "rgba(5,6,18,.72)");
+    g.fillStyle = light;
+    g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+  function boxPath(x, y, w, h, radius) {
+    g.beginPath();
+    g.moveTo(x + radius, y);
+    g.arcTo(x + w, y, x + w, y + h, radius);
+    g.arcTo(x + w, y + h, x, y + h, radius);
+    g.arcTo(x, y + h, x, y, radius);
+    g.arcTo(x, y, x + w, y, radius);
+    g.closePath();
+  }
+  function piece(x, y, t, enemy = false, hp = 1, bossPiece = false, bossPhase = "") {
     let q = pos(x, y),
       s = size(),
-      // The color communicates remaining hits, not the enemy's original maximum.
-      // A 2-health orange enemy becomes red after its first hit.
-      durability = COMBO_COLORS[Math.max(0, Math.min(6, hp - 1))],
       // In co-op your own piece glows white; the ally is drawn by drawCoopAlly with a green rim.
-      col = bossPiece ? (bossPhase === "vulnerable" ? "#53f0e4" : "#ff5577") : enemy ? durability : coopSession ? "#f1ffff" : "#53f0e4",
-      health = Math.max(0, Math.min(1, hp / maxHp));
+      col = bossPiece ? (bossPhase === "vulnerable" ? "#53f0e4" : "#ff5577") : enemy ? ENEMY_COLOR : coopSession ? "#f1ffff" : "#53f0e4";
     g.save();
-    g.shadowBlur = bossPiece ? 38 : enemy ? 20 : 30;
+    // The glow scales with the cell; a wide one blurs a small piece's outline.
+    g.shadowBlur = s * (bossPiece ? 0.4 : enemy ? 0.16 : 0.4);
     g.shadowColor = col;
-    g.globalAlpha = enemy ? 0.68 + health * 0.32 : 1;
     g.fillStyle = enemy ? col : "#f1ffff";
     g.textAlign = "center";
     g.textBaseline = "middle";
     // Apple Symbols uses a 2048-unit em while the fixed SVG viewport is
     // 1760 units wide. These multipliers preserve the old canvas font sizes.
-    if (!S.pre) drawPrePiece(t, q.x, q.y, s * (bossPiece ? 0.81 : 0.54), enemy ? col : "#f1ffff");
+    if (!S.pre) drawPrePiece(t, q.x, q.y, s * (bossPiece ? 0.96 : PIECE_SCALE), enemy ? col : PLAYER_COLOR);
     else {
       g.font = "700 " + s * (bossPiece ? 0.94 : 0.62) + "px Georgia, 'Times New Roman', serif";
       g.fillText(enemy ? enemyGlyph[t] : glyph[t], q.x, q.y);
@@ -3133,28 +3172,70 @@
       g.strokeStyle = col;
       g.lineWidth = 2;
       g.strokeRect(q.x - s * 0.46, q.y - s * 0.46, s * 0.92, s * 0.92);
-      let exposed = bossPhase === "vulnerable";
-      let bossStatus = exposed
-        ? "◆ CORE OPEN — STRIKE!"
-        : bossPhase === "sealed"
-          ? "✕ BLOOD SEAL · " + seals + " LEFT"
-          : bossPhase === "sanctuary"
-            ? "✦ SAFE CELL REQUIRED"
-        : bossPhase === "recover"
-          ? "✕ ARMOR RESETTING"
-          : "✕ LOCKED — DODGE LINE";
-      g.fillStyle = exposed ? "#062427" : "#310d19";
-      g.strokeStyle = col;
-      g.lineWidth = 1;
-      g.fillRect(q.x - s * 0.72, q.y - s * 0.84, s * 1.44, s * 0.22);
-      g.strokeRect(q.x - s * 0.72, q.y - s * 0.84, s * 1.44, s * 0.22);
-      g.fillStyle = exposed ? "#cafffb" : "#ffd5de";
-      g.font = "700 " + s * 0.115 + "px monospace";
-      g.fillText(bossStatus, q.x, q.y - s * 0.73);
-      g.fillStyle = "#fff0f4";
-      g.font = "700 " + s * 0.15 + "px monospace";
-      g.fillText((bossName || "BOSS") + (enraged ? " · RAGE" : "") + " · " + hp + "/" + maxHp, q.x, q.y + s * 0.62);
+    } else if (enemy && hp > 1) {
+      // Hits left, on a dark plate so it reads over any cell.
+      const px = Math.max(10, s * 0.22), at = { x: q.x - s * 0.33, y: q.y + s * 0.3 };
+      g.shadowBlur = 0;
+      g.fillStyle = "#1a0712";
+      g.strokeStyle = ENEMY_COLOR;
+      g.lineWidth = Math.max(1, s * 0.022);
+      g.beginPath();
+      g.arc(at.x, at.y, px * 0.66, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#fff0f3";
+      g.font = "400 " + px + "px " + DISPLAY_FONT;
+      g.fillText(String(hp), at.x, at.y + px * 0.04);
     }
+    g.restore();
+  }
+  // A boss's state, health and name. Drawn after every piece, at a size that stays readable when
+  // the board shrinks, and kept inside the screen.
+  function drawBossPlate(e) {
+    const q = pos(e.x, e.y), s = size();
+    if (q.x < -s || q.x > W + s || q.y < -s || q.y > H + s) return;
+    const open = e.bossPhase === "vulnerable",
+      col = open ? "#53f0e4" : "#ff5577",
+      unit = uiScale(),
+      px = Math.max(13 * unit, s * 0.2),
+      status = open ? "공격 가능"
+        : e.bossPhase === "sealed" ? "봉인 " + e.seals + " · 적을 처치하세요"
+        : e.bossPhase === "sanctuary" ? "SAFE 칸으로 이동하세요"
+        : e.bossPhase === "recover" ? "회복 중"
+        : "붉은 줄을 피하세요",
+      area = openArea();
+    g.save();
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = "700 " + px + "px " + TEXT_FONT;
+    const w = g.measureText(status).width + px * 1.4,
+      h = px * 1.7,
+      x = Math.max(area.left + w / 2 + 6, Math.min(area.right - w / 2 - 6, q.x)),
+      above = q.y - s * 0.56 - h / 2,
+      y = above - h / 2 > area.top + 4 ? above : q.y + s * 0.98 + h / 2 + px;
+    g.fillStyle = open ? "#53f0e4" : "#22091a";
+    g.strokeStyle = col;
+    g.lineWidth = 1.5;
+    boxPath(x - w / 2, y - h / 2, w, h, 6);
+    g.fill();
+    g.stroke();
+    g.fillStyle = open ? "#04201f" : "#ffe3e9";
+    g.fillText(status, x, y);
+    // One bar per point of health, then the name.
+    const total = Math.max(1, e.maxHp || 1), gap = 3, full = Math.max(s * 0.94, 58 * unit), bar = (full - gap * (total - 1)) / total, top = q.y + s * 0.56;
+    for (let i = 0; i < total; i++) {
+      g.fillStyle = i < e.hp ? col : "#3a2338";
+      g.fillRect(q.x - full / 2 + i * (bar + gap), top, bar, Math.max(4, s * 0.08));
+    }
+    g.font = "400 " + Math.max(13 * unit, s * 0.17) + "px " + DISPLAY_FONT;
+    g.lineJoin = "round";
+    g.lineWidth = 4;
+    g.strokeStyle = "#08091a";
+    const name = (e.bossName || "BOSS") + (e.enraged ? " · RAGE" : ""), nameY = top + Math.max(4, s * 0.08) + Math.max(13 * unit, s * 0.17) * 0.85,
+      nameX = Math.max(area.left + g.measureText(name).width / 2 + 6, Math.min(area.right - g.measureText(name).width / 2 - 6, q.x));
+    g.strokeText(name, nameX, nameY);
+    g.fillStyle = e.enraged ? "#ffb35c" : "#fff0f4";
+    g.fillText(name, nameX, nameY);
     g.restore();
   }
   function fieldItem(item, ctx = g, q = pos(item.x, item.y), s = size(), pulse = 0.78 + Math.sin(performance.now() / 180) * 0.18) {
@@ -3259,18 +3340,43 @@
       EnemyTraitIcons.draw(g, q.x, q.y, Math.max(16, Math.min(24, s * 0.3)), "ember");
     });
   }
+  // The board area nothing covers, in canvas pixels.
+  function openArea() {
+    return { left: boardInset.side, right: W - boardInset.side, top: boardInset.top, bottom: H - boardInset.bottom };
+  }
   function edgeMoveTargets() {
     if (S.phase !== "player") return [];
-    return S.moves
+    const area = openArea(), reach = Math.min(18, size() * 0.3);
+    return shownMoves()
       .map((m) => {
         let q = pos(m.x, m.y);
-        if (q.x >= 18 && q.x <= W - 18 && q.y >= 18 && q.y <= H - 18) return null;
+        if (q.x >= area.left + reach && q.x <= area.right - reach && q.y >= area.top + reach && q.y <= area.bottom - reach) return null;
         let dx = q.x - W / 2,
           dy = q.y - H / 2,
-          scale = Math.min((W / 2 - 23) / Math.max(1, Math.abs(dx)), (H / 2 - 23) / Math.max(1, Math.abs(dy)));
+          fit = (d, low, high) => (d < 0 ? low : high) / Math.max(1, Math.abs(d)),
+          scale = Math.min(fit(dx, W / 2 - area.left - 20, area.right - W / 2 - 20), fit(dy, H / 2 - area.top - 20, area.bottom - H / 2 - 20));
         return { m, x: W / 2 + dx * scale, y: H / 2 + dy * scale, angle: Math.atan2(dy, dx) };
       })
       .filter(Boolean);
+  }
+  // Slides the view until the farthest move behind an edge arrow is on screen. Several moves can
+  // share one arrow, and a landing cell has to be seen before it is chosen.
+  function peekToward(target) {
+    const s = size(),
+      area = openArea(),
+      from = (coopSession && coopSession.roster[coopSession.focus]) || S.player,
+      far = edgeMoveTargets()
+        .filter((other) => Math.hypot(other.x - target.x, other.y - target.y) < 30)
+        .map((other) => other.m)
+        .sort((a, b) => dist(b, from) - dist(a, from))[0],
+      shift = (d, low, high) => (d > high ? Math.ceil(d - high) : d < low ? Math.floor(d - low) : 0);
+    // Cells slide under the finger until the view settles; a second tap must not land on one.
+    peekSettles = performance.now() + 500;
+    peekedFrom = from.x + "," + from.y;
+    peek = {
+      x: shift(far.x - from.x, (area.left - W / 2) / s + 0.6, (area.right - W / 2) / s - 0.6),
+      y: shift(far.y - from.y, (area.top - H / 2) / s + 0.6, (area.bottom - H / 2) / s - 0.6),
+    };
   }
   function edgeEnemyTargets() {
     if (!S.showOffscreenIndicators) return [];
@@ -3279,7 +3385,7 @@
       candidates = S.enemies
         .map((e) => {
           let q = pos(e.x, e.y),
-            offscreen = q.x < -margin || q.x > W + margin || q.y < -margin || q.y > H + margin,
+            offscreen = q.x < 0 || q.x > W || q.y < 0 || q.y > H,
             danger = e.boss
               ? e.bossPhase !== "sanctuary" && bossHits(e)
               : toward(e).x === S.player.x && toward(e).y === S.player.y;
@@ -3322,30 +3428,16 @@
         if (width > inner) g.font = font.replace("{px}", Math.max(12, Math.floor((px * inner) / width)));
       };
     g.save();
-    // Card with a glow, a pink top edge and corner ticks.
-    g.shadowColor = "#ff557755";
-    g.shadowBlur = 24;
-    g.fillStyle = "#0b0a1ef0";
-    g.fillRect(left, top, cardW, height);
-    g.shadowBlur = 0;
-    g.strokeStyle = "#ff8da555";
+    boxPath(left, top, cardW, height, 10);
+    g.fillStyle = "#0d1026f2";
+    g.fill();
+    g.strokeStyle = "#ff8da566";
     g.lineWidth = 1;
-    g.strokeRect(left + 0.5, top + 0.5, cardW - 1, height - 1);
-    g.fillStyle = "#ff5577";
-    g.fillRect(left, top, cardW, 2);
-    g.strokeStyle = "#ffb4c5";
-    g.lineWidth = 2;
-    [[left, top + height, 1, -1], [left + cardW, top + height, -1, -1]].forEach(([x, y, sx, sy]) => {
-      g.beginPath();
-      g.moveTo(x + sx * 12, y);
-      g.lineTo(x, y);
-      g.lineTo(x, y + sy * 12);
-      g.stroke();
-    });
+    g.stroke();
     g.textAlign = "center";
     g.textBaseline = "middle";
     // "◆ REWIND" tag, the diamond drawn so it matches the dock's beat markers.
-    g.font = "700 12px monospace";
+    g.font = "400 13px " + DISPLAY_FONT;
     let tag = "REWIND",
       tagW = g.measureText(tag).width,
       tagX = W / 2 + 7;
@@ -3395,6 +3487,20 @@
     g.fillText(theirs, x, y);
     g.restore();
   }
+  // On the checkmate beat the killer stands on the player's square, so the player's piece lies
+  // tipped over beside it, as a beaten king does.
+  function drawToppled(player) {
+    const q = pos(player.x, player.y), s = size();
+    g.save();
+    g.translate(q.x + s * 0.72, q.y + s * 0.26);
+    g.rotate(Math.PI * 0.44);
+    g.shadowColor = "#08091a";
+    g.shadowBlur = 10;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    drawPrePiece(player.piece, 0, 0, s * PIECE_SCALE, PLAYER_COLOR);
+    g.restore();
+  }
   function drawRewind() {
     let replay = S.rewind,
       snapshot = replay && S.rewindHistory[replay.index];
@@ -3408,6 +3514,7 @@
       cx = Math.floor(S.camera.x),
       cy = Math.floor(S.camera.y);
     drawBoardGrid(s, cols, rows, cx, cy);
+    drawBoardLight();
     snapshot.terrain.forEach((tile) => terrainTile(tile));
     drawScars(snapshot.enemies, snapshot.wave);
     // Each snapshot preserves the movement that led into this board state.
@@ -3459,14 +3566,14 @@
     }
     snapshot.items.forEach((item) => fieldItem(item));
     drawEmbers(snapshot.emberHazards || []);
-    // On the checkmate beat the killer stands on the player's square. Draw the player first so
-    // the killer shows on top, as it did when the capture happened.
     const captured = snapshot.enemies.some((enemy) => enemy.x === snapshot.player.x && enemy.y === snapshot.player.y);
-    if (captured) piece(snapshot.player.x, snapshot.player.y, snapshot.player.piece);
-    snapshot.enemies.forEach((enemy) => piece(enemy.x, enemy.y, enemy.type, true, enemy.hp || 1, enemy.maxHp || 1, enemy.risk, enemy.boss, enemy.bossPhase, enemy.bossName, enemy.seals, enemy.enraged));
+    snapshot.enemies.forEach((enemy) => piece(enemy.x, enemy.y, enemy.type, true, enemy.hp || 1, enemy.boss, enemy.bossPhase));
     const protectedReplay = EnemyTraits.protectedEnemies(snapshot.enemies);
     snapshot.enemies.forEach((enemy) => enemyBadge(enemy, protectedReplay));
-    if (!captured) piece(snapshot.player.x, snapshot.player.y, snapshot.player.piece);
+    const bossThen = snapshot.enemies.find((enemy) => enemy.boss);
+    if (bossThen) drawBossPlate(bossThen);
+    if (captured) drawToppled(snapshot.player);
+    else piece(snapshot.player.x, snapshot.player.y, snapshot.player.piece);
     drawRewindHeader(replay, snapshot);
     S.camera = savedCamera;
   }
@@ -3482,6 +3589,7 @@
       cx = Math.floor(S.camera.x),
       cy = Math.floor(S.camera.y);
     drawBoardGrid(s, cols, rows, cx, cy);
+    drawBoardLight();
     S.terrain.forEach((tile) => terrainTile(tile));
     drawScars(S.enemies, S.wave);
     drawEmbers(S.emberHazards);
@@ -3705,17 +3813,6 @@
       g.strokeStyle = safeTarget ? "#7ff8ef" : sanctuaryUnsafe ? "#ff5577" : bossTarget ? "#ffd166" : active ? "#53f0e4" : "#53f0e466";
       g.lineWidth = safeTarget ? 3 : active ? 2 : 1;
       g.strokeRect(q.x - s * 0.42, q.y - s * 0.42, s * 0.84, s * 0.84);
-      if (bossTarget) {
-        g.save();
-        g.fillStyle = "#fff6c8";
-        g.shadowColor = "#ffd166";
-        g.shadowBlur = 15;
-        g.font = "700 " + s * 0.18 + "px monospace";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText("STRIKE", q.x, q.y);
-        g.restore();
-      }
       if (safeTarget) {
         g.save();
         g.strokeStyle = "#efffff";
@@ -3758,7 +3855,7 @@
       g.translate(-target.x, -target.y);
       let e = target.e,
         pulse = target.danger ? 0.62 + Math.sin(performance.now() / 95) * 0.38 : 1,
-        color = target.danger ? "#ff315d" : e.boss ? "#ffd166" : COMBO_COLORS[Math.max(0, Math.min(6, (e.hp || 1) - 1))],
+        color = target.danger ? "#ff315d" : e.boss ? "#ffd166" : ENEMY_COLOR,
         icon = enemyGlyph[e.type];
       g.save();
       g.globalAlpha = pulse;
@@ -3794,8 +3891,8 @@
         g.fillText(icon, target.x, target.y + 1);
       }
       if (e.boss || target.danger) {
-        g.font = "700 7px monospace";
-        g.fillText(target.danger ? "CHECK!" : "BOSS", target.x, target.y - (e.boss ? 20 : 16));
+        g.font = "400 10px " + DISPLAY_FONT;
+        g.fillText(target.danger ? "CHECK!" : "BOSS", target.x, target.y - (e.boss ? 21 : 18));
       }
       g.restore();
       g.restore();
@@ -3805,9 +3902,10 @@
     });
     if (S.phase === "captured") piece(S.player.x, S.player.y, S.player.piece);
     S.items.forEach((item) => fieldItem(item));
-    S.enemies.forEach((e) => piece(e.x, e.y, e.type, true, e.hp || 1, e.maxHp || 1, e.risk, e.boss, e.bossPhase, e.bossName, e.seals, e.enraged));
+    S.enemies.forEach((e) => piece(e.x, e.y, e.type, true, e.hp || 1, e.boss, e.bossPhase));
     const protectedLive = EnemyTraits.protectedEnemies(S.enemies);
     S.enemies.forEach((enemy) => enemyBadge(enemy, protectedLive));
+    if (activeBoss) drawBossPlate(activeBoss);
     if (!["dead", "captured"].includes(S.phase) && (!coopSession || S.player.alive)) piece(S.player.x, S.player.y, S.player.piece);
     if (coopSession) {
       drawCoopHint();
@@ -3826,7 +3924,7 @@
       g.fillStyle = "#f5efff";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      if (!S.pre) drawPrePiece(S.player.piece, q.x, q.y, s * 0.39, "#f1ffff");
+      if (!S.pre) drawPrePiece(S.player.piece, q.x, q.y, s * 0.52, PLAYER_COLOR);
       else {
         g.font = "700 " + s * 0.45 + "px 'Gowun Batang', serif";
         g.fillText(glyph[S.player.piece], q.x, q.y);
@@ -3932,10 +4030,10 @@
     g.shadowColor=color;g.shadowBlur=30;
     if (onScreen) {
       // A white piece over a slightly larger green one reads as a green rim.
-      drawPrePiece(ally.piece,q.x,q.y,s*.62,color);
-      g.shadowBlur=0;drawPrePiece(ally.piece,q.x,q.y,s*.54,"#f1ffff");g.shadowBlur=30;
+      drawPrePiece(ally.piece,q.x,q.y,s*(PIECE_SCALE+.08),color);
+      g.shadowBlur=0;drawPrePiece(ally.piece,q.x,q.y,s*PIECE_SCALE,"#f1ffff");g.shadowBlur=30;
       g.font="bold 11px 'Gowun Batang'";g.textAlign="center";g.textBaseline="bottom";g.fillStyle=color;
-      g.fillText(label,q.x,q.y-s*.32);
+      g.fillText(label,q.x,q.y-s*.38);
     }
     else {
       const dx=q.x-W/2,dy=q.y-H/2,scale=Math.min(Math.max(16,W/2-32)/Math.max(1,Math.abs(dx)),Math.max(16,H/2-80)/Math.max(1,Math.abs(dy)));
@@ -3957,8 +4055,10 @@
     if (S.running) {
       advanceGrowthNotice(dt);
       const cameraTarget=coopSession ? coopSession.roster[coopSession.focus] || S.player : S.player;
-      S.camera.x += (cameraTarget.x - S.camera.x) * Math.min(1, dt * 8);
-      S.camera.y += (cameraTarget.y - S.camera.y) * Math.min(1, dt * 8);
+      const watched = cameraTarget.x + "," + cameraTarget.y;
+      if (watched !== peekedFrom) { peekedFrom = watched; peek = { x: 0, y: 0 }; }
+      S.camera.x += (cameraTarget.x + peek.x - S.camera.x) * Math.min(1, dt * 8);
+      S.camera.y += (cameraTarget.y + peek.y - S.camera.y) * Math.min(1, dt * 8);
       S.flash = Math.max(0, S.flash - dt * 1.8);
       if (S.optimized) {
         let particleCount = 0;
@@ -4061,6 +4161,8 @@
     requestAnimationFrame(tick);
   }
   let hoverPoint = null,
+    // The tip was opened by holding a finger down.
+    touchTip = false,
     // Held trait slot under the mouse, if any.
     hoverSlot = null,
     // Tooltips wait for the mouse to rest on the same target.
@@ -4151,7 +4253,7 @@
     c.style.cursor = hit && !slotHit ? "help" : "";
     const key = hit ? hit.name + "\n" + hit.copy : "";
     if (key !== hoverKey) { hoverKey = key; hoverSince = performance.now(); }
-    if (!hit || performance.now() - hoverSince < (slotHit ? HELD_TIP_MS : HOVER_TIP_MS)) { ui.enemyTraitTip.classList.add("hidden"); return; }
+    if (!hit || !touchTip && performance.now() - hoverSince < (slotHit ? HELD_TIP_MS : HOVER_TIP_MS)) { ui.enemyTraitTip.classList.add("hidden"); return; }
     const tip = ui.enemyTraitTip;
     ui.enemyTraitTipName.textContent = hit.name;
     ui.enemyTraitTipCopy.textContent = hit.copy;
@@ -4169,37 +4271,77 @@
       const slot = ui.heldSlots[hoverSlot].getBoundingClientRect();
       anchor = { x: slot.left - app.left - 16, y: slot.top + slot.height - app.top - 8 };
     }
+    // Above the finger that opened it, not under it.
+    if (touchTip) anchor = { x: anchor.x - box.width / 2 - 16, y: anchor.y - box.height - size() * 0.6 - 24 };
     tip.style.left = Math.max(8, Math.min(app.width - box.width - 8, anchor.x + 16)) / scale + "px";
     tip.style.top = Math.max(8, Math.min(app.height - box.height - 8, anchor.y + 16)) / scale + "px";
   }
   function tap(e) {
-    if (coopSession && !coopSession.interactive) { coopHintTap(e); return; }
-    if (!S.running || (coopSession ? !coopSession.interactive : S.phase !== "player")) return;
-    const bounds = c.getBoundingClientRect(),
-      inspected = traitBadgeAt(e.clientX - bounds.left, e.clientY - bounds.top)?.enemy;
-    if (inspected) { inspectEnemy(inspected); return; }
-    let r = c.getBoundingClientRect(),
-      s = size(),
-      x = (e.clientX - r.left - W / 2) / s + S.camera.x,
-      y = (e.clientY - r.top - H / 2) / s + S.camera.y,
-      m = S.moves.find((m) => m.x === Math.round(x) && m.y === Math.round(y));
-    if (!m) {
-      let tx = e.clientX - r.left,
-        ty = e.clientY - r.top,
-        edge = edgeMoveTargets().find((target) => Math.hypot(target.x - tx, target.y - ty) < 30);
-      m = edge?.m;
-    }
-    if (m) playerMove(m);
-  }
-  // Watching the partner plan: a tap on one of their moves suggests it.
-  function coopHintTap(e) {
-    if (!S.running || !coopSession.hintMoves?.length) return;
+    if (!boardOpen() || performance.now() < peekSettles) return;
     const r = c.getBoundingClientRect(),
       s = size(),
-      x = Math.round((e.clientX - r.left - W / 2) / s + S.camera.x),
-      y = Math.round((e.clientY - r.top - H / 2) / s + S.camera.y),
-      m = coopSession.hintMoves.find((m) => m.x === x && m.y === y);
-    if (m) coopSession.request({ type: "hint", move: { x: m.x, y: m.y } });
+      tx = e.clientX - r.left,
+      ty = e.clientY - r.top,
+      x = Math.round((tx - W / 2) / s + S.camera.x),
+      y = Math.round((ty - H / 2) / s + S.camera.y),
+      m = shownMoves().find((m) => m.x === x && m.y === y),
+      // An arrow can lie over the last visible cell. There the arrow wins: looking costs nothing, a
+      // wrong move can end the run. Around it, the arrow only takes taps no move wants.
+      edge = edgeMoveTargets()
+        .map((target) => ({ target, away: Math.hypot(target.x - tx, target.y - ty) }))
+        .sort((a, b) => a.away - b.away)[0];
+    if (edge?.away < (m ? 16 : 30)) { peekToward(edge.target); return; }
+    if (m) {
+      // Watching the partner plan: a tap on one of their moves suggests it.
+      if (coopSession && !coopSession.interactive) coopSession.request({ type: "hint", move: { x: m.x, y: m.y } });
+      else playerMove(m);
+      return;
+    }
+    const inspected = traitBadgeAt(tx, ty)?.enemy;
+    if (inspected) inspectEnemy(inspected);
+    // A tap on nothing brings the view back to the piece.
+    else peek = { x: 0, y: 0 };
+  }
+  // Whose turn the board takes taps for; empty while it takes none.
+  function boardOpen() {
+    if (!S.running) return "";
+    if (coopSession) return coopSession.interactive ? "own" : coopSession.hintMoves?.length ? "hint" : "";
+    return S.phase === "player" ? "own" : "";
+  }
+  // A finger acts when it lifts: held still for a moment it reads the board instead, showing what a
+  // mouse shows on hover. A cell with nothing to read still takes the move.
+  const HOLD_MS = 450;
+  let press = null;
+  function endPress() {
+    clearTimeout(press?.timer);
+    const ended = press;
+    press = null;
+    return ended;
+  }
+  function clearTouchTip() {
+    if (touchTip) hoverPoint = null;
+    touchTip = false;
+  }
+  function pointerDown(e) {
+    clearTouchTip();
+    hoverPoint = null;
+    if (e.pointerType !== "touch" && e.pointerType !== "pen") { tap(e); return; }
+    endPress();
+    const bounds = c.getBoundingClientRect(),
+      point = { x: e.clientX - bounds.left, y: e.clientY - bounds.top },
+      started = (press = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, turn: boardOpen() });
+    started.timer = setTimeout(() => {
+      if (press !== started || !S.running || !hoverInfoAt(point.x, point.y)) return;
+      started.read = true;
+      hoverPoint = point;
+      touchTip = true;
+    }, HOLD_MS);
+  }
+  function pointerUp(e) {
+    if (press?.id !== e.pointerId) return;
+    const ended = endPress();
+    // A press that began in another turn was aimed at a board that has changed since.
+    if (!ended.read && ended.turn === boardOpen() && Math.hypot(e.clientX - ended.clientX, e.clientY - ended.clientY) < 16) tap(e);
   }
   function devXp() {
     if (!S.running || ["upgrade", "devpick"].includes(S.phase)) return;
@@ -4320,6 +4462,7 @@
   let settingsTaps = [];
   function settingsTapped() {
     ui.soundPanel.classList.toggle("hidden");
+    askQuit(false);
     if (!S.dev || !S.running) return;
     const now = performance.now();
     settingsTaps = settingsTaps.filter((t) => now - t < 1000);
@@ -4440,13 +4583,18 @@
       ui.devPasswordStatus.textContent = "인증을 처리할 수 없습니다. 다시 시도하세요.";
     }
   }
-  c.addEventListener("pointerdown", tap);
+  c.addEventListener("pointerdown", pointerDown);
+  c.addEventListener("pointerup", pointerUp);
+  c.addEventListener("pointercancel", endPress);
+  c.addEventListener("contextmenu", (e) => { if (touchTip || press) e.preventDefault(); });
   c.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
+    touchTip = false;
     const bounds = c.getBoundingClientRect();
     hoverPoint = { x: e.clientX - bounds.left, y: e.clientY - bounds.top };
   });
-  c.addEventListener("pointerleave", () => { hoverPoint = null; });
+  // Lifting a finger also "leaves" the canvas; its tip stays until the next touch.
+  c.addEventListener("pointerleave", () => { if (!touchTip) hoverPoint = null; });
   document.addEventListener("visibilitychange", () => advanceDifficultyClock());
   document.addEventListener(
     "wheel",
@@ -4633,6 +4781,9 @@
   setOffscreenIndicators(localStorage.getItem("its-my-turn-offscreen-indicators-v1") !== "0");
   setEnemyTrail(localStorage.getItem("its-my-turn-enemy-trail-v1") !== "0");
   ui.soundToggle.addEventListener("click", settingsTapped);
+  ui.quitButton.addEventListener("click", () => { askQuit(true); $("#quitCancel").focus(); });
+  $("#quitCancel").addEventListener("click", () => { askQuit(false); ui.quitButton.focus(); });
+  $("#quitConfirm").addEventListener("click", quitRun);
   ui.bgmSelect.addEventListener("change", (e) => pickSong(e.target.value));
   ui.bgmVolumeRange.addEventListener("input", (e) => setBusVolume("bgm", Number(e.target.value)));
   ui.sfxVolumeRange.addEventListener("input", (e) => setBusVolume("sfx", Number(e.target.value)));

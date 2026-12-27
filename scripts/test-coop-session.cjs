@@ -333,6 +333,9 @@ const TIMED={planMs:3000};
   const q=h.game.pos(e.hintMoves[0].x,e.hintMoves[0].y);
   h.elements.get("#game").handlers.pointerdown({clientX:q.x,clientY:q.y});
   assert.equal(JSON.stringify(sent),JSON.stringify([{type:"hint",move:{x:e.hintMoves[0].x,y:e.hintMoves[0].y},slot:1}]),"a tap on P1's move sends a suggestion");
+  // Partner moves beyond the screen edge have arrows too, so they can be looked at and suggested.
+  const near=e.hintMoves;e.hintMoves=[...near,{x:e.roster[0].x+40,y:e.roster[0].y}];
+  assert.ok(h.game.edgeMoveTargets().some(t=>t.m===e.hintMoves.at(-1)),"the watcher's arrows point at P1's far moves");e.hintMoves=near;
   e.present({view:0,planner:null,interactive:true});assert.equal(e.hintMoves.length,0,"the planner has nothing to suggest");
 }
 {
