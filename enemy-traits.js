@@ -7,10 +7,10 @@
   const { T } = globalThis.I18n || require("./i18n.js");
 
   const definitions = Object.freeze({
-    guardian: Object.freeze({ id:"guardian", name:"수호", desc:"인접 적을 특성 공격에서 보호합니다. 직접 공격은 가능합니다. 수호자·보스는 제외합니다.", color:"#55e6e0", icon:"⬡" }),
-    ember: Object.freeze({ id:"ember", name:"잔불", desc:"처치한 칸에 다음 적 턴 폭발을 남깁니다.", color:"#ff9f43", icon:"✦" }),
-    healer: Object.freeze({ id:"healer", name:"치유", desc:"적 턴마다 주변 2칸의 다른 일반 적 하나를 내구도 1만큼 회복합니다.", color:"#6ee787", icon:"✚" }),
-    split: Object.freeze({ id:"split", name:"분열", desc:"처치되면 최대 두 번까지 폰으로 분열합니다.", color:"#c084fc", icon:"✢" }),
+    guardian: Object.freeze({ id:"guardian", name:T("수호", "Guardian"), desc:T("인접 적을 특성 공격에서 보호합니다. 직접 공격은 가능합니다. 수호자·보스는 제외합니다.", "Shields adjacent enemies from trait attacks. Direct attacks still work. Guardians and bosses aren’t shielded."), color:"#55e6e0", icon:"⬡" }),
+    ember: Object.freeze({ id:"ember", name:T("잔불", "Ember"), desc:T("처치한 칸에 다음 적 턴 폭발을 남깁니다.", "When killed, leaves a blast on its tile that goes off on the next enemy turn."), color:"#ff9f43", icon:"✦" }),
+    healer: Object.freeze({ id:"healer", name:T("치유", "Healer"), desc:T("적 턴마다 주변 2칸의 다른 일반 적 하나를 내구도 1만큼 회복합니다.", "Each enemy turn, restores 1 durability to another regular enemy within 2 tiles."), color:"#6ee787", icon:"✚" }),
+    split: Object.freeze({ id:"split", name:T("분열", "Split"), desc:T("처치되면 최대 두 번까지 폰으로 분열합니다.", "Splits into pawns when killed, up to two times."), color:"#c084fc", icon:"✢" }),
   });
   const ids = Object.freeze(Object.keys(definitions));
   const idSet = new Set(ids);
