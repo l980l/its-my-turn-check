@@ -156,7 +156,7 @@ const settle = async () => { for (let i = 0; i < 4; i++) await new Promise((reso
   game.rerollTraits(); screen(h, "reroll"); h.advance(900); game.chooseUpgrade(0); hintIs(/Reward/, "reward taken");
   level("trait upgrade", { traits: [...six], traitLevels: levels(1) }, /upgrade/);
   level("all maxed", { traits: [...six], traitLevels: levels(5) }, /maxed/);
-  for (const player of [{}, { traits: [...six], traitLevels: levels(1) }, { traits: [...six], traitLevels: levels(5) }]) level("fork", { rank: 4, ...player }, /What will you choose/);
+  for (const player of [{}, { traits: [...six], traitLevels: levels(1) }, { traits: [...six], traitLevels: levels(5) }]) level("fork", { rank: 4, ...player }, /Choose your reward/);
   game.chooseUpgrade(0); assert.equal(ui.upgradeTitle.textContent, "Your new piece"); screen(h, "new piece");
 
   // Held traits: cooldown on its own line, synergy and mastery notices.

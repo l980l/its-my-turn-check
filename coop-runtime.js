@@ -77,7 +77,7 @@
       ui.risk.classList.toggle("hidden",!voting);
       const votes=vote?.votes||{},team=vote&&vote.voters.length>1;
       ui.riskVotes.hidden=!team;
-      ui.riskVotes.textContent=team?vote.voters.map(i=>(i===slot?"나":"P"+(i+1))+" "+(i in votes?(votes[i]?"수락":"넘기기"):"고르는 중")).join(" · ")+"\n둘 다 수락해야 계약이 걸립니다.":"";
+      ui.riskVotes.textContent=team?vote.voters.map(i=>(i===slot?T("나","You"):"P"+(i+1))+T(" ",": ")+(i in votes?(votes[i]?T("수락","Accept"):T("넘기기","Skip")):T("고르는 중","choosing"))).join(" · ")+T("\n둘 다 수락해야 계약이 걸립니다.","\nBoth of you must accept."):"";
       ui.riskAccept.setAttribute("aria-pressed",String(votes[slot]===true));
       ui.riskDecline.setAttribute("aria-pressed",String(votes[slot]===false));
     }
@@ -109,11 +109,11 @@
       }else fn.renderChoices();
       if(watching)ui.upgradePanel.dataset.watching="true";else delete ui.upgradePanel.dataset.watching;
       ui.coopRewardNote.hidden=!watching;
-      ui.coopRewardNote.textContent=watching?"P"+(owner+1)+(owner?"가":"이")+" 고르는 중 · 카드를 누르면 추천해요":"";
+      ui.coopRewardNote.textContent=watching?T("P"+(owner+1)+(owner?"가":"이")+" 고르는 중 · 카드를 누르면 추천해요","P"+(owner+1)+" is choosing · Tap a card to suggest it"):"";
       const rec=api.recommendation;
       ui.choices.forEach((button,i)=>{
         button.classList.remove("coop-picked");
-        if(rec&&rec.index===i)button.dataset.recommend=rec.slot===slot?"내 추천":"P"+(rec.slot+1)+" 추천";
+        if(rec&&rec.index===i)button.dataset.recommend=rec.slot===slot?T("내 추천","My pick"):T("P"+(rec.slot+1)+" 추천","P"+(rec.slot+1)+"’s pick");
         else delete button.dataset.recommend;
       });
     }
@@ -261,19 +261,23 @@
       }
       refresh();
     };
+    // The two devices may show different languages, so reward cards travel as ids and levels;
+    // game.js writes their text on each device (rewardTitle, rewardCopy).
+    const withoutText = items => items?.forEach(item=>{if(typeof item==="object")for(const key of ["name","masterName","desc","brief"])delete item[key];});
     api.snapshot = () => {
       save(api.roster.indexOf(S.player));
       // Each view keeps its own HUD caches: a copied heldTraitKey or statusChipKey
       // would make the other view skip drawing its trait slots or status chips.
       const world=copy(S);for(const key of ["comboStepTimer","comboHideTimer","runTicket","player","camera","heldTraitKey","heldTraitIndex","upgradeDescriptionIndex","statusChipKey"])delete world[key];
-      return {world,players:copy(api.roster),turns:copy(api.turns),pendingOwner:api.pendingOwner,recommendation:api.recommendation,lastChoice:api.lastChoice,clock:clock(),rewardLabels:{title:ui.upgradeTitle.textContent,eyebrow:ui.upgradeEyebrow.textContent}};
+      withoutText(world.upgradeOptions);withoutText(world.upgradeHeld?.options);
+      return {world,players:copy(api.roster),turns:copy(api.turns),pendingOwner:api.pendingOwner,recommendation:api.recommendation,lastChoice:api.lastChoice,clock:clock(),rewardLabels:{eyebrow:ui.upgradeEyebrow.textContent}};
     };
     api.apply = snapshot => {
       const camera=S.camera;Object.assign(S,copy(snapshot.world));S.camera=camera;
       api.roster=copy(snapshot.players);api.turns=copy(snapshot.turns);api.pendingOwner=snapshot.pendingOwner;
       api.recommendation=snapshot.recommendation||null;api.lastChoice=snapshot.lastChoice||null;
       S.player=api.roster[api.view];Object.assign(S,api.turns[api.view]);
-      if(snapshot.rewardLabels){ui.upgradeTitle.textContent=snapshot.rewardLabels.title;ui.upgradeEyebrow.textContent=snapshot.rewardLabels.eyebrow;}
+      if(snapshot.rewardLabels)ui.upgradeEyebrow.textContent=snapshot.rewardLabels.eyebrow;
       if(S.phase==="upgrade")S.upgradeLock=clock()+Math.max(0,(snapshot.world.upgradeLock||0)-snapshot.clock);
       refresh();
     };

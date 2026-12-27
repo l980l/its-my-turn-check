@@ -34,7 +34,7 @@ const ko = load().I18n, en = load({ saved: "en" }).I18n;
 assert.equal(ko.T("폰", "Pawn"), "폰");
 assert.equal(en.T("폰", "Pawn"), "Pawn");
 assert.equal(ko.record("폰에게 잡힘"), "폰에게 잡힘");
-for (const [record, shown] of [["폰에게 잡힘", "Captured by a pawn"], ["적에게 잡혔습니다.", "Captured by an enemy"], ["적 기물에게 잡힘", "Captured by an enemy"], ["잔불 폭발", "Ember blast"], ["IRON ROOK의 예고 공격", "IRON ROOK’s charge"], ["CHECKMATE BISHOP의 심판", "CHECKMATE BISHOP’s judgement"], ["P2 이동", "P2 move"], ["적 이동", "Enemy move"]])
+for (const [record, shown] of [["폰에게 잡힘", "Captured by a pawn"], ["적에게 잡혔습니다.", "Captured by an enemy"], ["적 기물에게 잡힘", "Captured by an enemy"], ["잔불 폭발", "Ember blast"], ["IRON ROOK의 예고 공격", "IRON ROOK’s charge"], ["CHECKMATE BISHOP의 심판", "CHECKMATE BISHOP’s judgement"], ["P2 이동", "P2 move"], ["적 이동", "Enemy move"], ["시작", "Start"], ["이어받음", "Took over"]])
   assert.equal(en.record(record), shown);
 assert.equal(en.record("모르는 문장"), "모르는 문장", "an unknown record is shown as it is");
 console.log("PASS i18n: saved choice, browser language, ?lang, reload, records.");

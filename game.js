@@ -621,8 +621,8 @@
     {
       title: T("보스 몬스터", "Bosses"),
       copy: T("보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.", "You can attack a boss only while it glows cyan. After a 5-kill streak, your hit deals 2 damage.\nMake an arrow charge hit a wall or an enemy. When SAFE tiles appear, the gold one lets you attack right away."),
-      visual: '<div class="tutorial-boss-compare"><figure class="tutorial-boss-card">' + tutorialShot("boss-locked", 300, 300, T("붉게 잠긴 보스", "A locked boss glowing red")) +
-        '<figcaption>' + T("공격 불가", "Can’t attack") + '</figcaption></figure><figure class="tutorial-boss-card open">' + tutorialShot("boss-open", 300, 300, T("청록색으로 열린 보스", "An open boss glowing cyan")) + '<figcaption>' + T("공격 가능", "Can attack") + '</figcaption></figure></div>',
+      visual: '<div class="tutorial-boss-compare"><figure class="tutorial-boss-card">' + tutorialShot(T("boss-locked", "boss-locked-en"), 300, 300, T("붉게 잠긴 보스", "A locked boss glowing red")) +
+        '<figcaption>' + T("공격 불가", "Can’t attack") + '</figcaption></figure><figure class="tutorial-boss-card open">' + tutorialShot(T("boss-open", "boss-open-en"), 300, 300, T("청록색으로 열린 보스", "An open boss glowing cyan")) + '<figcaption>' + T("공격 가능", "Can attack") + '</figcaption></figure></div>',
     },
     {
       title: T("특수 지형", "Special terrain"),
@@ -2752,7 +2752,7 @@
     const p = S.player, fallen = S.upgradeMode === "revive" && coopSession?.fallenAlly();
     if (fallen) return T(fallen.label + (fallen.slot ? "를" : "을") + " 살릴까요?", "Revive " + fallen.label + "?");
     if (S.upgradeMode === "piece") return p.rank === 0 ? T("새 말로 승급합니다", "You’re promoted") : T("새 말이 정해졌습니다", "Your new piece");
-    if (S.upgradeMode === "fork") return T("이번에는 무엇을 고를까요?", "What will you choose?");
+    if (S.upgradeMode === "fork") return T("이번에는 무엇을 고를까요?", "Choose your reward");
     if (S.upgradeMode === "bonus") return T("모든 특성 강화 완료", "All traits are maxed out");
     return p.traits.length < TraitSystem.SLOT_LIMIT ? T("특성을 선택하세요", "Choose a trait") : T("강화할 특성을 선택하세요", "Choose a trait to upgrade");
   }
