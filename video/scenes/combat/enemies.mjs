@@ -34,9 +34,9 @@ export default [
     await check(t, "S.kills === 168", "seven kills expected");
   }, { lead: 900 }),
 
-  boss("rook", "IRON ROOK", { boss: { kind: "rook", x: 3, y: 0, hp: 2, bossAxis: "row" }, enemies: at(0, 0, [[-6, -3], [-7, 2, "knight"]]) }),
-  boss("bloodQueen", "BLOOD QUEEN", { boss: { kind: "bloodQueen", x: 3, y: -1, hp: 2 }, enemies: at(0, 0, [[-2, 0], [-2, -2], [0, -2, "knight"], [2, 2, "knight"], [0, 2], [-4, 2]]) }),
-  boss("bishop", "VOID BISHOP", { boss: { kind: "bishop", x: 3, y: -3, hp: 2, bossAxis: "diagUp" }, enemies: at(0, 0, [[-7, -2], [-6, 3, "knight"]]) }),
+  boss("rook", "IRON ROOK", { boss: { kind: "rook", x: 4, y: 0, hp: 3, bossAxis: "row", dash: { axis: "row", sign: -1, length: 5 } }, enemies: at(0, 0, [[2, 0], [-7, 2, "knight"]]) }),
+  boss("bloodQueen", "BLOOD QUEEN", { boss: { kind: "bloodQueen", x: 3, y: -1, hp: 3 }, enemies: at(0, 0, [[-2, 0], [-2, -2], [0, -2, "knight"], [2, 2, "knight"], [0, 2], [-4, 2]]) }),
+  boss("bishop", "VOID BISHOP", { boss: { kind: "bishop", x: 3, y: -3, hp: 2, bossAxis: "diagUp", dash: { axis: "diagUp", sign: -1, length: 4 } }, enemies: at(0, 0, [[-7, -2], [-6, 3, "knight"]]) }),
   boss("checkmateBishop", "CHECKMATE BISHOP", { boss: { kind: "checkmateBishop", x: 3, y: -1, hp: 2 }, enemies: at(0, 0, [[-7, 1], [-6, -3, "knight"]]) }),
-  boss("queen", "CROWN QUEEN", { boss: { kind: "queen", x: 3, y: 0, hp: 2, bossAxis: "row" }, enemies: at(0, 0, [[-6, -2], [-7, 3, "knight"]]) }),
+  boss("queen", "CROWN QUEEN", { boss: { kind: "queen", x: 3, y: 0, hp: 3, bossAxis: "row", dash: { axis: "row", sign: -1, length: 4 } }, enemies: at(0, 0, [[-6, -2], [-7, 3, "knight"], [-5, 0], [-4, 4]]) }),
 ];

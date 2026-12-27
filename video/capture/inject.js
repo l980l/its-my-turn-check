@@ -73,7 +73,10 @@
   // A canvas or element point in page pixels; `frame` is an iframe selector for co-op boards.
   const winOf = (frame) => (frame ? document.querySelector(frame).contentWindow : window);
   window.__cellPoint = (x, y, frame) => {
-    const w = winOf(frame), r = w.document.querySelector("#game").getBoundingClientRect(), q = w.__G.pos(x, y), f = frame && document.querySelector(frame).getBoundingClientRect(), k = f ? f.width / w.innerWidth : 1;
+    const w = winOf(frame), r = w.document.querySelector("#game").getBoundingClientRect(), centre = w.__G.pos(x, y), f = frame && document.querySelector(frame).getBoundingClientRect(), k = f ? f.width / w.innerWidth : 1;
+    // An edge arrow over a half-visible cell takes the click, so aim beside it but still in the cell.
+    const s = w.__G.size() * 0.36, arrows = w.__G.edgeMoveTargets(), clear = (p) => p.x > 4 && p.y > 4 && p.x < r.width - 4 && p.y < r.height - 4 && arrows.every((arrow) => Math.hypot(arrow.x - p.x, arrow.y - p.y) > 18);
+    const q = clear(centre) ? centre : [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([dx, dy]) => ({ x: centre.x + dx * s, y: centre.y + dy * s })).find(clear) || centre;
     return { x: (f ? f.left : 0) + (r.left + q.x) * k, y: (f ? f.top : 0) + (r.top + q.y) * k };
   };
   window.__elPoint = (selector, frame) => {

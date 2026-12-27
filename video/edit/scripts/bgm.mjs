@@ -1,5 +1,6 @@
 // Builds the films' music (songs.mjs) and their three hits (the game's own sound effects) into <films>/edit.
 // <song>.wav is the song; <song>-low.wav is the same through a low-pass, for quiet cards. npm run bgm -- --only rush,boss
+// --game also writes the songs the player can pick in the game (assets/bgm/<song>.mp3).
 import { execFile, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +11,7 @@ import { measure } from "./level.mjs";
 import { DIR, options, ROOT } from "./lib.mjs";
 import { BODY, INTRO, play, SONGS, STEP } from "./songs.mjs";
 
-const out = path.join(DIR, "edit"), RATE = 48000, only = options().named.only?.split(",") ?? Object.keys(SONGS), LOUD = -16;
+const out = path.join(DIR, "edit"), RATE = 48000, { named } = options(), only = named.only?.split(",") ?? Object.keys(SONGS), LOUD = -16;
 if (!readFileSync(path.join(ROOT, "game.js"), "utf8").includes("setTimeout(loop, 190)")) throw new Error("the game's BGM tempo changed: update scripts/songs.mjs and src/core/time.ts");
 const tone = (freq, duration, type, volume, slide, at = 0.02) => ({ kind: "tone", freq, duration, type, volume, slide, at }), noise = (duration, volume, at = 0.02) => ({ kind: "noise", duration, volume, at });
 // sfx("capture"), sfx("death") and sfx("upgrade") in game.js.
@@ -33,6 +34,7 @@ try {
     // Every song equally loud, so changing song never changes the balance with the game's sounds.
     const gain = LOUD - measure(raw).lufs, file = (n) => path.join(out, n + ".wav");
     await Promise.all([run("ffmpeg", [...read, "-i", raw, "-af", `volume=${gain}dB`, file(name)]), run("ffmpeg", [...read, "-i", raw, "-af", `volume=${gain}dB,lowpass=f=420:p=2`, file(name + "-low")])]);
+    if (named.game) await run("ffmpeg", [...read, "-i", file(name), "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "112k", path.join(ROOT, "assets/bgm", name + ".mp3")]);
     console.log(name, "peak", (measure(file(name)).peak).toFixed(1));
   }
   writeFileSync(path.join(out, "audio.json"), JSON.stringify({ seconds: (INTRO + BODY) * STEP }) + "\n");
