@@ -18,7 +18,7 @@ export const EN: Record<string, string> = {
   "enemy-guardian:수호": "Guardian", "잔불": "Ember", "치유": "Healer", "분열": "Split", "특성 적": "Trait enemy", "달인 특성": "Mastered trait",
 
   // What mastered traits do
-  "주변을 더 넓게 휩쓸어요": "Hits a wider area", "대각선으로 더 멀리 닿아요": "Reaches farther diagonally", "약한 적을 더 세게 공격해요": "Hits weak enemies harder", "앞으로 더 멀리 베어요": "Cuts farther ahead", "나이트 칸을 더 세게 공격해요": "Hits knight tiles harder",
+  "주변을 더 넓게 휩쓸어요": "Hits a wider area", "대각선으로 더 멀리 닿아요": "Reaches farther diagonally", "약한 적을 더 세게 공격해요": "Hits weak enemies harder", "앞으로 더 멀리 베어요": "Hits more enemies ahead", "나이트 칸을 더 세게 공격해요": "Hits knight tiles harder",
   "상하좌우로 더 멀리 닿아요": "Reaches farther in a cross", "바깥 고리에 피해 3을 줘요": "Outer ring takes 3 damage", "부채꼴이 더 넓어져요": "The fan gets wider", "나이트 칸과 상하좌우에 피해 3을 줘요": "3 damage: cross + knight",
   "기본 사거리가 더 늘어요": "Even more base range", "상하좌우로 더 멀리 가요": "Go farther up/down/left/right", "2턴마다 한 번 더 움직여요": "One extra move every 2 turns", "두 번 잡을 때마다 경험치 +3": "+3 XP for every 2 kills",
   "연결선이 길어지고 피해 2를 줘요": "Longer line, 2 damage", "동료 주변을 더 넓게 공격해요": "Hits more around partner", "내 주변을 더 넓게 공격해요": "Hits more around you", "동료가 더 멀리 있어도 돼요": "Works from farther apart", "1턴마다 합류할 수 있어요": "You can join every turn",
@@ -42,7 +42,7 @@ export const EN: Record<string, string> = {
   "주변의 약한 적부터 공격해요": "Hits weak enemies nearby first", "나이트가 갈 수 있는 칸도 공격해요": "Also hits every tile a knight could reach",
   "움직인 방향으로 직선 공격해요": "Attacks in a line the way you moved", "움직인 방향으로 부채꼴 공격해요": "Attacks in a fan the way you moved", "3연속 처치부터 바깥쪽 칸도 공격해요": "From a 3-kill streak, also hits an outer ring",
   "2연속 처치부터 나이트 칸과 상하좌우를 공격해요": "From a 2-kill streak, hits cross and knight tiles",
-  "기본 사거리가 늘어요": "More base range", "잡은 뒤 한 번 더 움직일 수 있어요": "Move once more after a kill", "여러 번 잡으면 경험치를 더 받아요": "Kill streaks give extra XP",
+  "기본 사거리가 늘어요": "More base range", "잡은 뒤 한 번 더 움직일 수 있어요": "Move once more after a kill", "여러 번 잡으면 경험치를 더 받아요": "Extra XP every few kills",
   "Lv. 5에서 특성 경험치를 다 채우면": "Fill a trait’s XP at Lv. 5", "달인 특성이 돼요": "and the trait is mastered", "완성된 빌드": "A finished build",
 
   // Features: enemies and bosses
@@ -52,7 +52,7 @@ export const EN: Record<string, string> = {
   "화살표 방향으로 돌진해요": "It charges along the arrow", "다른 적에 부딪히면 보스도 다쳐요": "Hitting another enemy hurts it too", "내구도를 다 깎으면 처치!": "Take all its durability to kill it",
   "처음엔 봉인 상태라 공격이 안 통해요": "It starts sealed and can’t be hit", "적 넷을 잡으면 봉인이 풀려요": "4 kills break the seal", "풀린 동안에는 매 턴 때릴 수 있어요": "While it’s open, you can hit it every turn",
   "대각선으로 돌진해요": "It charges diagonally", "지나간 칸은 한동안 막혀요": "Its path stays blocked for a while", "한 번 더 피하고 처치!": "Dodge once more, then kill it",
-  "SAFE 칸으로 가야 살아요": "Only SAFE tiles are safe", "금색 칸에 서면 바로 때릴 수 있어요": "From a gold tile, hit it right away", "SAFE 칸은 갈수록 줄어들어요": "There are fewer SAFE tiles each time",
+  "SAFE 칸으로 가야 살아요": "Get to a SAFE tile to survive", "금색 칸에 서면 바로 때릴 수 있어요": "From a gold tile, hit it right away", "SAFE 칸은 갈수록 줄어들어요": "There are fewer SAFE tiles each time",
   "봉인되면 적부터 잡아야 해요": "When it’s sealed, kill enemies first", "공격을 다 넘기고 처치!": "Get past every attack, then kill it", "앞의 네 보스 공격을 차례로 써요": "It uses the four earlier bosses’ attacks in turn",
 
   // Features: items, terrain, contract
