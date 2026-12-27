@@ -478,7 +478,7 @@
         if (glyph[tab]) {
           button.innerHTML = `<span class="leaderboard-piece" aria-hidden="true">${glyph[tab]}\uFE0E</span><span class="leaderboard-tab-name">${PIECE_NAMES[tab]}</span>`;
           button.setAttribute("aria-label", PIECE_NAMES[tab]);
-        } else button.textContent = tab === "coop" ? T("2인", "2P") : tab ? T("레거시", "Legacy") : T("종합", "Overall");
+        } else button.textContent = tab === "coop" ? T("2인", "2P") : tab ? T("레거시", "Legacy") : T("종합", "All");
         button.addEventListener("click", () => {
           if ((leaderboardMode === "coop" ? "coop" : leaderboardPiece) === tab) return;
           selectRankingTab(tab);
@@ -556,8 +556,8 @@
   // Solo runs start as a chosen piece. Weaker pieces earn a score multiplier.
   const START_PIECES = [
     { piece: "queen", name: PIECE_NAMES.queen, move: T("8방향 직선 3칸", "3 tiles in any direction"), multiplier: 1 },
-    { piece: "rook", name: PIECE_NAMES.rook, move: T("상하좌우 직선 3칸", "3 tiles up, down, left or right"), multiplier: 1.5 },
-    { piece: "bishop", name: PIECE_NAMES.bishop, move: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 tile up"), multiplier: 1.5 },
+    { piece: "rook", name: PIECE_NAMES.rook, move: T("상하좌우 직선 3칸", "3 tiles orthogonally"), multiplier: 1.5 },
+    { piece: "bishop", name: PIECE_NAMES.bishop, move: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 up"), multiplier: 1.5 },
     { piece: "knight", name: PIECE_NAMES.knight, move: T("L자로 뛰어넘기", "Jumps in an L"), multiplier: 1.5 },
     { piece: "king", name: PIECE_NAMES.king, move: T("8방향 1칸", "1 tile in any direction"), multiplier: 2 },
   ];
@@ -589,7 +589,7 @@
       ).join("") + '</div>',
     },
     {
-      title: T("이동과 공격", "Moving and attacking"),
+      title: T("이동과 공격", "Move and attack"),
       copy: T("빛나는 칸 중 한 곳으로 이동합니다. 적이 있는 칸으로 이동하면 공격입니다.\n\n공격했다면 한 번 더 움직이고, 공격하지 않았다면 적의 턴이 시작됩니다.", "Move to one of the glowing tiles. Moving onto an enemy attacks it.\n\nIf you attack, you move again. If you don’t, the enemy turn begins."),
       visual: tutorialShot("move", 600, 330, T("나이트가 빛나는 칸 중 적이 있는 칸을 공격할 수 있는 장면", "A knight with glowing tiles, one of them holding an enemy it can attack")),
     },
@@ -613,7 +613,7 @@
     },
     {
       title: T("필드 아이템", "Field items"),
-      copy: T("적이 움직인 뒤 빈 칸에 가끔 나타나고, 밟으면 효과가 적용됩니다.\n\n보드에는 한 번에 하나만 놓이며, 14턴 안에 밟지 않으면 사라집니다.", "Items sometimes appear on an empty tile after the enemies move. Step on one to use it.\n\nOnly one is on the board at a time, and it disappears after 14 turns."),
+      copy: T("적이 움직인 뒤 빈 칸에 가끔 나타나고, 밟으면 효과가 적용됩니다.\n\n보드에는 한 번에 하나만 놓이며, 14턴 안에 밟지 않으면 사라집니다.", "Items sometimes appear after the enemies move. Step on one to use it.\n\nOnly one appears at a time. It lasts 14 turns."),
       visual: '<div class="tutorial-codex tutorial-codex-wide">' + TUTORIAL_ITEMS.map(([type, desc]) =>
         tutorialScene({ items: [type] }, FIELD_ITEMS[type].color, FIELD_ITEMS[type].icon + " " + FIELD_ITEMS[type].name, desc)
       ).join("") + '</div>',
@@ -2793,7 +2793,7 @@
       if (S.upgradeMode === "piece") {
         icon = glyph[option];
         name = option.toUpperCase();
-        description = {knight: T("L자 이동", "Moves in an L"), bishop: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 tile up"),
+        description = {knight: T("L자 이동", "Moves in an L"), bishop: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 up"),
           rook: T("직선 3칸 이동", "3 tiles straight"), queen: T("8방향 3칸 이동", "3 tiles in any direction"), king: T("8방향 1칸 · XP ×1.5", "1 tile in any direction · XP ×1.5")}[option];
       } else {
         icon = option.icon;
@@ -2817,7 +2817,7 @@
       const effect = isTrait ? (current && TraitSystem.changeNote(option.id, current, option.level)) ||
         TraitSystem.atLevel(option.id, option.level).brief : "";
       const effectLine = button.querySelector(".choice-effect");
-      effectLine.textContent = effect;
+      effectLine.textContent = T(effect, effect.replaceAll(" · ", "\u00a0· ")); // a wrapped line never starts with the dot
       effectLine.hidden = !effect;
       const choice = name + (isTrait ? " " + levelText + " · " + effect : "");
       button.setAttribute("aria-label", T(choice + " 선택", "Choose " + choice));
@@ -4206,7 +4206,7 @@
     BOSS_FIGHTS = {
       charge: T("화살표 방향으로 최대 5칸을 돌진합니다. 돌진 길에 서 있으면 잡힙니다. 벽이나 다른 적에 부딪히면 스스로 내구도 1을 잃습니다.", "Charges up to 5 tiles along the arrow and captures you if you’re in its path. It loses 1 durability if it hits a wall or another enemy."),
       void: T("대각선 한 줄을 붉은 선으로 예고하고 돌진합니다. 그 줄 위에 서 있으면 잡힙니다. 지나간 칸은 6턴 동안 막힙니다.", "Marks a diagonal with a red line, then charges and captures you if you’re on it. The tiles it crosses stay blocked for 6 turns."),
-      blood: T("봉인된 동안에는 공격할 수 없습니다. 일반 적을 처치해 봉인을 풀면 3턴 동안 열리고, 매 턴 한 번씩 공격할 수 있습니다. 그 뒤 다시 봉인되며, 그때부터는 봉인 중에도 붉은 선으로 공격합니다.", "Can’t be attacked while sealed. Kill regular enemies to break the seals and it opens for 3 turns, taking one attack per turn. Then it seals again and starts attacking along red lines even while sealed."),
+      blood: T("봉인된 동안에는 공격할 수 없습니다. 일반 적을 처치해 봉인을 풀면 3턴 동안 열리고, 매 턴 한 번씩 공격할 수 있습니다. 그 뒤 다시 봉인되며, 그때부터는 봉인 중에도 붉은 선으로 공격합니다.", "Kill regular enemies to break its seals. It then opens for 3 turns, and you can attack it once per turn. After it seals again, it also attacks along red lines while sealed."),
       sanctuary: T("심판을 예고합니다. SAFE 칸에 서 있지 않으면 잡힙니다. SAFE 칸은 심판마다 줄어듭니다. 금색 SAFE 칸에 서면 바로 공격할 수 있는 자리에 보스가 나타납니다.", "Gives warning of a judgement that captures you unless you’re on a SAFE tile. There are fewer SAFE tiles each time. Stand on a gold one and the boss appears where you can attack it right away."),
     },
     BOSS_PHASES = { sealed: T("지금: 봉인 중", "Now: sealed"), telegraph: T("지금: 예고 중", "Now: about to attack"), sanctuary: T("지금: 심판 예고 중", "Now: judgement is coming"), vulnerable: T("지금: 공격 가능", "Now: can be attacked"), recover: T("지금: 회복 중", "Now: recovering") };
@@ -4220,9 +4220,9 @@
       lines.push(T("보스 · " + piece + " · 내구도 ", "Boss · " + piece + " · Durability ") + enemy.hp + "/" + enemy.maxHp);
       if (enemy.bossType === "queen") lines.push(T("다른 네 보스의 공격을 차례로 씁니다.", "Uses the other four bosses’ attacks in turn."));
       lines.push(BOSS_FIGHTS[enemy.gimmick] || "");
-      lines.push(T("내구도가 절반 이하가 되거나 " + BOSS_RAGE_TURNS + "턴이 지나면 RAGE 상태로 더 위험해집니다.", "At half durability or after " + BOSS_RAGE_TURNS + " turns, it enters RAGE and becomes more dangerous.") + (enemy.enraged ? T(" (지금 RAGE)", " (In RAGE now)") : ""));
+      lines.push(T("내구도가 절반 이하가 되거나 " + BOSS_RAGE_TURNS + "턴이 지나면 RAGE 상태로 더 위험해집니다.", "At half durability or after " + BOSS_RAGE_TURNS + " turns, it goes into RAGE and gets more dangerous.") + (enemy.enraged ? T(" (지금 RAGE)", " (In RAGE now)") : ""));
       lines.push(T("청록색으로 빛날 때만 공격할 수 있습니다. 내구도는 1 줄고, " + BOSS_CHAIN + "연속 처치 뒤에 때리면 2 줄어듭니다. " + BOSS_EVERY + "턴 안에 처치하지 못하면 다음 보스로 바뀌고 보상은 없습니다.",
-        "You can attack it only while it glows cyan. A hit deals 1 damage, or 2 after a " + BOSS_CHAIN + "-kill streak. If you don’t kill it within " + BOSS_EVERY + " turns, the next boss replaces it and you get no reward."));
+        "Attack it while it glows cyan: 1 damage, or 2 after a " + BOSS_CHAIN + "-kill streak. If it lasts " + BOSS_EVERY + " turns, the next boss replaces it and you get no reward."));
       if (BOSS_PHASES[enemy.bossPhase]) lines.push(BOSS_PHASES[enemy.bossPhase] + (enemy.seals ? T(" · 남은 봉인 ", " · Seals left ") + enemy.seals + "/" + (enemy.sealMax || 4) : ""));
     } else {
       lines.push(T("내구도 ", "Durability ") + (enemy.hp || 1) + "/" + (enemy.maxHp || enemy.hp || 1) + T(" · 이동: ", " · Moves: ") + (ENEMY_MOVES[enemy.type] || T("1칸", "1 tile")));
@@ -4501,7 +4501,7 @@
     let pieceInfo = {
         pawn: T("8방향 1칸", "1 tile in any direction"),
         knight: T("L자 이동", "Moves in an L"),
-        bishop: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 tile up"),
+        bishop: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 up"),
         rook: T("직선 3칸 이동", "3 tiles straight"),
         queen: T("8방향 3칸", "3 tiles in any direction"),
         king: T("8방향 1칸 · XP ×1.5", "1 tile in any direction · XP ×1.5"),
