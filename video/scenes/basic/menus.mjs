@@ -50,8 +50,8 @@ export default [
     await t.until("__S.phase === 'rewind'"); await t.wait(400); await t.roll(); await t.wait(600);
     await t.click("#rewindDone"); t.mark("result");
     await t.until("!document.querySelector('#scoreSubmit').classList.contains('hidden')"); t.mark("rank"); await t.wait(1300);
-    await t.click("#scoreName"); await t.type("체크메이트장인", 100); await t.wait(200);
-    await t.click("#scoreMessage", { time: 300 }); await t.type("다음엔 백 턴 간다!", 85); await t.wait(400);
+    await t.click("#scoreName"); await t.type(t.T("체크메이트장인", "MateInOne"), 100); await t.wait(200);
+    await t.click("#scoreMessage", { time: 300 }); await t.type(t.T("다음엔 백 턴 간다!", "100 turns next time!"), t.T(85, 50)); await t.wait(400);
     await t.click("#submitScoreButton"); t.mark("submit"); await t.wait(2000);
   } },
   { id: "ranking", title: "랭킹", view: "pc", async run(t) {
@@ -73,7 +73,7 @@ export default [
   { id: "howto", title: "HOW TO PLAY", view: "pc", async run(t) {
     await t.cursor(); await t.wait(400); await t.roll(); await t.wait(400);
     await t.click("#tutorialButton"); t.mark("page 1"); await t.wait(1500);
-    const pages = Number((await t.ev("document.querySelector('#tutorialStep').textContent")).split("/")[1]);
+    const pages = Number((await t.ev("document.querySelector('#tutorialStep').textContent")).match(/\d+/g).at(-1));
     for (let page = 2; page <= pages; page++) { await t.click("#tutorialNext", { time: page === 2 ? 420 : 60 }); t.mark("page " + page); await t.wait(1450); }
     await t.wait(600);
   } },

@@ -2,13 +2,13 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
-import { build, EDIT, filmed, options, plans, time } from "./lib.mjs";
+import { build, EDIT, filmed, LANG, options, plans, time } from "./lib.mjs";
 
 const { named, rest } = options(), wanted = rest.length ? rest : ["Features", "Trailer"], serveUrl = await build(), browser = await openBrowser("chrome"), { films, clips } = await plans(), inputProps = filmed(clips);
 const has = (list, value) => !list || String(list).split(",").includes(value);
 try {
   for (const id of wanted) {
-    const composition = await selectComposition({ serveUrl, id, inputProps, puppeteerInstance: browser, logLevel: "error" }), dir = path.resolve(named.out || path.join(EDIT, "out/stills"), id.toLowerCase()); mkdirSync(dir, { recursive: true });
+    const composition = await selectComposition({ serveUrl, id, inputProps, puppeteerInstance: browser, logLevel: "error" }), dir = path.resolve(named.out || path.join(EDIT, LANG === "en" ? "out/stills-en" : "out/stills"), id.toLowerCase()); mkdirSync(dir, { recursive: true });
     const seen = new Set(), jobs = films[id].scenes.map((scene, i) => ({ scene, i })).filter(({ scene }) => has(named.chapter, scene.chapter) && has(named.layout, scene.layout) && (!named.clip || scene.takes.some((t) => has(named.clip, t.id))) && !(named.first && seen.has(scene.chapter + scene.layout)) && seen.add(scene.chapter + scene.layout));
     // Two at a time: clips are often being filmed on the same computer.
     await Promise.all(Array.from({ length: Number(named.concurrency || 2) }, (_, n) => n).map(async () => { for (let job; (job = jobs.shift()); ) {

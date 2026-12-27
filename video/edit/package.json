@@ -8,7 +8,7 @@
     "missing": "node scripts/missing.mjs",
     "stills": "node scripts/stills.mjs",
     "render": "node scripts/render.mjs",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit && node scripts/check.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.551",

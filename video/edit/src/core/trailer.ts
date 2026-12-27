@@ -7,7 +7,7 @@ export function trailer(clips: Clips): Film {
   const f = new Cutter(clips);
   const words = (title: string, notes: number, options: object = {}) => f.add("words", notes, () => [], { title, bgm: "full", ...options });
   /** Quick cuts inside one scene, so the big name stays where the eye already is. */
-  const burst = (cuts: [id: string, name: string, pick?: number][], each: number, options: { color?: string; flip?: boolean; align?: number; near?: number } = {}, layout: "deck" | "band" = "deck") => cuts.forEach(([id, name, pick], i) => f.hit(layout, id, each, { pick, title: name, step: i, steps: cuts.length, enter: i ? "cut" : "flash", color: C.cyan, note: /master-/.test(id) ? MASTER_NOTE[id.split("-").at(-1)!] : undefined, ...options }));
+  const burst = (cuts: [id: string, name: string, pick?: number][], each: number, options: { color?: string; flip?: boolean; align?: number; near?: number } = {}, layout: "deck" | "band" = "deck") => cuts.forEach(([id, name, pick], i) => f.hit(layout, id, each, { pick, title: name, step: i, steps: cuts.length, enter: i ? "cut" : "flash", color: C.cyan, note: /master-/.test(id) ? MASTER_NOTE[id.split("-").at(-1)!] : undefined, kind: "달인 특성", ...options }));
 
   f.chapter = "hook"; f.song("board", 16);
   words("체스 기물로 싸우는", 8, { piece: "knight" });

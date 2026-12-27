@@ -5,12 +5,14 @@ import { cueFrames, takeMarks, type Clip, type Clips, type Cue, type Take } from
 import { C, type Label, type Scene } from "../core/film.ts";
 import { BEAT, clamp, FPS, NOTE } from "../core/time.ts";
 import { ClipView } from "./clip.tsx";
-import { Burst, Checker, DISPLAY, Floor, mix, Piece, Text, useIn, usePop } from "./style.tsx";
+import { Burst, Checker, DISPLAY, Floor, latin, mix, Piece, Text, useIn, usePop } from "./style.tsx";
 
 type P = { scene: Scene; clips: Clips };
 const NOTE_F = NOTE * FPS;
 /** Largest size at which the longest word still fits the width. Hangul is about 1 em wide, Bungee 0.76. */
 export const fit = (text: string, width: number, max: number) => { const longest = Math.max(...text.split(" ").map((w) => [...w].reduce((a, c) => a + (c > "\u2fff" ? 0.99 : 0.76), 0))); return Math.min(max, Math.floor(width / longest)); };
+/** English names run longer than Korean ones: the largest size at which one fits on a single line. Korean keeps `max`. */
+const oneLine = (text: string, width: number, max: number) => (latin(text) ? Math.min(max, Math.floor(width / [...text].reduce((a, c) => a + (c === " " ? 0.24 : 0.72), 0))) : max);
 const active = (takes: Take[], f: number) => { let i = 0; takes.forEach((t, k) => { if (f >= t.at) i = k; }); return i; };
 /** A little push on every kill, taken from the clip's own marks. */
 const usePunch = (clip: Clip | undefined, take: Take | undefined, amount = 0.018) => { const f = useCurrentFrame(); if (!clip || !take) return 0; const m = takeMarks(clip, take).filter((k) => !/^(lv|page|size|open|scroll)/i.test(k.name) && f - take.at >= k.frame).at(-1); return m ? amount * Math.exp(-(f - take.at - m.frame) / 7) : 0; };
@@ -35,7 +37,7 @@ const Caption: React.FC<{ cues: Cue[]; frames: number[]; color: string; size?: n
   const t = clamp((f - frames[i] - (i ? 0 : 5)) / 10, 0, 1), e = 1 - (1 - t) ** 3, hop = Math.sin(Math.PI * t) * 22;
   return <div style={{ width, display: "flex", alignItems: "center", justifyContent: align === "center" ? "center" : "flex-start", gap: 22 }}>
     {align === "center" && <Piece kind="pawn" size={size * 0.98} color={color} style={{ flex: "none", transform: `translateY(${-hop}px)` }} />}
-    <div style={{ opacity: e, transform: `translateY(${(1 - e) * 26}px)`, clipPath: `inset(-20px ${(1 - e) * 60}% -20px -20px)` }}><Text size={size} stroke={1.7} style={{ whiteSpace: align === "center" ? "nowrap" : "normal", textWrap: align === "center" ? undefined : "balance" }}>{cues[i].text}</Text></div>
+    <div style={{ opacity: e, transform: `translateY(${(1 - e) * 26}px)`, clipPath: `inset(-20px ${(1 - e) * 60}% -20px -20px)` }}><Text plain size={size} stroke={1.7} style={{ whiteSpace: align === "center" ? "nowrap" : "normal", textWrap: align === "center" ? undefined : "balance" }}>{cues[i].text}</Text></div>
   </div>;
 };
 const Frame: React.FC<{ color: string; w: number; h: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ color, w, h, style, children }) => (
@@ -75,7 +77,7 @@ const Board: React.FC<P> = ({ scene, clips }) => {
     <Frame color={scene.color} w={1120} h={1000} style={{ top: 40, left: scene.flip ? 760 : 40, transform: `translateX(${side * (1 - e) * 260}px) scale(${1 + punch})` }}><Close clip={clip} take={take} w={1120} h={1000} /></Frame>
     <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 40 : 1200, width: 690, display: "flex", flexDirection: "column", justifyContent: "center", gap: 34, opacity: t, transform: `translateX(${-side * (1 - t) * 120}px)` }}>
       <Pips step={scene.step} steps={scene.steps} color={scene.color} />
-      {scene.sub && <Text size={52} color="#c6cce6">{scene.sub}</Text>}
+      {scene.sub && <Text plain size={52} color="#c6cce6">{scene.sub}</Text>}
       <Text size={size} color={scene.color} glow={scene.color + "88"}>{title}</Text>
       <div style={{ minHeight: 170 }}><Caption cues={scene.cues} frames={cueFrames(scene.cues, clip, scene.takes)} color={scene.color} size={62} align="left" width={690} /></div>
       <div style={{ alignSelf: "flex-start" }}><Level badge={scene.labels[0]?.badge} clip={clip} take={take} size={104} /></div>
@@ -95,7 +97,7 @@ const Accordion: React.FC<P> = ({ scene, clips }) => {
           <div style={{ position: "absolute", left: (w - wide) / 2, filter: k < 0.5 ? "saturate(.35) brightness(.5)" : undefined }}><Close clip={clip} take={take} w={wide} h={h} /></div>
           {label.piece && k < 0.99 && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", opacity: 1 - k }}><Piece kind={label.piece} size={150} color={color} /></div>}
         </Frame>
-        <div style={{ position: "absolute", left: left - 30, width: w + 60, top: 826, height: 96, display: "flex", alignItems: "center", justifyContent: "center", gap: 26 }}><Text size={Math.min(mix(50, 78, k), fit(label.name.replaceAll(" ", ""), w + 50, 78))} color={k > 0.5 ? color : "#aab1cf"} glow={k > 0.5 ? color + "77" : undefined} style={{ whiteSpace: "nowrap" }}>{label.name}</Text>{i === now && k > 0.8 && <Level badge={label.badge} clip={clip} take={take} />}</div>
+        <div style={{ position: "absolute", left: left - 30, width: w + 60, top: 826, height: 96, display: "flex", alignItems: "center", justifyContent: "center", gap: 26 }}><Text size={latin(label.name) ? mix(oneLine(label.name, w + 40, 50), oneLine(label.name, w + (label.badge ? -190 : 40), 78), k) : Math.min(mix(50, 78, k), fit(label.name.replaceAll(" ", ""), w + 50, 78))} color={k > 0.5 ? color : "#aab1cf"} glow={k > 0.5 ? color + "77" : undefined} style={{ whiteSpace: "nowrap" }}>{label.name}</Text>{i === now && k > 0.8 && <Level badge={label.badge} clip={clip} take={take} />}</div>
       </React.Fragment>;
     })}
     <div style={{ position: "absolute", left: 80, top: 942, height: 110, display: "flex", alignItems: "center" }}><Caption cues={scene.labels.map((l) => ({ text: l.line || "" }))} frames={scene.takes.map((t) => t.at)} color={scene.labels[now].color || scene.color} size={60} /></div>
@@ -110,7 +112,7 @@ const Tabs: React.FC<P> = ({ scene, clips }) => {
       <div style={{ position: "absolute", transform: `translateX(${now ? (1 - e) * w : 0}px)` }}><ClipView clip={clip} take={take} w={w} h={h} crop="board" /></div>
     </Frame>
     <div style={{ position: "absolute", left: 60, width: w, top: 808, height: 110, display: "grid", gridTemplateColumns: `repeat(${scene.labels.length}, 1fr)`, alignItems: "center", justifyItems: "center" }}>
-      {scene.labels.map((l, i) => <Text key={l.name} size={i === now ? mix(56, 88, e) : 56} color={i === now ? color : "#8f97bb"} glow={i === now ? color + "88" : undefined} style={{ whiteSpace: "nowrap" }}>{l.name}</Text>)}
+      {scene.labels.map((l, i) => <Text key={l.name} size={i === now ? mix(56, oneLine(l.name, 560, 88), e) : 56} color={i === now ? color : "#8f97bb"} glow={i === now ? color + "88" : undefined} style={{ whiteSpace: "nowrap" }}>{l.name}</Text>)}
       <div style={{ position: "absolute", bottom: -12, height: 8, width: w / scene.labels.length - 80, left: 40 + (w / scene.labels.length) * (now ? now - 1 + e : 0), background: color, boxShadow: `0 0 24px ${color}` }} />
     </div>
     <div style={{ position: "absolute", left: 80, top: 954, height: 110, display: "flex", alignItems: "center" }}><Caption cues={scene.labels.map((l) => ({ text: l.line || "" }))} frames={scene.takes.map((k) => k.at)} color={color} size={60} /></div>
@@ -120,21 +122,21 @@ const Tabs: React.FC<P> = ({ scene, clips }) => {
 const Note: React.FC<{ kind: string; name: string; text: string; color: string; side?: "left" | "right" }> = ({ kind, name, text, color, side }) => {
   const t = useIn(6, 10);
   return <div style={{ position: "absolute", bottom: 36, ...(side ? { [side]: 60 } : { left: 100 }), width: side ? 660 : 760, padding: "18px 30px 22px", boxSizing: "border-box", borderRadius: 14, background: "#0c1024f0", boxShadow: `inset 0 0 0 2px ${color}8c, 0 16px 50px #000a`, opacity: t, transform: `translateY(${(1 - t) * 40}px)` }}>
-    <Text size={32} color={color}>{kind}</Text><Text size={50} color="#fff8df">{name}</Text><Text size={44} color="#dfe5fb" style={{ whiteSpace: "nowrap" }}>{text}</Text>
+    <Text plain size={32} color={color}>{kind}</Text><Text size={oneLine(name, side ? 600 : 700, 50)} color="#fff8df">{name}</Text><Text plain size={44} color="#dfe5fb" style={{ whiteSpace: "nowrap" }}>{text}</Text>
   </div>;
 };
 // A quick card that keeps a wide board whole, with the name on its own strip.
 const Band: React.FC<P> = ({ scene, clips }) => {
   const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], quick = scene.dur < 100, t = useIn(0, quick ? 8 : 12), s = scene.flip ? -1 : 1, h = 806, title = scene.title!, punch = usePunch(clip, take, 0.025);
   return <AbsoluteFill><Checker color={scene.color} />
-    <div style={{ position: "absolute", left: 0, top: scene.flip ? 1080 - h : 0, transform: `translateX(${s * (1 - t) * 500}px) scale(${1 + punch})`, boxShadow: `0 0 0 4px ${scene.color}, 0 0 60px ${scene.color}66` }}><ClipView clip={clip} take={take} w={1920} h={h} crop="board" />{scene.note && <Note kind="달인 특성" name={title} text={scene.note} color={scene.color} side={scene.flip ? "right" : "left"} />}</div>
+    <div style={{ position: "absolute", left: 0, top: scene.flip ? 1080 - h : 0, transform: `translateX(${s * (1 - t) * 500}px) scale(${1 + punch})`, boxShadow: `0 0 0 4px ${scene.color}, 0 0 60px ${scene.color}66` }}><ClipView clip={clip} take={take} w={1920} h={h} crop="board" />{scene.note && <Note kind={scene.kind!} name={title} text={scene.note} color={scene.color} side={scene.flip ? "right" : "left"} />}</div>
     <div style={{ position: "absolute", left: 80, width: 1760, top: scene.flip ? 0 : h, height: 1080 - h, display: "flex", alignItems: "center", gap: 50, justifyContent: scene.flip ? "flex-end" : "flex-start" }}>
-      <Text size={150} color={scene.color} glow={scene.color + "99"} style={{ whiteSpace: "nowrap", opacity: clamp(f / 3, 0, 1), transform: `translateX(${-s * (1 - t) * 160}px)` }}>{title}</Text>
-      <div style={{ opacity: t }}>{scene.sub && <Text size={56} color="#dfe5fb" style={{ marginBottom: 18, whiteSpace: "nowrap" }}>{`${scene.sub} 달인`}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} /></div>
+      <Text size={oneLine(title, scene.sub ? 1200 : 1400, 150)} color={scene.color} glow={scene.color + "99"} style={{ whiteSpace: "nowrap", opacity: clamp(f / 3, 0, 1), transform: `translateX(${-s * (1 - t) * 160}px)` }}>{title}</Text>
+      <div style={{ opacity: t }}>{scene.sub && <Text plain size={56} color="#dfe5fb" style={{ marginBottom: 18, whiteSpace: "nowrap" }}>{scene.sub}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} /></div>
     </div>
   </AbsoluteFill>;
 };
-const Named: React.FC<{ label: Label; color: string; name?: number; line?: number; center?: boolean }> = ({ label, color, name = 80, line = 54, center }) => <div style={{ textAlign: center ? "center" : undefined }}><Text size={name} color={color} glow={color + "77"}>{label.name}</Text>{label.line && <Text size={line} style={{ marginTop: 6 }}>{label.line}</Text>}</div>;
+const Named: React.FC<{ label: Label; color: string; name?: number; line?: number; center?: boolean }> = ({ label, color, name = 80, line = 54, center }) => <div style={{ textAlign: center ? "center" : undefined }}><Text size={oneLine(label.name, 640, name)} color={color} glow={color + "77"}>{label.name}</Text>{label.line && <Text plain size={line} style={{ marginTop: 6 }}>{label.line}</Text>}</div>;
 // Two at once. The flipped version steps the right one down, so pairs do not look alike.
 const Split: React.FC<P> = ({ scene, clips }) => {
   const a = useIn(0, 20), b = useIn(5, 20);
@@ -152,10 +154,10 @@ const Grid: React.FC<P> = ({ scene, clips }) => {
   const f = useCurrentFrame();
   return <AbsoluteFill><Floor color={scene.color} opacity={0.18} />
     {scene.takes.map((take, i) => {
-      const label = scene.labels[i], color = label.color || scene.color, s = clamp((f - i * NOTE_F * 2) / 14, 0, 1), e = 1 - (1 - s) ** 3;
+      const label = scene.labels[i], color = label.color || scene.color, s = clamp((f - i * NOTE_F * 2) / 14, 0, 1), e = 1 - (1 - s) ** 3, stacked = Boolean(label.note) && latin(label.name), h = stacked ? 370 : 404; // an English name and its note need a line each
       return <div key={take.id} style={{ position: "absolute", left: i % 2 ? 980 : 40, top: i < 2 ? 26 : 552, width: 900, height: 510, opacity: e, transform: `perspective(1400px) rotateX(${(1 - e) * -70}deg)`, transformOrigin: "50% 0" }}>
-        <Frame color={color} w={900} h={404} style={{ top: 0, left: 0 }}><Close clip={clips[take.id]} take={take} w={900} h={404} base={1.12} /></Frame>
-        <div style={{ position: "absolute", top: 414, left: 4, display: "flex", alignItems: "baseline", gap: 28 }}><Text size={66} color={color} glow={color + "77"} style={{ whiteSpace: "nowrap" }}>{label.name}</Text>{label.line && <Text size={50}>{label.line}</Text>}{label.note && <div style={{ padding: "4px 20px 8px", borderRadius: 12, background: "#0c1024f0", boxShadow: `inset 0 0 0 2px ${color}8c` }}><Text size={40} color="#dfe5fb" style={{ whiteSpace: "nowrap" }}>{label.note}</Text></div>}</div>
+        <Frame color={color} w={900} h={h} style={{ top: 0, left: 0 }}><Close clip={clips[take.id]} take={take} w={900} h={h} base={1.12} /></Frame>
+        <div style={{ position: "absolute", top: h + 10, left: 4, display: "flex", ...(stacked ? { flexDirection: "column", alignItems: "flex-start", gap: 4 } : { alignItems: "baseline", gap: 28 }) }}><Text size={stacked ? 54 : 66} color={color} glow={color + "77"} style={{ whiteSpace: "nowrap" }}>{label.name}</Text>{label.line && <Text plain size={50}>{label.line}</Text>}{label.note && <div style={{ padding: "4px 20px 8px", borderRadius: 12, background: "#0c1024f0", boxShadow: `inset 0 0 0 2px ${color}8c` }}><Text plain size={40} color="#dfe5fb" style={{ whiteSpace: "nowrap" }}>{label.note}</Text></div>}</div>
       </div>;
     })}
   </AbsoluteFill>;
@@ -166,10 +168,10 @@ const Deck: React.FC<P> = ({ scene, clips }) => {
   return <AbsoluteFill><Checker color={scene.color} angle={scene.flip ? 14 : -14} />
     <div style={{ position: "absolute", top: 60, left: scene.flip ? 900 : 60, width: 960, height: 960, perspective: 1800 }}>
       {[2, 1].map((k) => <div key={k} style={{ position: "absolute", inset: 0, transform: `translate(${-s * k * 26}px, ${k * 12}px) rotate(${tilt + s * k * 2.4}deg)`, background: "#12132e", boxShadow: `0 0 0 3px ${scene.color}${k === 1 ? "77" : "33"}` }} />)}
-      <Frame color={scene.color} w={960} h={960} style={{ transform: `translateX(${s * (1 - pop) * (quick ? 300 : 700)}px) rotateY(${s * (1 - pop) * (quick ? 25 : 50)}deg) rotate(${tilt}deg) scale(${1 + punch})` }}><Close clip={clip} take={take} w={960} h={960} base={1.08} zoom={scene.near} />{scene.note && <Note kind="달인 특성" name={title} text={scene.note} color={scene.color} />}</Frame>
+      <Frame color={scene.color} w={960} h={960} style={{ transform: `translateX(${s * (1 - pop) * (quick ? 300 : 700)}px) rotateY(${s * (1 - pop) * (quick ? 25 : 50)}deg) rotate(${tilt}deg) scale(${1 + punch})` }}><Close clip={clip} take={take} w={960} h={960} base={1.08} zoom={scene.near} />{scene.note && <Note kind={scene.kind!} name={title} text={scene.note} color={scene.color} />}</Frame>
     </div>
     <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 60 : 1140, width: 730, display: "flex", flexDirection: "column", justifyContent: "center", gap: 30 }}>
-      {scene.sub && <Text size={56} color="#c6cce6" style={{ opacity: t }}>{`${scene.sub} 달인`}</Text>}
+      {scene.sub && <Text plain size={56} color="#c6cce6" style={{ opacity: t }}>{scene.sub}</Text>}
       <Text size={fit(title, 720, 190)} color={scene.color} glow={scene.color + "99"} style={{ transform: `scale(${mix(1.25, 1, t)})`, transformOrigin: "left center", opacity: clamp(f / 3, 0, 1) }}>{title}</Text>
       <Pips step={scene.step} steps={scene.steps} color={scene.color} />
     </div>
@@ -178,13 +180,15 @@ const Deck: React.FC<P> = ({ scene, clips }) => {
 // Trait + trait = synergy, then the synergy at work.
 const Formula: React.FC<P> = ({ scene, clips }) => {
   const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], [a, b] = scene.sub!.split("+"), join = clamp((f - 16) / 12, 0, 1), e = join ** 3, name = usePop(28), body = useIn(2, 18), punch = usePunch(clip, take), closer = useCloser(clip, take);
-  const chip = (text: string, dir: number) => <div style={{ transform: `translateX(${dir * (1 - e) * 90}px)`, opacity: clamp(f / 8, 0, 1), padding: "10px 26px 14px", boxShadow: `inset 0 0 0 3px ${scene.color}99`, background: "#101130" }}><Text size={56} style={{ whiteSpace: "nowrap" }}>{text}</Text></div>;
+  // Three English names share one row, so all of them shrink together when they are long.
+  const k = latin(scene.title!) ? Math.min(1, 1520 / ((a.length + b.length) * 28 + scene.title!.length * 72)) : 1;
+  const chip = (text: string, dir: number) => <div style={{ transform: `translateX(${dir * (1 - e) * 90}px)`, opacity: clamp(f / 8, 0, 1), padding: "10px 26px 14px", boxShadow: `inset 0 0 0 3px ${scene.color}99`, background: "#101130" }}><Text plain size={56 * k} style={{ whiteSpace: "nowrap" }}>{text}</Text></div>;
   return <AbsoluteFill><Floor color={scene.color} opacity={0.22} />
     <Frame color={scene.color} w={1500} h={844} style={{ left: 210, top: scene.flip ? 22 : 210, transform: `translateY(${(1 - body) * (scene.flip ? -140 : 140)}px) scale(${1 + punch})` }}><ClipView clip={clip} take={take} w={1500} h={844} zoom={closer} look={IN_FULL} /></Frame>
     <div style={{ position: "absolute", left: 0, right: 0, top: scene.flip ? 888 : 22, height: 170, display: "flex", alignItems: "center", justifyContent: "center", gap: 26 }}>
       {chip(a, -1)}<Text size={64} color={scene.color}>+</Text>{chip(b, 1)}
       <Text size={64} color={scene.color} style={{ opacity: name }}>=</Text>
-      <Text size={104} color={scene.color} glow={scene.color} style={{ whiteSpace: "nowrap", opacity: clamp(name, 0, 1), transform: `scale(${mix(0.4, 1, name)})`, transformOrigin: "left center" }}>{scene.title!}</Text>
+      <Text size={104 * k} color={scene.color} glow={scene.color} style={{ whiteSpace: "nowrap", opacity: clamp(name, 0, 1), transform: `scale(${mix(0.4, 1, name)})`, transformOrigin: "left center" }}>{scene.title!}</Text>
     </div>
   </AbsoluteFill>;
 };
@@ -195,7 +199,7 @@ const BossShow: React.FC<P> = ({ scene, clips }) => {
     <Frame color={scene.color} w={1230} h={960} style={{ top: 60, left: scene.flip ? 50 : 640, transform: `translateX(${s * (1 - e) * 400}px)` }}><ClipView clip={clip} take={take} w={1230} h={960} crop="board" /><AbsoluteFill style={{ background: scene.color, opacity: jump * 0.5 }} /></Frame>
     <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 1325 : 50, width: 550, display: "flex", flexDirection: "column", justifyContent: "center", gap: 34, opacity: t, transform: `translateX(${-s * (1 - t) * 160}px)` }}>
       <Piece kind={scene.piece!} size={250} color={scene.color} />
-      <Text size={fit(title, 550, 130)} glow={scene.color}>{title}</Text>{scene.sub && <Text size={56} style={{ textWrap: "balance" }}>{scene.sub}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} />
+      <Text size={fit(title, 550, 130)} glow={scene.color}>{title}</Text>{scene.sub && <Text plain size={56} style={{ textWrap: "balance" }}>{scene.sub}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} />
     </div>
   </AbsoluteFill>;
 };
@@ -259,7 +263,7 @@ const Strips: React.FC<P> = ({ scene, clips }) => {
       const label = scene.labels[i], color = label.color || scene.color, from = take.at + (scene.step ? 0 : i * 6), s = clamp((f - from) / 11, 0, 1), e = 1 - (1 - s) ** 4, top = scene.flip ? 1080 - h - 24 : 24; if (f < from) return null;
       return <div key={take.id} style={{ position: "absolute", left: 40 + i * (w + gap), top: 0, width: w, height: 1080, transform: `translateY(${(i % 2 ? 1 : -1) * (1 - e) * 1100}px)` }}>
         <Frame color={color} w={w} h={h} style={{ top }}><ClipView clip={clips[take.id]} take={take} w={w} h={h} crop="board" /><AbsoluteFill style={{ background: C.white, opacity: (1 - s) * 0.7 }} /></Frame>
-        <div style={{ position: "absolute", width: w, top: scene.flip ? 36 : h + 48, textAlign: "center" }}><Text size={fit(label.name.replaceAll(" ", ""), w - 30, base ? 88 : 96)} color={color} glow={color + "88"} style={{ whiteSpace: "nowrap" }}>{label.name}</Text>{base && <Text size={52} color="#dfe5fb">{`${label.line} 달인`}</Text>}</div>
+        <div style={{ position: "absolute", width: w, top: scene.flip ? 36 : h + 48, textAlign: "center" }}><Text size={Math.min(...scene.labels.filter((l) => l === label || latin(l.name)).map((l) => fit(l.name.replaceAll(" ", ""), w - 30, base ? 88 : 96)))} color={color} glow={color + "88"} style={{ whiteSpace: "nowrap" }}>{label.name}</Text>{base && <Text size={52} color="#dfe5fb">{label.line!}</Text>}</div>
       </div>;
     })}
   </AbsoluteFill>;
@@ -290,8 +294,10 @@ const Chapter: React.FC<P> = ({ scene }) => {
     <Piece kind={scene.piece!} size={430} color={C.white} style={{ position: "absolute", left: x - 215, top: 40, opacity: clamp((f - 18) / 4, 0, 1), transform: `translateY(${(1 - land) * -260}px)` }} />
     <Burst x={x} y={420} color={scene.color} start={26} count={24} power={0.7} />
     <div style={{ position: "absolute", left: flip ? 760 : 110, width: 1050, top: 330, textAlign: flip ? "right" : "left", opacity: n, transform: `translateX(${(flip ? 1 : -1) * (1 - n) * 160}px)` }}>
-      <Text size={fit(scene.sub!.replaceAll(" ", ""), 1040, 170)} glow={scene.color} style={{ whiteSpace: "nowrap" }}>{scene.sub!}</Text>
-      <Text size={fit(scene.title!, 1040, 100)} color={scene.color} style={{ marginTop: 26 }}>{scene.title!}</Text>
+      {scene.title ? <>
+        <Text size={fit(scene.sub!.replaceAll(" ", ""), 1040, 170)} glow={scene.color} style={{ whiteSpace: "nowrap" }}>{scene.sub!}</Text>
+        <Text size={fit(scene.title, 1040, 100)} color={scene.color} style={{ marginTop: 26 }}>{scene.title}</Text>
+      </> : <Text size={fit(scene.sub!, 1040, 150)} glow={scene.color} style={{ textWrap: "balance" }}>{scene.sub!}</Text>}
     </div>
   </AbsoluteFill>;
 };
@@ -306,11 +312,11 @@ const Title: React.FC<P> = () => {
     <Burst x={1300} y={640} color={C.pink} start={9} count={44} /></AbsoluteFill>;
 };
 const Words: React.FC<P> = ({ scene }) => {
-  const f = useCurrentFrame(), quick = scene.dur < 60, t = useIn(0, quick ? 7 : 13), title = scene.title!, s = scene.flip ? -1 : 1, size = fit(title.replaceAll(" ", ""), 1560, 270);
+  const f = useCurrentFrame(), quick = scene.dur < 60, t = useIn(0, quick ? 7 : 13), title = scene.title!, s = scene.flip ? -1 : 1, size = fit(title.replaceAll(" ", "").replaceAll("\n", " "), 1560, 270);
   return <AbsoluteFill><Checker color={scene.color} angle={s * -14} />
     {scene.piece && <Piece kind={scene.piece} size={1150} color={scene.color + "38"} glow={false} style={{ position: "absolute", top: -20, left: scene.flip ? 0 : 780, transform: `translateX(${s * (60 - f * 0.9)}px)` }} />}
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-      <Text size={size} glow={scene.color} style={{ whiteSpace: "nowrap", opacity: clamp(f / 3, 0, 1), transform: `translateX(${-s * (1 - t) * 340}px) skewX(${-s * (1 - t) * 18}deg) scale(${1 + f * 0.0007})` }}>{title}</Text>
+      <Text size={size} glow={scene.color} style={{ whiteSpace: "pre", textAlign: "center", opacity: clamp(f / 3, 0, 1), transform: `translateX(${-s * (1 - t) * 340}px) skewX(${-s * (1 - t) * 18}deg) scale(${1 + f * 0.0007})` }}>{title}</Text>
       <div style={{ height: 14, width: 1400 * t, marginTop: 26, background: scene.color, boxShadow: `0 0 40px ${scene.color}`, transform: "skewX(-30deg)" }} />
     </AbsoluteFill>
   </AbsoluteFill>;
@@ -327,7 +333,7 @@ const End: React.FC<P> = ({ scene }) => {
     <AbsoluteFill style={{ background: `linear-gradient(90deg, transparent 25%, ${C.bg}d0 62%)` }} />
     <div style={{ position: "absolute", left: 800, top: 170, width: 1060 }}>
       <div style={{ opacity: a, transform: `translateX(${(1 - a) * 140}px)` }}><Text size={84} glow={C.cyan}>IT’S MY TURN…</Text><Text size={196} glow={C.pink} style={{ marginTop: 6 }}>CHECK!</Text></div>
-      <div style={{ opacity: b, marginTop: 76, transform: `translateY(${(1 - b) * 50}px)` }}><Text size={92} color={C.gold} style={{ whiteSpace: "nowrap" }}>{scene.title!}</Text></div>
+      <div style={{ opacity: b, marginTop: 76, transform: `translateY(${(1 - b) * 50}px)` }}><Text size={oneLine(scene.title!, 1060, 92)} color={C.gold} style={{ whiteSpace: "nowrap" }}>{scene.title!}</Text></div>
       <div style={{ opacity: c, marginTop: 44, padding: "20px 0 26px", width: 1060, background: C.cyan, boxShadow: `0 0 60px ${C.cyan}66`, textAlign: "center", clipPath: `inset(-80px ${(1 - c) * 100}% -80px 0)` }}><div style={{ fontFamily: "Menlo, monospace", fontSize: 50, fontWeight: 700, color: C.bg, whiteSpace: "nowrap" }}>{scene.sub}</div></div>
     </div>
     <AbsoluteFill style={{ background: "#000", opacity: out }} />
