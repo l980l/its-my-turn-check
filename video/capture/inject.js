@@ -44,8 +44,9 @@
   Math.random = () => clock.random();
 
   // Example ranking rows: no real player's name or score is ever shown.
-  const NAMES = ["체크메이커", "룩앤롤", "나이트워커", "폰스타", "비숍의길", "퀸즈갬빗러", "캐슬링장인", "턴테이블", "킹받네", "프로모션", "엔드게임", "스테일메이트"];
-  const SAY = ["보스 예고선만 보면 됩니다", "충격파 + 잔향검 추천", "나이트로 60턴!", "웜홀에 속지 마세요", "연속 수가 최고예요", "", "SAFE 칸 꼭 확인", "", "킹 배율 2배 꿀", "", "", "한 판만 더…"];
+  const en = window.__lang === "en";
+  const NAMES = en ? ["CheckMaker", "RookAndRoll", "KnightWalker", "PawnStorm", "BishopsPath", "GambitFan", "CastleCrafter", "Turntable", "KingMe", "Promotion", "Endgame", "Stalemate"] : ["체크메이커", "룩앤롤", "나이트워커", "폰스타", "비숍의길", "퀸즈갬빗러", "캐슬링장인", "턴테이블", "킹받네", "프로모션", "엔드게임", "스테일메이트"];
+  const SAY = en ? ["Just watch the boss warning lines", "Try Shockwave + Echo Blade", "60 turns with a Knight!", "Don’t trust wormholes", "Kill streaks are the best", "", "Always find the SAFE tile", "", "King’s ×2 is so good", "", "", "One more run…"] : ["보스 예고선만 보면 됩니다", "충격파 + 잔향검 추천", "나이트로 60턴!", "웜홀에 속지 마세요", "연속 수가 최고예요", "", "SAFE 칸 꼭 확인", "", "킹 배율 2배 꿀", "", "", "한 판만 더…"];
   const PIECES = ["queen", "rook", "knight", "bishop", "king"];
   const rows = (coop, piece) => NAMES.map((name, i) => coop
     ? { name1: name, name2: NAMES[(i + 5) % 12], piece1: PIECES[i % 5], piece2: PIECES[(i + 2) % 5], score: 412000 - i * 27350, wave: 142 - i * 7, created_at: `2026-12-${String(24 - i).padStart(2, "0")}T09:00:00Z` }

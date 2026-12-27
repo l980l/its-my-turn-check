@@ -61,7 +61,7 @@ export function features(clips: Clips): Film {
   f.one("cinema", "evolve", { near: 1.3, max: 10, color: C.gold, enter: "slash", cues: [{ text: "Lv. 5에서 특성 경험치를 다 채우면" }, { text: "달인 특성이 돼요", mark: "evolve|master|mastery" }] });
   const MASTER: [string, string, string][] = [["shockwave", "초신성", "충격파"], ["diagonalBurst", "빛의 창", "대각 파동"], ["magnet", "극성 폭풍", "자력 충격"], ["echoBlade", "메아리 칼날", "잔향검"], ["fork", "기사의 심판", "기사의 일격"],
     ["crossCheck", "십자 심판", "십자 타격"], ["astralCrown", "궤도 폭격", "고리 타격"], ["echoMonarch", "폭풍의 칼날", "부채날"], ["circuitSovereign", "교차 섬멸", "교차 타격"]];
-  MASTER.forEach(([id, name, base], i) => f.hit("deck", "master-" + id, 8, { color: [C.gold, C.cyan, C.pink][i % 3], title: name, sub: base, note: MASTER_NOTE[id], flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "flash" }));
+  MASTER.forEach(([id, name, base], i) => f.hit("deck", "master-" + id, 8, { color: [C.gold, C.cyan, C.pink][i % 3], title: name, sub: `${base} 달인`, note: MASTER_NOTE[id], kind: "달인 특성", flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "flash" }));
   f.together("grid", ["master-longStride", "master-royalStep", "master-slipstream", "master-chainSpark"], { max: 10, enter: "tiles", labels: [
     { name: "거인의 보폭", note: MASTER_NOTE.longStride }, { name: "제왕의 행진", note: MASTER_NOTE.royalStep, color: C.gold }, { name: "무영보", note: MASTER_NOTE.slipstream, color: C.pink }, { name: "전장의 통찰", note: MASTER_NOTE.chainSpark }] });
   f.one("bleed", "late-build", { max: 14, enter: "flash", color: C.gold, title: "완성된 빌드" });
@@ -119,7 +119,7 @@ export function features(clips: Clips): Film {
   const CSYN: [string, string, string, string, string][] = [["chainPrison", "사슬 감옥", "연결선", "핀", "#fca5a5"], ["encircle", "포위망", "협공 일격", "공명 파동", "#fb923c"], ["warHorn", "진군 나팔", "집결", "릴레이", "#bef264"], ["ironShift", "철벽 교대", "수호", "캐슬링", "#93c5fd"], ["escortJoin", "호위 합류", "합류", "수호", "#c4b5fd"]];
   CSYN.forEach(([id, name, a, b, color], i) => f.one("formula", "coop-syn-" + id, { min: 4, max: 6, color, title: name, sub: `${a}+${b}`, enter: i ? "cut" : "flash", flip: i % 2 === 1 }));
   const CM: [string, string, string][] = [["tether", "사슬 번개", "연결선"], ["resonance", "공명 폭발", "공명 파동"], ["pincer", "포위 섬멸", "협공 일격"], ["rally", "전군 집결", "집결"], ["join", "순간 합류", "합류"], ["pin", "결박", "핀"], ["guard", "불굴의 수호", "수호"], ["castling", "왕의 교대", "캐슬링"], ["relay", "질주 계주", "릴레이"]];
-  CM.forEach(([id, name, base], i) => f.hit("band", "coop-master-" + id, 8, { color: [C.gold, G, C.pink][i % 3], title: name, sub: base, note: MASTER_NOTE[id], flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "slash" }));
+  CM.forEach(([id, name, base], i) => f.hit("band", "coop-master-" + id, 8, { color: [C.gold, G, C.pink][i % 3], title: name, sub: `${base} 달인`, note: MASTER_NOTE[id], kind: "달인 특성", flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "slash" }));
   f.one("duo", "coop-revive", { max: 14, color: G, enter: "tiles", cues: [{ text: "동료가 죽으면" }, { text: "레벨업 보상으로 부활시킬 수 있어요", mark: "levelup" }] });
   // Only the player who stayed: the other screen goes its own way once it is cut off.
   f.one("tilt", "coop-disconnect", { tall: true, max: 11, tail: 2.5, rate: 1.6, color: G, title: "연결 끊김", cues: [{ text: "동료 연결이 끊겨도 계속할 수 있어요" }, { text: "AUTO가 대신 움직여요", mark: "^auto", lead: 0.5 }] });

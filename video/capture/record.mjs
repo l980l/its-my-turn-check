@@ -1,4 +1,4 @@
-// Records scenes frame by frame: node video/capture/record.mjs [--fps 60] [--out dir] [--only id,id] <scene.mjs>...
+// Records scenes frame by frame: node video/capture/record.mjs [--lang en] [--fps 60] [--out dir] [--only id,id] <scene.mjs>...
 // Each scene gives <id>.mp4 (no sound), <id>.sfx.wav, <id>.bgm.wav and <id>.json. See video/scenes/README.md.
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
@@ -11,7 +11,11 @@ import { renderAudio } from "./audio.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, "../..");
 const args = process.argv.slice(2), option = (name, fallback) => { const i = args.indexOf("--" + name); return i < 0 ? fallback : args.splice(i, 2)[1]; };
-const FPS = Number(option("fps", 60)), OUT = path.resolve(option("out", path.join(homedir(), "Movies/its-my-turn-check/clips")));
+// The game's language never comes from this computer: Korean unless --lang en. English clips have a folder of their own.
+const LANG = option("lang", "ko"); if (!["ko", "en"].includes(LANG)) throw new Error("--lang is ko or en");
+const KOREAN = path.join(homedir(), "Movies/its-my-turn-check"), HOME = process.env.IMTC_DIR || (LANG === "en" ? path.join(KOREAN, "en") : KOREAN);
+const FPS = Number(option("fps", 60)), OUT = path.resolve(option("out", path.join(HOME, "clips")));
+if (LANG === "en" && OUT === path.join(KOREAN, "clips")) throw new Error("this folder holds the Korean clips");
 const ONLY = option("only", "");
 const VIEWS = { close: { width: 1280, height: 720, scale: 1.5 }, pc: { width: 1920, height: 1080, scale: 1 }, portrait: { width: 390, height: 844, scale: 2, phone: true }, landscape: { width: 844, height: 390, scale: 2, phone: true }, half: { width: 640, height: 720, scale: 1.5 } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -76,6 +80,8 @@ async function record(scene, browser, server, dir) {
       if (view.phone) await page.send("Emulation.setTouchEmulationEnabled", { enabled: true });
       await page.send("Emulation.setFocusEmulationEnabled", { enabled: true });
       await page.send("Network.enable"); await page.send("Network.setBlockedURLs", { urls: ["*supabase.co*", "*jsdelivr.net*"] });
+      // Every document, frames included, finds its language saved before the game reads it.
+      await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__lang=${JSON.stringify(LANG)};try{localStorage.setItem("its-my-turn-lang-v1",__lang)}catch(_){}` });
       await page.send("Page.addScriptToEvaluateOnNewDocument", { source: await readFile(path.join(here, "inject.js"), "utf8") });
       await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `if(window.parent===window)__clock.seed=${(scene.seed || 1) + i * 977};` });
       await page.send("Page.navigate", { url: server.url + (scene.page === "coop" || count === 2 ? "/coop.html" : "/index.html") });
@@ -135,7 +141,9 @@ async function record(scene, browser, server, dir) {
       return me;
     };
     const t = {
-      fps: FPS,
+      fps: FPS, lang: LANG,
+      /** Text a scene types: the Korean or the English one. */
+      T: (ko, en) => (LANG === "en" ? en : ko),
       frame: () => step(rolling),
       async wait(time) { for (let i = Math.round(time / ms); i > 0; i--) await step(rolling); },
       // Nothing is recorded before roll(): stage the board first, then roll.

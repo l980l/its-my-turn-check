@@ -3,7 +3,7 @@ import { cancelRender, Composition, continueRender, delayRender, staticFile, typ
 import shots from "../../shots.json";
 import { fromJson, placeholder, type Clips, type Shot } from "./core/clips.ts";
 import { FPS, H, W } from "./core/time.ts";
-import { FilmView, PLANS, type FilmProps } from "./Film.tsx";
+import { FilmView, planOf, type FilmProps } from "./Film.tsx";
 import { fontsReady } from "./ui/style.tsx";
 
 const waiting = delayRender("fonts");
@@ -11,11 +11,11 @@ fontsReady.then(() => continueRender(waiting), cancelRender);
 
 // Reads every clip's json again on each load, so a re-filmed clip only needs a new render.
 const json = (path: string) => fetch(staticFile(path), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const metadata = (plan: keyof typeof PLANS): CalculateMetadataFunction<FilmProps> => async ({ props: { filmed } }) => {
+const metadata = (plan: "features" | "trailer"): CalculateMetadataFunction<FilmProps> => async ({ props: { filmed, lang } }) => {
   const [music, ...list] = await Promise.all([json("edit/audio.json"), ...(shots as Shot[]).map(async (s) => fromJson(s, filmed && !filmed.includes(s.id) ? null : await json(`clips/${s.bundle}/${s.id}.json`)))]);
-  const clips: Clips = Object.fromEntries(list.map((c) => [c.id, c])), film = PLANS[plan](clips);
+  const clips: Clips = Object.fromEntries(list.map((c) => [c.id, c])), film = planOf(plan, clips, lang);
   for (const song of film.songs) if (music && music.seconds * FPS < song.skip + song.dur) throw new Error(`${song.name} is shorter than its part of the film: add bars in scripts/songs.mjs or change song sooner`);
-  return { durationInFrames: film.total, props: { clips, music: Boolean(music) } };
+  return { durationInFrames: film.total, props: { clips, music: Boolean(music), lang } };
 };
 const Features: React.FC<FilmProps> = (p) => <FilmView plan="features" {...p} />;
 const Trailer: React.FC<FilmProps> = (p) => <FilmView plan="trailer" {...p} />;

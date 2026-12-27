@@ -1,12 +1,18 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const EDIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), ROOT = path.resolve(EDIT, "../..");
+/** IMTC_LANG=en makes the English films, from English clips in a folder of their own. */
+export const LANG = process.env.IMTC_LANG || "ko"; if (!["ko", "en"].includes(LANG)) throw new Error("IMTC_LANG is ko or en");
+const KOREAN = path.join(homedir(), "Movies/its-my-turn-check");
 /** Clips, music and finished films live outside the repository. */
-export const DIR = path.resolve(process.env.IMTC_DIR || path.join(homedir(), "Movies/its-my-turn-check"));
+export const DIR = path.resolve(process.env.IMTC_DIR || (LANG === "en" ? path.join(KOREAN, "en") : KOREAN));
+if (LANG === "en" && DIR === KOREAN) throw new Error("IMTC_DIR is the folder of the Korean films");
+// Music and hits have no language: the English folder links to the Korean ones instead of building them again.
+if (LANG === "en" && !existsSync(path.join(DIR, "edit")) && existsSync(path.join(KOREAN, "edit/audio.json"))) { mkdirSync(DIR, { recursive: true }); symlinkSync(path.join(KOREAN, "edit"), path.join(DIR, "edit")); }
 export const SHOTS = JSON.parse(readFileSync(path.join(EDIT, "../shots.json"), "utf8"));
 mkdirSync(path.join(DIR, "edit"), { recursive: true }); mkdirSync(path.join(DIR, "clips"), { recursive: true });
 
@@ -28,8 +34,8 @@ export async function readClips() {
   return { clips, missing };
 }
 export async function plans() {
-  const { clips, missing } = await readClips(), [{ features }, { trailer }] = await Promise.all([import("../src/core/features.ts"), import("../src/core/trailer.ts")]);
-  return { clips, missing, films: { Features: features(clips), Trailer: trailer(clips) } };
+  const { clips, missing } = await readClips(), [{ features }, { trailer }, { english }] = await Promise.all([import("../src/core/features.ts"), import("../src/core/trailer.ts"), import("../src/core/en.ts")]), say = LANG === "en" ? english : (film) => film;
+  return { clips, missing, films: { Features: say(features(clips)), Trailer: say(trailer(clips)) } };
 }
 /** Bundles the project, or reuses the last bundle when no source changed. The clip folder is linked, not copied. */
 export async function build() {
@@ -41,6 +47,6 @@ export async function build() {
   const { bundle } = await import("@remotion/bundler");
   await bundle({ entryPoint: path.join(EDIT, "src/index.ts"), outDir, publicDir: DIR, symlinkPublicDir: true, rspack: true, onProgress: () => {} }); writeFileSync(path.join(outDir, "done"), ""); return outDir;
 }
-/** Tells the film which clips exist, so it does not ask for the others. */
-export const filmed = (clips) => ({ filmed: Object.values(clips).filter((c) => c.ready).map((c) => c.id) });
+/** What the film is told from outside, not through the bundle: its language, and which clips exist, so it does not ask for the others. */
+export const filmed = (clips) => ({ lang: LANG, filmed: Object.values(clips).filter((c) => c.ready).map((c) => c.id) });
 export const time = (frames) => { const s = frames / 60; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`; };

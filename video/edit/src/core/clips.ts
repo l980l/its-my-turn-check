@@ -53,8 +53,8 @@ export function heroTake(clip: Clip, start: number, dur: number, pick?: RegExp |
 /** Clip marks as frames counted from the start of the take. */
 export const takeMarks = (clip: Clip, take: Take) => clip.marks.map((m) => ({ name: m.name, frame: Math.round(((m.at - take.from) / take.rate) * FPS) })).filter((m) => m.frame >= 0 && m.frame < take.dur);
 
-/** `lead` is how many seconds before its mark the line appears. */
-export type Cue = { text: string; mark?: string; lead?: number };
+/** `lead` is how many seconds before its mark the line appears. `read` is the length to time it by, when not its own. */
+export type Cue = { text: string; mark?: string; lead?: number; read?: number };
 /** When each caption line appears. A line tied to a mark follows it; the rest share the time between. */
 export function cueFrames(cues: Cue[], clip: Clip, takes: Take[], minimum = 75): number[] {
   if (takes.length > 1 && takes.length === cues.length) return takes.map((t) => t.at);
@@ -66,7 +66,7 @@ export function cueFrames(cues: Cue[], clip: Clip, takes: Take[], minimum = 75):
     let value = fixed[i];
     if (value == null) { let next = i; while (next < n && fixed[next] == null) next++; const end = next < n ? fixed[next]! : take.dur, prev = out[i - 1] ?? 0; value = prev + (end - prev) / (next - i + 1); }
     // Every line stays long enough to read (longer lines longer), whatever the marks say.
-    out.push(Math.round(clamp(value, i ? out[i - 1] + Math.max(minimum, cues[i - 1].text.length * 6) : 0, Math.max(0, take.dur - (n - i) * minimum))));
+    out.push(Math.round(clamp(value, i ? out[i - 1] + Math.max(minimum, (cues[i - 1].read ?? cues[i - 1].text.length) * 6) : 0, Math.max(0, take.dur - (n - i) * minimum))));
   }
   return out;
 }

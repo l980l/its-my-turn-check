@@ -18,6 +18,8 @@ export type Scene = {
   near?: number;
   /** Band and deck: what the trait does, in a box like the game's own notice. */
   note?: string;
+  /** The small line above that note. */
+  kind?: string;
 };
 /** A song from scripts/songs.mjs, in frames of the film. `skip` is how far into its two-bar build-up it starts. */
 export type Song = { name: string; from: number; dur: number; skip: number };
