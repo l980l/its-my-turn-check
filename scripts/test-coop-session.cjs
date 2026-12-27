@@ -173,6 +173,52 @@ const pawn=(x,y,hp=1)=>({x,y,type:"pawn",face:{x:0,y:1},hp,maxHp:hp,enemyTraits:
   const snapshot=e.snapshot();const other=setup();other.e.apply(snapshot);other.e.present({view:1});
   assert.equal(other.e.players()[0].x,e.players()[0].x);assert.equal(other.h.game.S.player,other.e.players()[1]);
 }
+{
+  // One dash is judged against both players: only the one in its path falls, and it still opens the boss.
+  for(const hit of [0,1]){
+    const {e,S}=setup();S.wave=31;S.grace=0;e.debug("boss","rook",0);const b=S.enemies.find(e=>e.boss);
+    e.turns.forEach(t=>t.grace=0);S.enemies=[b];Object.assign(b,{x:-3,y:0,bossAxis:"row",rageAxis:null,dash:{axis:"row",sign:1,length:4}});
+    Object.assign(e.roster[hit],{x:0,y:0});Object.assign(e.roster[1-hit],{x:0,y:4});
+    e.enemyTurn();
+    assert.deepEqual([...e.roster.map(p=>p.alive)],hit?[true,false]:[false,true],"only the player in the path is caught");
+    assert.equal(b.bossPhase,"vulnerable");assert.equal(b.x,1,"the dash runs its full length");
+  }
+}
+{
+  // Both players get SAFE cells of their own, and the closed cells of a void dash reach the other screen.
+  const {e,S}=setup();S.wave=31;S.grace=0;e.debug("boss","checkmateBishop",0);const b=S.enemies.find(e=>e.boss);
+  S.enemies=[b];b.bossPhase="recover";b.safeCells=[];b.scars=[{x:9,y:9,until:99}];Object.assign(b,{x:2,y:-5});
+  e.enemyTurn();
+  assert.equal(b.bossPhase,"sanctuary");
+  for(const p of e.roster)assert.ok(b.safeCells.some(c=>Math.max(Math.abs(c.x-p.x),Math.abs(c.y-p.y))<=3),"a SAFE cell near each player");
+  const other=setup();other.e.apply(e.snapshot());assert.ok(other.h.game.isWall(9,9));
+}
+{
+  // Join cannot put a player on a cell the void has closed.
+  const {e,S}=setup();e.roster[0].traits=["join"];e.roster[0].traitLevels={join:5};e.debug("boss","bishop",0);
+  const b=S.enemies.find(e=>e.boss);S.enemies=[b];Object.assign(b,{x:0,y:-9,scars:[]});
+  const offered=()=>e.moves(0).some(m=>m.x===5&&m.y===1&&m.join);
+  assert.ok(offered());b.scars=[{x:5,y:1,until:99}];assert.ok(!offered());
+}
+{
+  // Each player's own gold SAFE cell leads to a hit with their own piece.
+  let tried=0;
+  for(let i=0;i<30;i++)for(const who of [0,1]){
+    const {e,S,h}=setup();S.wave=31;e.turns.forEach(t=>t.grace=0);e.roster[0].piece="knight";e.roster[1].piece="bishop";
+    e.debug("boss","checkmateBishop",0);const b=S.enemies.find(e=>e.boss);S.enemies=[b];Object.assign(b,{x:2,y:-5,bossPhase:"recover",safeCells:[]});
+    for(let n=0;n<=i%5;n++)h.context.Math.random();
+    e.enemyTurn();S.enemies=[b];
+    const gold=b.anchors.find(a=>a.slot===who);if(!gold)continue;
+    const ally=b.safeCells.find(c=>c.x!==gold.x||c.y!==gold.y);
+    Object.assign(e.roster[who],{x:gold.x,y:gold.y});Object.assign(e.roster[1-who],{x:ally.x,y:ally.y});
+    if(b.anchors.some(a=>a.slot!==who&&a.x===ally.x&&a.y===ally.y))continue;
+    e.enemyTurn();assert.equal(b.bossPhase,"vulnerable");
+    if(b.x!==gold.land.x||b.y!==gold.land.y)continue; // the ally stands on the landing cell
+    const own=setup();own.e.apply(e.snapshot());own.e.present({view:who});own.h.game.moves();tried++;
+    assert.ok(own.h.game.S.moves.some(m=>m.x===b.x&&m.y===b.y),"player "+who+" reaches the boss from their gold cell");
+  }
+  assert.ok(tried>=30,"enough cases: "+tried);
+}
 // Pure ordering/clock tests: one player selects at a time, kill chains keep the
 // turn, P1 leads every wave, and monsters wait for both turns.
 // These turn-order checks run with a 3 s window so unanswered turns pass.

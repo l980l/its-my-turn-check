@@ -80,6 +80,7 @@
       soundToggle: $("#soundToggle"),
       soundPanel: $("#soundPanel"),
       statusChips: $("#statusChips"),
+      bgmSelect: $("#bgmSelect"),
       bgmVolumeRange: $("#bgmVolumeRange"),
       bgmVolumeValue: $("#bgmVolumeValue"),
       sfxVolumeRange: $("#sfxVolumeRange"),
@@ -234,12 +235,27 @@
           : { x: a.x, y: b.y }
         : null;
     };
+  // Two turns open: one is not enough for a rook that had to leave both lines, or for a king or knight.
+  const BOSS_OPEN_TURNS = 2,
+    // Left alone, a boss rages after this many turns and gives way to the next one when that is due.
+    BOSS_RAGE_TURNS = 15,
+    BOSS_EVERY = 30,
+    // A hit after this many kills in a row takes two health instead of one.
+    BOSS_CHAIN = 5,
+    BOSS_DASH = 5,
+    BOSS_SCAR_TURNS = 6,
+    BLOOD_OPEN_TURNS = 3,
+    // One fight each; CROWN QUEEN goes through all four.
+    BOSS_PATTERNS = ["charge", "blood", "void", "sanctuary"],
+    ALL_AXES = ["row", "column", "diagDown", "diagUp"],
+    PATTERN_AXES = { charge: ["row", "column"], void: ["diagDown", "diagUp"] },
+    AXIS_STEP = { row: [1, 0], column: [0, 1], diagDown: [1, 1], diagUp: [1, -1] };
   const BOSS_TYPES = {
-    rook: { name: "IRON ROOK", hp: 5, xp: 5, score: 5000, axes: ["row", "column"] },
-    bishop: { name: "VOID BISHOP", hp: 6, xp: 6, score: 6500, axes: ["diagDown", "diagUp"] },
-    queen: { name: "CROWN QUEEN", hp: 7, xp: 8, score: 8000, axes: ["row", "column", "diagDown", "diagUp"] },
-    bloodQueen: { name: "BLOOD QUEEN", piece: "queen", hp: 8, xp: 10, score: 10000, axes: ["row", "column", "diagDown", "diagUp"], gimmick: "blood", seals: 4 },
-    checkmateBishop: { name: "CHECKMATE BISHOP", piece: "bishop", hp: 7, xp: 9, score: 9000, axes: ["diagDown", "diagUp"], gimmick: "sanctuary" },
+    rook: { name: "IRON ROOK", hp: 3, xp: 5, score: 5000, gimmick: "charge" },
+    bishop: { name: "VOID BISHOP", hp: 4, xp: 6, score: 6500, gimmick: "void" },
+    queen: { name: "CROWN QUEEN", hp: 4, xp: 8, score: 8000, gimmick: "crown" },
+    bloodQueen: { name: "BLOOD QUEEN", piece: "queen", hp: 4, xp: 10, score: 10000, gimmick: "blood" },
+    checkmateBishop: { name: "CHECKMATE BISHOP", piece: "bishop", hp: 4, xp: 9, score: 9000, gimmick: "sanctuary" },
   };
   const SUPABASE_URL = "https://ganvrpzlsmvbmcilerpq.supabase.co",
     SUPABASE_KEY = "sb_publishable_9VAPG9uz4EonoI_naGXemw_PCGDqOc4",
@@ -594,7 +610,7 @@
     {
       eyebrow: "BOSS MONSTER",
       title: "보스 몬스터",
-      copy: "보스는 청록색으로 빛날 때만 공격할 수 있습니다. 보스마다 고유한 능력이 있습니다.",
+      copy: "보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.",
       visual: '<div class="tutorial-boss-compare"><figure class="tutorial-boss-card">' + tutorialShot("boss-locked", 300, 300, "붉게 잠긴 보스") +
         '<figcaption>공격 불가</figcaption></figure><figure class="tutorial-boss-card open">' + tutorialShot("boss-open", 300, 300, "청록색으로 열린 보스") + '<figcaption>공격 가능</figcaption></figure></div>',
     },
@@ -875,6 +891,11 @@
     sfx: null,
     timer: null,
     step: 0,
+    // The picked song: "" is the built-in tune, the rest are assets/bgm/<name>.mp3.
+    song: "",
+    buffer: null,
+    source: null,
+    previewUntil: 0,
     // The UI remains 0–100%, while 100% deliberately maps to 500% internal gain.
     bgmVolume: Number.isFinite(savedBgmVolume) ? Math.max(0, Math.min(5, savedBgmVolume * 0.05)) : initialVolume * 0.05,
     sfxVolume: Number.isFinite(savedSfxVolume) ? Math.max(0, Math.min(5, savedSfxVolume * 0.05)) : initialVolume * 0.05,
@@ -886,6 +907,57 @@
     ui[bus + "VolumeRange"].value = Math.round(slider);
     ui[bus + "VolumeValue"].textContent = Math.round(slider) + "%";
     if (audio[bus]) audio[bus].gain.setTargetAtTime(audio[bus + "Volume"], audio.ctx.currentTime, 0.025);
+  }
+  const SONGS = ["board", "rush", "boss", "duo", "climb"],
+    // A two-bar build-up plays once, then 64 bars repeat. Files are at -16 LUFS; the built-in tune is at -20 with the bus at 5.
+    SONG_LOOP = { start: 3.04, end: 100.32 },
+    SONG_GAIN = 0.126;
+  function stopSong() {
+    if (!audio.source) return;
+    audio.source.stop();
+    audio.source = null;
+  }
+  function playSong() {
+    if (audio.source || !audio.buffer) return;
+    let source = audio.ctx.createBufferSource(), gain = audio.ctx.createGain();
+    source.buffer = audio.buffer;
+    source.loop = true;
+    source.loopStart = SONG_LOOP.start;
+    source.loopEnd = SONG_LOOP.end;
+    gain.gain.value = SONG_GAIN;
+    source.connect(gain).connect(audio.bgm);
+    source.start();
+    audio.source = source;
+  }
+  // Songs are downloaded only when picked. If that fails, the built-in tune plays.
+  async function loadSong() {
+    const song = audio.song;
+    if (!song || audio.buffer || audio.loading === song) return;
+    audio.loading = song;
+    try {
+      const response = await fetch("assets/bgm/" + song + ".mp3");
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const buffer = await audio.ctx.decodeAudioData(await response.arrayBuffer());
+      if (audio.song === song) audio.buffer = buffer;
+    } catch {
+      if (audio.song === song) audio.failed = true;
+    }
+    if (audio.loading === song) audio.loading = null;
+  }
+  function setSong(song) {
+    audio.song = SONGS.includes(song) ? song : "";
+    localStorage.setItem("its-my-turn-bgm-v1", audio.song);
+    ui.bgmSelect.value = audio.song;
+    stopSong();
+    audio.buffer = null;
+    audio.failed = false;
+    audio.step = 0;
+  }
+  // Outside a run nothing is playing, so a picked song is heard for a few seconds.
+  function pickSong(song) {
+    setSong(song);
+    if (!S.running) audio.previewUntil = performance.now() + 8000;
+    startBgm();
   }
   function setOffscreenIndicators(enabled) {
     S.showOffscreenIndicators = enabled;
@@ -983,12 +1055,18 @@
     if (!audio.ctx || audio.timer) return;
     let notes = [110, 0, 164.81, 196, 220, 196, 164.81, 0, 130.81, 0, 196, 246.94, 261.63, 246.94, 196, 0];
     let loop = () => {
-      if (!S.running || coopSession?.suspended) { audio.timer = null; return; }
+      if ((!S.running && performance.now() >= audio.previewUntil) || coopSession?.suspended) { stopSong(); audio.timer = null; return; }
+      audio.timer = setTimeout(loop, 190);
+      if (audio.song && !audio.failed) {
+        // A song would go on in a hidden tab or a locked phone.
+        if (document.hidden) stopSong();
+        else { loadSong(); playSong(); }
+        return;
+      }
       let n = notes[audio.step % notes.length];
       if (n) tone(n * 2, 0.16, "triangle", 0.055, 0.995, "bgm");
       if (audio.step % 4 === 0) tone(n || 110, 0.22, "sine", 0.08, 0.98, "bgm");
       audio.step++;
-      audio.timer = setTimeout(loop, 190);
     };
     loop();
   }
@@ -1086,6 +1164,7 @@
     closeHeldTrait();
     S.terrain = [];
     S.wormholeId = 0;
+    S.bossOrder = rollBossOrder();
     S.terrainNotice = "";
     S.itemCooldown = S.invincibleBeats = S.rangeBoostMoves = S.extendedMoves = 0;
     S.displayChain = 0;
@@ -1480,7 +1559,7 @@
     return S.terrain.find((t) => t.x === x && t.y === y);
   }
   function isWall(x, y) {
-    return terrainAt(x, y)?.type === "wall";
+    return terrainAt(x, y)?.type === "wall" || Boolean(boss()?.scars?.some((cell) => cell.x === x && cell.y === y));
   }
   function pathClear(from, to, piece) {
     if (piece === "knight") return true;
@@ -1566,7 +1645,7 @@
     victims.forEach((e) => hitSet?.add(e));
     let dead = [];
     victims.forEach((e) => {
-      e.hp = (e.hp || 1) - (e.boss ? 1 : Math.max(1, Math.min(3, Math.floor(damage) || 1)));
+      e.hp = (e.hp || 1) - (e.boss ? (combo > BOSS_CHAIN ? 2 : 1) : Math.max(1, Math.min(3, Math.floor(damage) || 1)));
       if (e.hp <= 0) {
         dead.push(e);
         captureBurst(e.x, e.y, combo);
@@ -1593,7 +1672,10 @@
     if (sealedBoss?.gimmick === "blood" && sealedBoss.bossPhase === "sealed" && minionKills) {
       sealedBoss.seals = Math.max(0, sealedBoss.seals - minionKills);
       burst(sealedBoss.x, sealedBoss.y, sealedBoss.seals ? "#ff5577" : "#53f0e4", sealedBoss.seals ? 12 : 34);
-      if (!sealedBoss.seals) sealedBoss.bossPhase = "vulnerable";
+      if (!sealedBoss.seals) {
+        sealedBoss.bossPhase = "vulnerable";
+        sealedBoss.bossAxis = null;
+      }
     }
     if (dead.length) {
       gainXp(dead.reduce((sum, e) => sum + (e.boss ? e.bossXp : e.risk ? 2 : 1), 0));
@@ -1822,25 +1904,86 @@
     if (axis === "diagDown") return target.x - e.x === target.y - e.y;
     return target.x - e.x === -(target.y - e.y);
   }
-  function bossLineThreat(e, target = S.player) {
-    return [e.bossAxis, e.rageAxis].filter(Boolean).some((axis) => axisThreat(e, axis, target));
+  // Which way a dash goes is fixed when it is announced, so it does not swing round while the player moves.
+  function bossDashStep(e) {
+    let [x, y] = AXIS_STEP[e.bossAxis];
+    if (e.dash?.axis !== e.bossAxis) {
+      let along = ((S.player.x - e.x) * x + (S.player.y - e.y) * y) / (Math.abs(x) + Math.abs(y));
+      // Just past the player: any further and a king could not catch up while the boss is open.
+      e.dash = { axis: e.bossAxis, sign: Math.sign(along) || 1, length: Math.max(2, Math.min(BOSS_DASH, Math.ceil(Math.abs(along)) + 1)) };
+    }
+    return [x * e.dash.sign, y * e.dash.sign];
   }
-  function bossAxisName(axis) {
-    return axis === "row" ? "가로" : axis === "column" ? "세로" : axis === "diagDown" ? "↘ 대각선" : "↗ 대각선";
+  function playerSlot() {
+    return coopSession ? coopSession.roster.indexOf(S.player) : 0;
+  }
+  function playerOn(x, y) {
+    return coopSession ? coopSession.roster.some((p) => p.alive && p.x === x && p.y === y) : S.player.x === x && S.player.y === y;
+  }
+  // The cells a dash covers. A charge stops at the first wall or enemy; a void dash goes through both.
+  function bossDash(e) {
+    let [dx, dy] = bossDashStep(e), cells = [], crash = null;
+    for (let i = 1; i <= e.dash.length && !crash; i++) {
+      let x = e.x + dx * i, y = e.y + dy * i;
+      if (e.gimmick === "charge") {
+        let victim = S.enemies.find((other) => other !== e && other.x === x && other.y === y);
+        if (isWall(x, y)) { crash = { x, y }; break; }
+        if (victim) crash = { x, y, victim };
+      }
+      cells.push({ x, y });
+    }
+    return { cells, crash };
+  }
+  function bossLineThreat(e, target = S.player) {
+    let main = e.gimmick === "charge" ? e.bossAxis && bossDash(e).cells.some((cell) => cell.x === target.x && cell.y === target.y) : e.bossAxis && axisThreat(e, e.bossAxis, target);
+    return Boolean(main || (e.rageAxis && axisThreat(e, e.rageAxis, target)));
+  }
+  // Would the boss catch someone standing there on its next turn?
+  function bossHits(e, target = S.player) {
+    if (e.bossPhase === "sanctuary") return Boolean(e.safeCells?.length) && !e.safeCells.some((cell) => cell.x === target.x && cell.y === target.y);
+    return ["telegraph", "sealed"].includes(e.bossPhase) && bossLineThreat(e, target);
   }
   function chooseSafeCells(e) {
-    let visible = S.moves.filter((m) => {
+    // A wormhole takes the player elsewhere, so it can never be a SAFE cell.
+    let open = S.moves.filter((m) => !wormholeExit(m.x, m.y)),
+      visible = open.filter((m) => {
         let q = pos(m.x, m.y);
         return q.x > 40 && q.x < W - 40 && q.y > 40 && q.y < H - 40;
       }),
       emptyVisible = visible.filter((m) => !S.enemies.some((enemy) => enemy.x === m.x && enemy.y === m.y)),
-      candidates = emptyVisible.length ? emptyVisible : visible.length ? visible : S.moves;
-    e.safeCells = [...candidates].sort(() => Math.random() - 0.5).slice(0, Math.max(1, Math.ceil(candidates.length / 2)));
+      candidates = emptyVisible.length ? emptyVisible : visible.length ? visible : open.length ? open : S.moves,
+      // Half of the cells at first, fewer with every judgement.
+      share = 1 + Math.min(4, e.trials || 1) + (e.enraged ? 1 : 0),
+      cells = [...candidates].sort(() => Math.random() - 0.5),
+      calm = cells.findIndex((cell) => !projectedEnemyCapture(cell));
+    // At least one SAFE cell is out of the other enemies' reach, if there is such a cell at all.
+    if (calm > 0) cells.unshift(...cells.splice(calm, 1));
+    e.safeCells = cells.slice(0, Math.max(2, Math.ceil(candidates.length / share)));
+    // The boss appears where it can be struck from the gold SAFE cell.
+    let anchor = e.safeCells[0];
+    if (!anchor) return;
+    let spots = dirs(S.player.piece)
+      .map(([x, y]) => ({ x: anchor.x + x, y: anchor.y + y }))
+      .filter((cell) => !terrainAt(cell.x, cell.y) && !isWall(cell.x, cell.y) && pathClear(anchor, cell, S.player.piece) && !playerOn(cell.x, cell.y) && !S.enemies.some((enemy) => enemy !== e && enemy.x === cell.x && enemy.y === cell.y))
+      .sort((a, b) => dist(a, anchor) - dist(b, anchor));
+    // No gold cell when there is nowhere to land. In co-op each player gets their own.
+    let slot = playerSlot();
+    e.anchors = [...(e.anchors || []).filter((gold) => gold.slot !== slot), ...(spots[0] ? [{ slot, x: anchor.x, y: anchor.y, land: spots[0] }] : [])];
+  }
+  // The first four come in a new order every run, so the first boss is not always the same. CROWN QUEEN is always last.
+  function rollBossOrder() {
+    let order = ["rook", "bloodQueen", "bishop", "checkmateBishop"];
+    for (let i = order.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return [...order, "queen"];
   }
   function nextBossKind() {
-    return ["rook", "bloodQueen", "bishop", "checkmateBishop", "queen"][(Math.floor(S.wave / 30) - 1) % 5];
+    return S.bossOrder[Math.max(0, Math.floor(S.wave / BOSS_EVERY) - 1) % S.bossOrder.length];
   }
-  function bossRelocate(e) {
+  // Prefers a cell from which its next line runs through the player.
+  function bossRelocate(e, axis) {
     let directions = e.type === "rook"
         ? [[1, 0], [-1, 0], [0, 1], [0, -1]]
         : e.type === "bishop"
@@ -1856,7 +1999,8 @@
       }
     });
     if (!choices.length) return false;
-    choices.sort((a, b) => dist(a, S.player) - dist(b, S.player) || Math.random() - 0.5);
+    let aimed = (cell) => Number(Boolean(axis) && axisThreat(cell, axis));
+    choices.sort((a, b) => aimed(b) - aimed(a) || dist(a, S.player) - dist(b, S.player) || Math.random() - 0.5);
     let from = { x: e.x, y: e.y },
       to = choices[0];
     e.x = to.x;
@@ -1866,7 +2010,8 @@
     return true;
   }
   function spawnBoss(kind = nextBossKind()) {
-    if (boss()) return;
+    let old = boss();
+    if (old && !(S.wave - old.bornWave >= BOSS_EVERY)) return;
     let data = BOSS_TYPES[kind];
     if (!data) return;
     let p = S.player,
@@ -1875,63 +2020,134 @@
         .map(([x, y]) => ({ x: p.x + x, y: p.y + y })),
       q = spots.find((spot) => !terrainAt(spot.x, spot.y) && !S.enemies.some((e) => e.x === spot.x && e.y === spot.y) && (!coopSession || !coopSession.players().some((ally) => ally.alive && ally.x === spot.x && ally.y === spot.y)));
     if (!q) return;
-    S.enemies.push({
+    if (old) {
+      S.enemies = S.enemies.filter((e) => e !== old);
+      burst(old.x, old.y, "#ff5577", 24);
+    }
+    // Every round of five makes them tougher.
+    let hp = data.hp + Math.min(3, Math.max(0, Math.floor((S.wave / BOSS_EVERY - 1) / S.bossOrder.length)));
+    let fresh = {
       x: q.x,
       y: q.y,
+      bornWave: S.wave,
+      replaced: old?.bossName || "",
       type: data.piece || kind,
       bossType: kind,
-      hp: data.hp,
-      maxHp: data.hp,
+      hp,
+      maxHp: hp,
       boss: true,
       bossName: data.name,
       bossXp: data.xp,
       bossScore: data.score,
-      bossPhase: data.gimmick === "blood" ? "sealed" : data.gimmick === "sanctuary" ? "sanctuary" : "telegraph",
-      bossAxis: data.axes[Math.floor(Math.random() * data.axes.length)],
-      gimmick: data.gimmick || "",
-      seals: data.seals || 0,
-      safeCells: [],
-      enraged: false,
+      bossPhase: "recover",
+      bossAxis: null,
       rageAxis: null,
-    });
+      gimmick: data.gimmick,
+      seals: 0,
+      safeCells: [],
+      scars: [],
+      enraged: false,
+    };
+    S.enemies.push(fresh);
+    beginBossPattern(fresh, true);
     burst(q.x, q.y, "#ff5577", 42);
   }
-  function advanceBoss() {
-    let e = boss();
-    if (!e) return null;
-    if (e.bossPhase === "sealed") return null;
-    if (e.bossPhase === "sanctuary") {
-      let safe = e.safeCells || [];
-      if (!safe.length) {
-        e.bossPhase = "vulnerable";
-        burst(e.x, e.y, "#53f0e4", 34);
-        return null;
-      }
-      if (safe.some((cell) => S.player.x === cell.x && S.player.y === cell.y)) {
-        e.bossPhase = "vulnerable";
-        burst(e.x, e.y, "#53f0e4", 34);
-        return null;
-      }
-      return { boss: e, from: { x: e.x, y: e.y }, sanctuary: true };
+  function bossRage(e) {
+    e.enraged = e.hp * 2 <= e.maxHp || S.wave - e.bornWave >= BOSS_RAGE_TURNS;
+  }
+  // Announces the next attack. The line never runs the same way twice in a row.
+  function beginBossPattern(e, first = false) {
+    let kind = BOSS_TYPES[e.bossType || e.type].gimmick, last = e.lastAxis;
+    delete e.openTurns;
+    if (!first) bossRage(e);
+    if (kind === "crown") {
+      e.step = (e.step ?? -1) + 1;
+      e.gimmick = BOSS_PATTERNS[e.step % BOSS_PATTERNS.length];
     }
-    if (e.bossPhase === "telegraph") {
-      let hit = bossLineThreat(e);
-      if (hit) return { boss: e, from: { x: e.x, y: e.y } };
-      e.bossPhase = "vulnerable";
-      burst(e.x, e.y, "#53f0e4", 28);
-      return null;
+    e.bossAxis = e.rageAxis = e.dash = null;
+    if (e.gimmick === "blood") {
+      if (!first) bossRelocate(e);
+      e.bossPhase = "sealed";
+      e.seals = e.sealMax = kind === "crown" ? 2 : first ? 4 : 3;
+      e.resealed = !first;
+      return;
     }
-    e.enraged = e.hp <= Math.ceil(e.maxHp / 2);
-    bossRelocate(e);
-    e.bossPhase = "telegraph";
     if (e.gimmick === "sanctuary") {
+      if (!first) bossRelocate(e);
       e.bossPhase = "sanctuary";
       e.safeCells = [];
+      e.anchors = [];
+      e.trials = (e.trials || 0) + 1;
+      return;
+    }
+    let axes = PATTERN_AXES[e.gimmick], fresh = axes.filter((axis) => axis !== last),
+      aimed = fresh.filter((axis) => axisThreat(e, axis)), pool = aimed.length ? aimed : fresh,
+      axis = pool[Math.floor(Math.random() * pool.length)];
+    if (!first) bossRelocate(e, axis);
+    e.bossPhase = "telegraph";
+    e.bossAxis = e.lastAxis = axis;
+    e.rageAxis = e.enraged ? axes.find((other) => other !== axis) : null;
+    bossDashStep(e);
+  }
+  function landBoss(e, cell) {
+    if (!cell || (cell.x === e.x && cell.y === e.y)) return;
+    S.enemyTrail.push({ x1: e.x, y1: e.y, x2: cell.x, y2: cell.y, boss: true });
+    e.x = cell.x;
+    e.y = cell.y;
+  }
+  function resolveBossDash(e) {
+    let { cells, crash } = bossDash(e),
+      free = (cell) => !terrainAt(cell.x, cell.y) && !playerOn(cell.x, cell.y) && !S.enemies.some((other) => other !== e && other.x === cell.x && other.y === cell.y);
+    if (crash?.victim) {
+      S.enemies = S.enemies.filter((other) => other !== crash.victim);
+      burst(crash.x, crash.y, "#ff9f43", 26);
+    }
+    let from = { x: e.x, y: e.y }, stop = cells.findLastIndex((cell) => free(cell) && !isWall(cell.x, cell.y));
+    landBoss(e, cells[stop]);
+    if (e.gimmick === "void" && stop >= 0) e.scars = [...(e.scars || []), ...[from, ...cells.slice(0, stop)].filter((cell) => free(cell) && !S.items.some((item) => item.x === cell.x && item.y === cell.y)).map((cell) => ({ ...cell, until: S.wave + BOSS_SCAR_TURNS }))];
+    // Luring a charge into a wall or an enemy costs the boss one health, but never the last one.
+    if (crash) {
+      e.hp = Math.max(1, e.hp - 1);
+      burst(e.x, e.y, "#ffd166", 40);
+    }
+  }
+  // Closed cells open again only after the attack, so it ends exactly where it was announced.
+  function advanceBoss(shielded = false) {
+    let e = boss(),
+      strike = e ? resolveBossTurn(e, shielded) : null;
+    if (e?.scars?.length) e.scars = e.scars.filter((cell) => cell.until > S.wave);
+    return strike;
+  }
+  // `shielded`: the hit is blocked or already dealt with, so the attack ends as if it had missed.
+  function resolveBossTurn(e, shielded) {
+    if (!shielded && bossHits(e)) return { boss: e, from: { x: e.x, y: e.y }, sanctuary: e.bossPhase === "sanctuary" };
+    if (e.bossPhase === "sealed") {
+      // The first seal is harmless. Later, or when left too long, a line comes every other turn.
+      bossRage(e);
+      e.bossAxis = e.bossAxis || !(e.resealed || e.enraged) ? null : ALL_AXES.find((axis) => axisThreat(e, axis)) || ALL_AXES[Math.floor(Math.random() * ALL_AXES.length)];
       return null;
     }
-    let axes = BOSS_TYPES[e.bossType || e.type].axes;
-    e.bossAxis = axes[Math.floor(Math.random() * axes.length)];
-    e.rageAxis = e.enraged ? axes.filter((axis) => axis !== e.bossAxis)[Math.floor(Math.random() * Math.max(1, axes.length - 1))] : null;
+    if (e.bossPhase === "sanctuary" || e.bossPhase === "telegraph") {
+      if (e.bossPhase === "telegraph") resolveBossDash(e);
+      else {
+        let players = coopSession ? coopSession.roster : [S.player],
+          open = (e.anchors || []).filter(({ land }) => !terrainAt(land.x, land.y) && !isWall(land.x, land.y) && !playerOn(land.x, land.y) && !S.enemies.some((other) => other !== e && other.x === land.x && other.y === land.y)),
+          taken = open.find((gold) => players[gold.slot]?.alive !== false && players[gold.slot]?.x === gold.x && players[gold.slot]?.y === gold.y);
+        landBoss(e, (taken || open[0])?.land);
+      }
+      e.bossPhase = "vulnerable";
+      burst(e.x, e.y, "#53f0e4", 34);
+      return null;
+    }
+    // BLOOD QUEEN stays open after a hit until her seals come back; the others close.
+    if (e.bossPhase === "vulnerable" || e.gimmick === "blood") {
+      e.openTurns = (e.openTurns ?? (e.gimmick === "blood" ? BLOOD_OPEN_TURNS : BOSS_OPEN_TURNS)) - 1;
+      if (e.openTurns > 0) {
+        e.bossPhase = "vulnerable";
+        return null;
+      }
+    }
+    beginBossPattern(e);
     return null;
   }
   function toward(e, target = S.player) {
@@ -2026,11 +2242,11 @@
     if (S.grace > 0 || S.invincibleBeats > 0) return false;
     if (S.emberHazards.some((hazard) => hazard.x === target.x && hazard.y === target.y && hazard.detonateWave <= S.wave + 1)) return true;
     let activeBoss = boss(),
-      // recover/vulnerable bosses relocate before ordinary enemies move. Keep
+      // Every boss but a sealed one may move before ordinary enemies do. Keep
       // their future square unknown rather than treating their old square as
       // a wall; this deliberately overestimates danger and prevents a queen
       // or rook from being considered blocked by a boss that will move away.
-      bossWillRelocate = activeBoss && !["sealed", "sanctuary", "telegraph"].includes(activeBoss.bossPhase),
+      bossWillRelocate = activeBoss && activeBoss.bossPhase !== "sealed",
       state = S.enemies
         .filter((enemy) => !(enemy.boss && bossWillRelocate))
         .map((enemy) => ({ ...enemy, held: held.has(enemy) })),
@@ -2079,8 +2295,9 @@
     clearTimeout(S.comboHideTimer);
     ui.combo.classList.remove("show");
     sfx("enemy");
-    let bossStrike = advanceBoss();
-    if (bossStrike && !invulnerable) {
+    let blocked = invulnerable && boss() && bossHits(boss()),
+      bossStrike = advanceBoss(invulnerable);
+    if (bossStrike) {
       let e = bossStrike.boss;
       if (!bossStrike.sanctuary) {
         e.x = S.player.x;
@@ -2096,12 +2313,12 @@
       ui.phase.textContent = "CHECKMATE";
       ui.beat.textContent = bossStrike.sanctuary ? "JUDGEMENT" : "BOSS STRIKE";
       ui.hint.textContent = bossStrike.sanctuary
-        ? e.bossName + "의 SAFE 구역에 도착하지 못했습니다."
+        ? e.bossName + "의 심판 때 SAFE 칸에 있지 않았습니다."
         : e.bossName + "의 예고선을 피하지 못했습니다.";
       S.deathReason = bossStrike.sanctuary ? e.bossName + "의 심판" : e.bossName + "의 예고 공격";
       return;
     }
-    if (bossStrike && invulnerable) burst(S.player.x, S.player.y, "#8eeaff", 26);
+    if (blocked) burst(S.player.x, S.player.y, "#8eeaff", 26);
     let used = new Set(),
       captured = false,
       killer = null;
@@ -2155,7 +2372,7 @@
     S.grace = Math.max(0, S.grace - 1);
     let enemySpawns = S.wave % 4 === 0 ? 2 : 1;
     for (let i = 0; i < enemySpawns; i++) spawn();
-    if (S.wave % 30 === 0) spawnBoss();
+    if (S.wave % BOSS_EVERY === 0) spawnBoss();
     spawnTerrainByWave();
     if (Math.random() < 1 - Math.pow(0.92, enemySpawns)) spawnFieldItem();
     if (S.riskBeats > 0) S.riskBeats--;
@@ -2187,19 +2404,21 @@
     }
     let terrainNotice = S.terrainNotice;
     S.terrainNotice = "";
-    ui.hint.textContent = terrainNotice || (S.grace
+    let missed = activeBoss?.replaced ? activeBoss.replaced + " 처치 실패 — " : "";
+    if (missed) activeBoss.replaced = "";
+    ui.hint.textContent = missed + (terrainNotice || (S.grace
       ? "준비 박자 " + S.grace + " — 아직은 잡히지 않습니다."
       : activeBoss?.bossPhase === "sealed"
-        ? activeBoss.bossName + " 봉인 " + activeBoss.seals + "/4 — 일반 적을 처치해 봉인을 푸세요."
+        ? activeBoss.bossName + " 봉인 " + activeBoss.seals + "/" + (activeBoss.sealMax || 4) + " — 일반 적을 처치해 봉인을 푸세요." + (activeBoss.bossAxis ? " 붉은 선도 피해야 합니다." : "")
         : activeBoss?.bossPhase === "sanctuary"
-          ? activeBoss.bossName + "의 심판 — 청록 이중 사각형 SAFE 구역으로 이동해야 살아남습니다."
+          ? activeBoss.bossName + "의 심판 — SAFE 칸으로 이동해야 살아남습니다. 금색 SAFE 칸에서는 보스를 바로 공격할 수 있습니다."
       : activeBoss?.bossPhase === "telegraph"
-        ? activeBoss.bossName + (activeBoss.enraged ? " RAGE — 붉은·주황 두 예고선 밖으로 이동하세요." : "의 " + bossAxisName(activeBoss.bossAxis) + " 줄 예고 — 붉은 선 밖으로 이동하세요.")
+        ? activeBoss.bossName + (activeBoss.enraged ? " RAGE — 두 예고선 밖으로 이동하세요." : activeBoss.gimmick === "charge" ? "의 돌진 — 화살표 길에서 벗어나세요. 보스가 벽이나 적에 부딪히면 내구도가 1 줄어듭니다." : "의 대각선 돌진 — 붉은 선 밖으로 이동하세요. 지나간 칸은 막힙니다.")
         : activeBoss?.bossPhase === "vulnerable"
-          ? activeBoss.bossName + " 코어 노출! 지금 보스를 밟아 피해를 주세요."
+          ? activeBoss.bossName + " 코어 노출! " + (activeBoss.openTurns === 1 ? "이번 턴이 마지막 기회입니다." : (activeBoss.openTurns ?? (activeBoss.gimmick === "blood" ? BLOOD_OPEN_TURNS : BOSS_OPEN_TURNS)) + "턴 안에 보스를 밟으세요.") + " " + BOSS_CHAIN + "연속 처치 뒤에 때리면 피해가 2입니다."
       : S.riskBeats
         ? "위험 계약 " + S.riskBeats + "턴 남음 — 특성 적 등장 확률 ×2 · 계약 중 등장한 적 XP ×2 · 점수 ×1.5"
-        : "빛나는 칸을 한 번 선택하세요 — 적을 밟으면 XP를 얻습니다.");
+        : "빛나는 칸을 한 번 선택하세요 — 적을 밟으면 XP를 얻습니다."));
   }
   function offerRisk() {
     S.phase = "risk";
@@ -2977,6 +3196,50 @@
     ui.heldDetails.dataset.level = "1";
     ui.heldDetails.classList.remove("hidden");
   }
+  // Cells a void dash has closed. They look like holes and fade on their last turn.
+  function drawScars(enemies, wave) {
+    let s = size();
+    enemies.find((e) => e.boss)?.scars?.forEach((cell) => {
+      let q = pos(cell.x, cell.y), left = cell.until - wave;
+      g.save();
+      g.globalAlpha = left <= 1 ? 0.5 : 1;
+      g.fillStyle = "#05030d";
+      g.fillRect(q.x - s * 0.46, q.y - s * 0.46, s * 0.92, s * 0.92);
+      g.strokeStyle = "#c084fc";
+      g.lineWidth = 2;
+      g.strokeRect(q.x - s * 0.4, q.y - s * 0.4, s * 0.8, s * 0.8);
+      g.beginPath();
+      g.moveTo(q.x - s * 0.22, q.y - s * 0.22);
+      g.lineTo(q.x + s * 0.22, q.y + s * 0.22);
+      g.moveTo(q.x + s * 0.22, q.y - s * 0.22);
+      g.lineTo(q.x - s * 0.22, q.y + s * 0.22);
+      g.stroke();
+      g.restore();
+    });
+  }
+  // Where a dash ends: an arrowhead, or a gold cross where a charge will crash.
+  function drawBossDash(e) {
+    let { cells, crash } = bossDash(e), [dx, dy] = bossDashStep(e), end = crash || cells.at(-1), s = size(), q = pos(end.x, end.y), r = s * 0.3;
+    g.globalAlpha = 0.95;
+    g.lineWidth = Math.max(3, s * 0.09);
+    g.strokeStyle = crash ? "#ffd166" : "#ff5577";
+    g.shadowColor = g.strokeStyle;
+    g.shadowBlur = 14;
+    g.translate(q.x, q.y);
+    g.beginPath();
+    if (crash) {
+      g.moveTo(-r, -r);
+      g.lineTo(r, r);
+      g.moveTo(r, -r);
+      g.lineTo(-r, r);
+    } else {
+      g.rotate(Math.atan2(dy, dx));
+      g.moveTo(-r, -r);
+      g.lineTo(r * 0.6, 0);
+      g.lineTo(-r, r);
+    }
+    g.stroke();
+  }
   function drawEmbers(hazards) {
     const s = size();
     hazards.forEach((hazard) => {
@@ -3018,7 +3281,7 @@
           let q = pos(e.x, e.y),
             offscreen = q.x < -margin || q.x > W + margin || q.y < -margin || q.y > H + margin,
             danger = e.boss
-              ? e.bossPhase === "telegraph" && bossLineThreat(e)
+              ? e.bossPhase !== "sanctuary" && bossHits(e)
               : toward(e).x === S.player.x && toward(e).y === S.player.y;
           if (!offscreen) return null;
           return { e, q, danger, distance: dist(e, S.player) };
@@ -3146,6 +3409,7 @@
       cy = Math.floor(S.camera.y);
     drawBoardGrid(s, cols, rows, cx, cy);
     snapshot.terrain.forEach((tile) => terrainTile(tile));
+    drawScars(snapshot.enemies, snapshot.wave);
     // Each snapshot preserves the movement that led into this board state.
     // Player paths stay solid cyan; every enemy move in the beat stays red and dashed.
     if (snapshot.trail?.length) {
@@ -3219,9 +3483,10 @@
       cy = Math.floor(S.camera.y);
     drawBoardGrid(s, cols, rows, cx, cy);
     S.terrain.forEach((tile) => terrainTile(tile));
+    drawScars(S.enemies, S.wave);
     drawEmbers(S.emberHazards);
     let activeBoss = boss();
-    if (activeBoss?.bossPhase === "telegraph") {
+    if (activeBoss?.bossAxis && ["telegraph", "sealed"].includes(activeBoss.bossPhase)) {
       let q = pos(activeBoss.x, activeBoss.y),
         span = Math.max(W, H) * 1.5;
       g.save();
@@ -3231,7 +3496,11 @@
       [activeBoss.bossAxis, activeBoss.rageAxis].filter(Boolean).forEach((axis, index) => {
         let pulse = (0.66 + Math.sin(performance.now() / 130) * 0.16) * (index ? 0.8 : 1);
         g.beginPath();
-        if (axis === "row") {
+        if (!index && activeBoss.gimmick === "charge") {
+          let { cells, crash } = bossDash(activeBoss), end = crash || cells.at(-1), to = pos(end.x, end.y);
+          g.moveTo(q.x, q.y);
+          g.lineTo(to.x, to.y);
+        } else if (axis === "row") {
           g.moveTo(0, q.y);
           g.lineTo(W, q.y);
         } else if (axis === "column") {
@@ -3257,6 +3526,7 @@
         g.lineWidth = Math.max(3, s * 0.09);
         g.stroke();
       });
+      if (activeBoss.bossPhase === "telegraph") drawBossDash(activeBoss);
       g.restore();
     }
     if (S.showEnemyTrail && S.enemyTrail.length) {
@@ -3452,6 +3722,12 @@
         g.shadowColor = "#53f0e4";
         g.shadowBlur = 12;
         g.lineWidth = 1.5;
+        let gold = activeBoss.anchors?.some((cell) => cell.slot === playerSlot() && cell.x === m.x && cell.y === m.y);
+        if (gold) {
+          g.fillStyle = "#ffd166";
+          g.shadowColor = "#ffd166";
+          g.fillRect(q.x - s * 0.19, q.y - s * 0.19, s * 0.38, s * 0.38);
+        }
         g.strokeRect(q.x - s * 0.19, q.y - s * 0.19, s * 0.38, s * 0.38);
         g.restore();
       }
@@ -3810,12 +4086,11 @@
   }
   const ENEMY_MOVES = { pawn: "8방향으로 1칸", king: "8방향으로 1칸", knight: "L자로 뛰어 이동", bishop: "대각선으로 최대 3칸", rook: "상하좌우 직선으로 최대 3칸", queen: "8방향 직선으로 최대 3칸" },
     // Each boss's pattern in plain words, for the hover tooltip.
-    BOSS_PATTERNS = {
-      rook: "가로 또는 세로 한 줄을 붉은 선으로 예고합니다. 다음 적 턴에 그 줄 위에 있으면 관통 공격을 받습니다. 피하면 한 턴 동안 청록색으로 빛나며 공격할 수 있고, 그 뒤 자리를 옮겨 다시 예고합니다.",
-      bishop: "대각선 한 줄을 붉은 선으로 예고합니다. 다음 적 턴에 그 줄 위에 있으면 관통 공격을 받습니다. 피하면 한 턴 동안 청록색으로 빛나며 공격할 수 있고, 그 뒤 자리를 옮겨 다시 예고합니다.",
-      queen: "가로·세로·대각선 중 한 줄을 붉은 선으로 예고합니다. 다음 적 턴에 그 줄 위에 있으면 관통 공격을 받습니다. 피하면 한 턴 동안 청록색으로 빛나며 공격할 수 있고, 그 뒤 자리를 옮겨 다시 예고합니다.",
-      bloodQueen: "봉인된 채로 나타나 공격할 수 없습니다. 일반 적 4기를 처치하면 봉인이 풀리고, 그 뒤로는 8방향 중 한 줄을 예고해 관통 공격합니다. 피하면 한 턴 동안 공격할 수 있습니다.",
-      checkmateBishop: "심판을 예고하며 청록 이중 사각형 SAFE 구역을 정합니다. 다음 적 턴에 SAFE 칸에 서 있지 않으면 공격받습니다. SAFE 칸에 도착하면 한 턴 동안 청록색으로 빛나며 공격할 수 있습니다.",
+    BOSS_FIGHTS = {
+      charge: "화살표 방향으로 최대 5칸을 돌진합니다. 돌진 길에 서 있으면 잡힙니다. 벽이나 다른 적에 부딪히면 스스로 내구도 1을 잃습니다.",
+      void: "대각선 한 줄을 붉은 선으로 예고하고 돌진합니다. 그 줄 위에 서 있으면 잡힙니다. 지나간 칸은 6턴 동안 막힙니다.",
+      blood: "봉인된 동안에는 공격할 수 없습니다. 일반 적을 처치해 봉인을 풀면 3턴 동안 열리고, 매 턴 한 번씩 공격할 수 있습니다. 그 뒤 다시 봉인되며, 그때부터는 봉인 중에도 붉은 선으로 공격합니다.",
+      sanctuary: "심판을 예고합니다. SAFE 칸에 서 있지 않으면 잡힙니다. SAFE 칸은 심판마다 줄어듭니다. 금색 SAFE 칸에 서면 바로 공격할 수 있는 자리에 보스가 나타납니다.",
     },
     BOSS_PHASES = { sealed: "지금: 봉인 중", telegraph: "지금: 예고 중", sanctuary: "지금: 심판 예고 중", vulnerable: "지금: 공격 가능", recover: "지금: 회복 중" };
   // What one enemy is: piece, HP, how it moves, its traits, and whether a guardian shields it.
@@ -3826,10 +4101,11 @@
     if (offscreen) lines.push("화면 밖에 있는 적입니다. 거리 " + dist(enemy, S.player) + "칸");
     if (enemy.boss) {
       lines.push("보스 · " + piece + " · 내구도 " + enemy.hp + "/" + enemy.maxHp);
-      lines.push(BOSS_PATTERNS[enemy.bossType] || BOSS_PATTERNS[enemy.type] || "");
-      if (enemy.gimmick !== "sanctuary") lines.push("내구도가 절반 이하가 되면 RAGE 상태로 두 줄을 함께 예고합니다." + (enemy.enraged ? " (지금 RAGE)" : ""));
-      lines.push("청록색으로 빛날 때만 공격할 수 있고, 한 번에 내구도가 1 줄어듭니다.");
-      if (BOSS_PHASES[enemy.bossPhase]) lines.push(BOSS_PHASES[enemy.bossPhase] + (enemy.seals ? " · 남은 봉인 " + enemy.seals + "/4" : ""));
+      if (enemy.bossType === "queen") lines.push("다른 네 보스의 공격을 차례로 씁니다.");
+      lines.push(BOSS_FIGHTS[enemy.gimmick] || "");
+      lines.push("내구도가 절반 이하가 되거나 " + BOSS_RAGE_TURNS + "턴이 지나면 RAGE 상태로 더 위험해집니다." + (enemy.enraged ? " (지금 RAGE)" : ""));
+      lines.push("청록색으로 빛날 때만 공격할 수 있습니다. 내구도는 1 줄고, " + BOSS_CHAIN + "연속 처치 뒤에 때리면 2 줄어듭니다. " + BOSS_EVERY + "턴 안에 처치하지 못하면 다음 보스로 바뀌고 보상은 없습니다.");
+      if (BOSS_PHASES[enemy.bossPhase]) lines.push(BOSS_PHASES[enemy.bossPhase] + (enemy.seals ? " · 남은 봉인 " + enemy.seals + "/" + (enemy.sealMax || 4) : ""));
     } else {
       lines.push("내구도 " + (enemy.hp || 1) + "/" + (enemy.maxHp || enemy.hp || 1) + " · 이동: " + (ENEMY_MOVES[enemy.type] || "1칸"));
       if (traits.length) lines.push("특성: " + traits.map((id) => EnemyTraits.definitions[id].name).join(", "));
@@ -3963,7 +4239,7 @@
     let summonedBoss = boss();
     if (summonedBoss?.bossPhase === "sanctuary") chooseSafeCells(summonedBoss);
     hud();
-    ui.hint.textContent = "DEV: " + BOSS_TYPES[kind].name + (summonedBoss?.bossPhase === "sanctuary" ? " — SAFE 구역으로 이동하세요." : "를 소환했습니다.");
+    ui.hint.textContent = "DEV: " + BOSS_TYPES[kind].name + (summonedBoss?.bossPhase === "sanctuary" ? " — SAFE 칸으로 이동하세요." : "를 소환했습니다.");
   }
   // Enemies a pin from this cell would hold through the next enemy turn, for the
   // danger check. Only certain once the ally will not move again before it.
@@ -4003,7 +4279,7 @@
         held = coopHeld(landing),
         enemyStrike = keepsTurn ? false : projectedEnemyCapture(landing, held),
         activeBoss = boss(),
-        bossStrike = activeBoss?.bossPhase === "telegraph" && bossLineThreat(activeBoss, landing),
+        bossStrike = Boolean(activeBoss) && activeBoss.bossPhase !== "sanctuary" && bossHits(activeBoss, landing),
         sanctuarySafe = activeBoss?.bossPhase === "sanctuary" && activeBoss.safeCells?.some((cell) => landing.x === cell.x && landing.y === cell.y),
         sanctuaryFail = activeBoss?.bossPhase === "sanctuary" && !sanctuarySafe,
         durableMajor = targets.some(
@@ -4081,7 +4357,7 @@
                 id,
                 icon: glyph[data.piece || id],
                 name: data.name,
-                desc: id === "rook" ? "가로·세로 관통 예고" : id === "bishop" ? "대각선 관통 예고" : id === "queen" ? "8방향 관통 예고" : id === "bloodQueen" ? "잡몹 4기 처치로 봉인 해제" : "SAFE 구역 도달로 생존",
+                desc: id === "rook" ? "화살표 길로 돌진" : id === "bishop" ? "대각선 돌진, 지나간 칸 막힘" : id === "queen" ? "네 보스의 공격을 차례로 사용" : id === "bloodQueen" ? "일반 적 처치로 봉인 해제" : "SAFE 칸에 서야 생존",
               }))
             : TRAITS;
     ui.devPickTitle.textContent = kind === "enemy" ? "특성 적 소환" : kind === "piece" ? "기물을 즉시 변경" : kind === "boss" ? "소환할 보스를 선택하세요" : kind === "master" ? "달인 진화 테스트" : "특성 획득 / 강화";
@@ -4351,11 +4627,13 @@
     button.addEventListener("pointerleave", () => { hoverSlot = null; });
   });
   ui.heldClose.addEventListener("click", closeHeldTrait);
+  setSong(localStorage.getItem("its-my-turn-bgm-v1"));
   setBusVolume("bgm", Math.round(audio.bgmVolume / 0.05));
   setBusVolume("sfx", Math.round(audio.sfxVolume / 0.05));
   setOffscreenIndicators(localStorage.getItem("its-my-turn-offscreen-indicators-v1") !== "0");
   setEnemyTrail(localStorage.getItem("its-my-turn-enemy-trail-v1") !== "0");
   ui.soundToggle.addEventListener("click", settingsTapped);
+  ui.bgmSelect.addEventListener("change", (e) => pickSong(e.target.value));
   ui.bgmVolumeRange.addEventListener("input", (e) => setBusVolume("bgm", Number(e.target.value)));
   ui.sfxVolumeRange.addEventListener("input", (e) => setBusVolume("sfx", Number(e.target.value)));
   ui.offscreenIndicatorToggle.addEventListener("change", (e) => setOffscreenIndicators(e.target.checked));
@@ -4369,7 +4647,7 @@
     document.documentElement.classList.add("coop-embedded");
     coopSession = window.CoopRuntime.create({S,ui,executing:value=>{coopExecuting=value;},fn:{
       reset,hud,moves,playerMove,chooseUpgrade,renderChoices,resolveRisk,rerollTraits,autoMove,
-      spawn,spawnBoss,spawnTerrainByWave,spawnFieldItem,offerRisk,deathBurst,toward,boss,advanceBoss,bossLineThreat,chooseSafeCells,knightCorner,terrainAt,
+      spawn,spawnBoss,spawnTerrainByWave,spawnFieldItem,offerRisk,deathBurst,toward,boss,advanceBoss,bossHits,chooseSafeCells,knightCorner,terrainAt,isWall,
       devXp,openDevPick,updateHiddenGrowth,captureReason,audio:startBgm,replayUi:()=>document.documentElement.classList.add("coop-replay"),now:()=>performance.now(),random:()=>Math.random(),catalog:TraitSystem.traits.map(t=>({id:t.id,name:t.name})),coopCatalog:TraitSystem.coopTraits.map(t=>({id:t.id,name:t.name})),traits:TraitSystem,
       heal:()=>EnemyTraits.heal(S.enemies).forEach(({healer,target})=>{target.hp=Math.min(target.maxHp,target.hp+1);S.effects.push({type:"enemyHeal",x:healer.x,y:healer.y,x2:target.x,y2:target.y,life:.45,max:.45});}),
     }});

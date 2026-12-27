@@ -353,7 +353,7 @@
       gap: 8px;
       width: 230px;
       padding: 11px 12px;
-      background: #14162ddd;
+      background: #14162df7;
       border: 1px solid #53f0e477;
       box-shadow: 0 0 18px #53f0e422;
     }
@@ -1185,6 +1185,7 @@
         <button id="soundToggle" aria-label="게임 설정">⚙</button
         ><label id="soundPanel" class="hidden"
           ><span>게임 설정</span>
+          <div class="setting-row"><span>배경음악</span><select id="bgmSelect" aria-label="배경음악"><option value="">기본</option><option value="board">체스판</option><option value="rush">질주</option><option value="boss">보스전</option><option value="duo">둘이서</option><option value="climb">오르막</option></select></div>
           <div class="sound-row"><span>BGM</span><input id="bgmVolumeRange" type="range" min="0" max="100" value="100" /><output id="bgmVolumeValue">100%</output></div>
           <div class="sound-row"><span>SFX</span><input id="sfxVolumeRange" type="range" min="0" max="100" value="100" /><output id="sfxVolumeValue">100%</output></div>
           <div class="setting-row"><span>화면 밖 적 표시</span><input id="offscreenIndicatorToggle" type="checkbox" checked aria-label="화면 밖 적 아이콘 표시" /></div>
@@ -1193,7 +1194,7 @@
         >
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.37</b> · 2026.12.26</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.38</b> · 2026.12.27</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1365,7 +1366,7 @@
       .coop-embedded .overlay { background:rgba(7,9,24,.6); }
       .coop-replay .hud { display:none !important; }
     </style>
-    <script src="coop-runtime.js?v=v0.21.35"></script>
-    <script src="game.js?v=v0.21.37"></script>
+    <script src="coop-runtime.js?v=v0.21.38"></script>
+    <script src="game.js?v=v0.21.38"></script>
   </body>
 </html>

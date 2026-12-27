@@ -47,7 +47,7 @@
       const rule=teamRule("join"),a=ally();if(!rule||!a||(S.coopJoinReady||0)>S.wave)return [];
       const cells=[];
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=a.x+dx,y=a.y+dy;
-        if((dx||dy)&&!(x===S.player.x&&y===S.player.y)&&!fn.terrainAt(x,y)&&!S.enemies.some(e=>e.x===x&&e.y===y))cells.push({x,y});}
+        if((dx||dy)&&!(x===S.player.x&&y===S.player.y)&&!fn.terrainAt(x,y)&&!fn.isWall(x,y)&&!S.enemies.some(e=>e.x===x&&e.y===y))cells.push({x,y});}
       return cells;
     };
     api.join = () => { const rule=teamRule("join");if(rule)S.coopJoinReady=S.wave+rule.cooldown;if(teamSynergy(S.player,"escortJoin"))S.coopGuardReady=0; };
@@ -181,7 +181,7 @@
     };
     api.reviveAlly = () => {
       const fallen=api.fallenAlly();if(!fallen||fallen.wait>0)return null;
-      const ally=api.roster[fallen.slot],me=S.player,taken=(x,y)=>fn.terrainAt(x,y)||S.enemies.some(e=>e.x===x&&e.y===y)||(me.x===x&&me.y===y);
+      const ally=api.roster[fallen.slot],me=S.player,taken=(x,y)=>fn.terrainAt(x,y)||fn.isWall(x,y)||S.enemies.some(e=>e.x===x&&e.y===y)||(me.x===x&&me.y===y);
       let cell=null;
       for(let r=1;r<=6&&!cell;r++)for(let dy=-r;dy<=r&&!cell;dy++)for(let dx=-r;dx<=r&&!cell;dx++)
         if(Math.max(Math.abs(dx),Math.abs(dy))===r&&!taken(me.x+dx,me.y+dy))cell={x:me.x+dx,y:me.y+dy};
@@ -206,12 +206,11 @@
       const nearest=e=>live().sort((a,b)=>Math.abs(a.p.x-e.x)+Math.abs(a.p.y-e.y)-Math.abs(b.p.x-e.x)-Math.abs(b.p.y-e.y))[0];
       const boss=fn.boss();
       if(boss&&live().length){
-        const before=boss.bossPhase,target=nearest(boss);
+        const target=nearest(boss);
         // Evaluate a shared telegraph against both players before advancing it once.
-        const victims=live().filter(({p})=>before==="telegraph"?fn.bossLineThreat(boss,p):before==="sanctuary"&&boss.safeCells?.length?!boss.safeCells.some(c=>c.x===p.x&&c.y===p.y):false);
-        use(target.i,()=>fn.advanceBoss());
+        const victims=live().filter(({p})=>fn.bossHits(boss,p));
+        use(target.i,()=>fn.advanceBoss(true));
         for(const {i} of victims)if(!protectedSlots[i])kill(i,boss.bossName);
-        if(victims.length&&["telegraph","sanctuary"].includes(before)){boss.bossPhase="vulnerable";}
       }
       const used=new Set(),team=live()[0]?.p,pair=api.roster;
       // Pin: enemies strictly between two aligned players cannot move this turn.

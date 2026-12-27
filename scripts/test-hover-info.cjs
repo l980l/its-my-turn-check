@@ -73,8 +73,8 @@ const boss = S.enemies.find((e) => e.boss);
 tip = hover(at(boss.x, boss.y));
 if (game.edgeEnemyTargets().some((t) => t.e === boss)) tip = hover(game.edgeEnemyTargets().find((t) => t.e === boss));
 assert.match(tip.name, /IRON ROOK/);
-assert.match(tip.copy, /청록색으로 빛날 때만 공격할 수 있고/);
-assert.match(tip.copy, /가로 또는 세로 한 줄을 붉은 선으로 예고합니다/, "IRON ROOK explains its line pattern");
+assert.match(tip.copy, /청록색으로 빛날 때만 공격할 수 있습니다/);
+assert.match(tip.copy, /화살표 방향으로 최대 5칸을 돌진합니다/, "IRON ROOK explains its line pattern");
 assert.match(tip.copy, /RAGE/);
 assert.match(tip.copy, /지금: 예고 중/);
 
@@ -87,11 +87,10 @@ const bossTip = (kind) => {
 };
 tip = bossTip("bloodQueen");
 assert.match(tip.name, /BLOOD QUEEN/);
-assert.match(tip.copy, /봉인된 채로 나타나/);
+assert.match(tip.copy, /봉인된 동안에는 공격할 수 없습니다/);
 assert.match(tip.copy, /지금: 봉인 중 · 남은 봉인 4\/4/);
 tip = bossTip("checkmateBishop");
-assert.match(tip.copy, /SAFE 구역/);
-assert.doesNotMatch(tip.copy, /RAGE/, "CHECKMATE BISHOP has no rage lines");
+assert.match(tip.copy, /금색 SAFE 칸/);
 assert.match(bossTip("bishop").copy, /대각선 한 줄/);
-assert.match(bossTip("queen").copy, /가로·세로·대각선 중 한 줄/);
+assert.match(bossTip("queen").copy, /다른 네 보스의 공격을 차례로 씁니다/);
 console.log("hover info tests passed: enemies with HP/movement/protection, guardian, item, ember, terrain, empty cell, off-screen marker, every boss pattern");
