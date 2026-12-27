@@ -109,14 +109,15 @@ async function record(scene, browser, server, dir) {
         stage: (options) => page.ev(`__stage(${JSON.stringify(options)})`),
         async cursor(on = true) { cursor = on; await page.ev(`(${cursorScript})(${on},${Boolean(view.phone)})`); await place(); },
         async move(target, time = 420, frame) {
-          const to = await point(target, frame), from = { ...at }, n = Math.max(1, Math.round(time / ms));
+          // Scenes give their times for an unhurried hand; the pointer runs at twice that. Short steps, like a dragged slider, stay.
+          const to = await point(target, frame), from = { ...at }, n = Math.max(1, Math.round((time < 100 ? time : time / 2) / ms));
           for (let i = 1; i <= n; i++) {
             const k = i / n, e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; at.x = from.x + (to.x - from.x) * e; at.y = from.y + (to.y - from.y) * e;
             if (!view.phone) await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...(page.mouse = { x: at.x, y: at.y }) });
             await place(); await t.frame();
           }
         },
-        async click(target, { time = 420, hold = 70, frame } = {}) {
+        async click(target, { time = 420, hold = 40, frame } = {}) {
           if (target) await me.move(target, time, frame);
           if (target && !(typeof target === "object" && !("cell" in target))) Object.assign(at, await point(target, frame));
           await place(true);

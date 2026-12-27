@@ -60,7 +60,7 @@ export function features(clips: Clips): Film {
 
   // 적과 특성 적
   chapter("enemies", "ENEMIES", "적과 특성 적", "bishop", C.red, "boss", "tiles");
-  f.one("cinema", "enemy-pieces", { max: 13, color: C.red, cues: [{ text: "적도 체스 규칙대로 움직여요" }, { text: "숫자는 남은 내구도예요" }] });
+  f.one("cinema", "enemy-pieces", { max: 13, color: C.red, cues: [{ text: "적도 체스 규칙대로 움직여요" }, { text: "색을 보면 남은 내구도를 알 수 있어요" }] });
   f.one("board", "enemy-guardian", { min: 5, max: 11, enter: "slash", color: "#55e6e0", title: "수호", sub: "특성 적", cues: [{ text: "주변 적은 특성 공격이 안 통해요" }, { text: "수호 적을 먼저 잡으면 돼요" }] });
   f.one("board", "enemy-ember", { max: 11, flip: true, color: "#ff9f43", title: "잔불", sub: "특성 적", cues: [{ text: "잡은 자리가 다음 적 턴에 터져요" }, { text: "터지기 전에 피해야 해요" }] });
   f.together("split", ["enemy-healer", "enemy-split"], { max: 11, enter: "tiles", labels: [{ name: "치유", line: "주변 적을 회복시켜요", color: "#6ee787" }, { name: "분열", line: "잡으면 폰 둘로 갈라져요", color: "#c084fc" }] });
@@ -84,7 +84,7 @@ export function features(clips: Clips): Film {
   const ITEM: [string, string, string, string][] = [["aegis", "KING'S AEGIS", "적 턴 두 번 동안 무적이에요", C.cyan], ["stride", "LONG STRIDE RUNE", "이동 세 번 동안 사거리 +2", C.pink], ["necklace", "SILVER NECKLACE", "적을 안 잡고 움직여도 두 번까지 턴이 유지돼요", "#dfe6ff"],
     ["judgement", "JUDGEMENT", "모든 적에게 피해 1을 줘요", C.red], ["chest", "TREASURE CHEST", "현재 턴 × 100점을 받아요", C.gold]];
   ITEM.forEach(([id, name, text, color], i) => f.one("board", "item-" + id, { min: 4, max: 7, color, title: name, cues: [{ text }], flip: i % 2 === 1, step: i, steps: 5, enter: i ? "cut" : "slash" }));
-  f.together("grid", ["terrain-wall", "terrain-amplifier", "terrain-inhibitor", "terrain-wormhole"], { min: 8, max: 12, enter: "tiles", labels: [
+  f.together("grid", ["terrain-wall", "terrain-amplifier", "terrain-inhibitor", "terrain-wormhole"], { min: 5, max: 12, enter: "tiles", labels: [
     { name: "벽", line: "지나갈 수 없어요", color: "#dfe6ff" }, { name: "증폭 지대", line: "사거리 +1", color: C.cyan }, { name: "감쇠 지대", line: "사거리 −1", color: C.red }, { name: "웜홀", line: "같은 색 웜홀로 이동해요", color: C.pink }] });
 
   // 위험한 계약

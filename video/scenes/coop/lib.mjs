@@ -91,8 +91,8 @@ export async function finish(t, left) {
 }
 const planning = (slot) => `window.__session.flow().phase==="planning"&&window.__session.flow().current===${slot}`;
 // One move of a player. The shown player clicks; the other one's move goes through their own board.
-export async function go(t, slot, x, y, { mark, pause = 120, time = 380 } = {}) {
-  await t.until(planning(slot)); await t.wait(slot === t.view2p ? pause : pause + 380);
+export async function go(t, slot, x, y, { mark, pause = 40, time = 380 } = {}) {
+  await t.until(planning(slot)); await t.wait(slot === t.view2p ? pause : pause + 240);
   if (slot === t.view2p) await t.clickCell(x, y, { frame: FRAMES[slot], time });
   else await t.ev(`document.querySelector("${FRAMES[slot]}").contentWindow.CoopGame.request({type:"move",move:{x:${x},y:${y}}})`);
   await t.until(`(f=>f.phase!=="planning"||f.current!==${slot})(window.__session.flow())`, 1500);
@@ -100,7 +100,7 @@ export async function go(t, slot, x, y, { mark, pause = 120, time = 380 } = {}) 
   if (mark) t.mark(mark);
 }
 // Online: a page clicks its own move.
-export async function play(t, page, slot, x, y, { mark, pause = 150, time = 420 } = {}) {
+export async function play(t, page, slot, x, y, { mark, pause = 60, time = 420 } = {}) {
   await page.until(`(d=>d.querySelector("#coopFrame0").contentWindow.CoopGame.interactive)(document)`, 6000); await t.wait(pause);
   await page.clickCell(x, y, { frame: FRAMES[0], time });
   await page.until(`(p=>p.x===${x}&&p.y===${y})(document.querySelector("#coopFrame0").contentWindow.CoopGame.players()[${slot}])`, 2500);
