@@ -77,7 +77,7 @@
       ui.risk.classList.toggle("hidden",!voting);
       const votes=vote?.votes||{},team=vote&&vote.voters.length>1;
       ui.riskVotes.hidden=!team;
-      ui.riskVotes.textContent=team?vote.voters.map(i=>(i===slot?"나":"P"+(i+1))+" "+(i in votes?(votes[i]?"수락":"넘기기"):"고르는 중")).join(" · ")+"\n둘 다 수락해야 계약이 걸립니다.":"";
+      ui.riskVotes.textContent=team?vote.voters.map(i=>(i===slot?T("나","You"):"P"+(i+1))+T(" ",": ")+(i in votes?(votes[i]?T("수락","Accept"):T("넘기기","Skip")):T("고르는 중","choosing"))).join(" · ")+T("\n둘 다 수락해야 계약이 걸립니다.","\nBoth of you must accept."):"";
       ui.riskAccept.setAttribute("aria-pressed",String(votes[slot]===true));
       ui.riskDecline.setAttribute("aria-pressed",String(votes[slot]===false));
     }
@@ -109,11 +109,11 @@
       }else fn.renderChoices();
       if(watching)ui.upgradePanel.dataset.watching="true";else delete ui.upgradePanel.dataset.watching;
       ui.coopRewardNote.hidden=!watching;
-      ui.coopRewardNote.textContent=watching?"P"+(owner+1)+(owner?"가":"이")+" 고르는 중 · 카드를 누르면 추천해요":"";
+      ui.coopRewardNote.textContent=watching?T("P"+(owner+1)+(owner?"가":"이")+" 고르는 중 · 카드를 누르면 추천해요","P"+(owner+1)+" is choosing · Tap a card to suggest it"):"";
       const rec=api.recommendation;
       ui.choices.forEach((button,i)=>{
         button.classList.remove("coop-picked");
-        if(rec&&rec.index===i)button.dataset.recommend=rec.slot===slot?"내 추천":"P"+(rec.slot+1)+" 추천";
+        if(rec&&rec.index===i)button.dataset.recommend=rec.slot===slot?T("내 추천","You suggest"):T("P"+(rec.slot+1)+" 추천","P"+(rec.slot+1)+" suggests");
         else delete button.dataset.recommend;
       });
     }
@@ -261,19 +261,70 @@
       }
       refresh();
     };
+    // The two devices may show different languages, so a snapshot carries no reward, notice or
+    // terrain text, only ids. Each device writes the text again when it applies the snapshot.
+    // The Korean here is the same as in game.js (scripts/test-i18n-coop.cjs compares them).
+    const TEXT = ["name","masterName","desc","brief"];
+    const withoutText = items => items?.forEach(item=>{if(typeof item==="object")for(const key of TEXT)delete item[key];});
+    const noticeId = notice => notice.id||(notice.kind==="synergy"?fn.traits.SYNERGIES.find(s=>s.name===notice.name)?.id:Object.keys(fn.traits.MASTERIES).find(id=>fn.traits.MASTERIES[id].name===notice.name));
+    function stripText(world) {
+      withoutText(world.upgradeOptions);
+      if(world.upgradeHeld){withoutText(world.upgradeHeld.options);delete world.upgradeHeld.title;}
+      const notices=[...(world.growthNotices||[]),world.growthNoticeActive].filter(Boolean);
+      notices.forEach(notice=>{notice.id=noticeId(notice);});withoutText(notices);
+      world.terrainNotice="";
+    }
+    function rewardTitle(mode,p,owner) {
+      const ally="P"+(2-owner);
+      if(mode==="revive")return T(ally+(owner?"을":"를")+" 살릴까요?","Revive "+ally+"?");
+      if(mode==="piece")return p.rank===0?T("새 말로 승급합니다","You are promoted"):T("새 말이 정해졌습니다","Your new piece");
+      if(mode==="fork")return T("이번에는 무엇을 고를까요?","Choose your reward");
+      if(mode==="bonus")return T("모든 특성 강화 완료","All traits are maxed");
+      return p.traits.length<fn.traits.SLOT_LIMIT?T("특성을 선택하세요","Choose a trait"):T("강화할 특성을 선택하세요","Choose a trait to upgrade");
+    }
+    function rewardOption(mode,option,p,owner) {
+      if(typeof option==="string")return option;
+      if(mode==="trait")return fn.traits.byId[option.id]?copy(fn.traits.atLevel(option.id,option.level)):option;
+      const full=p.traits.length>=fn.traits.SLOT_LIMIT,capped=full&&p.traits.every(id=>(p.traitLevels[id]||1)>=fn.traits.MAX_LEVEL);
+      const [name,desc]=
+        mode==="bonus"?[T("점수 보너스","Score Bonus"),T("모든 특성이 최대 레벨입니다. 점수 +1,000","Every trait is at max level. Score +1,000")]:
+        option.kind==="piece"?[T("말 바꾸기","Change Piece"),T("현재 말이 무작위 기물로 바뀝니다","Swaps your piece for a random one")]:
+        option.kind==="trait"?(capped?[T("점수 보너스","Score Bonus"),T("점수 +1,000","Score +1,000")]:
+          full?[T("특성 강화","Upgrade Trait"),T("보유 특성 하나의 레벨을 올립니다","Levels up one of your traits")]:
+          [T("특성 획득","New Trait"),T("새 특성 하나를 선택합니다","Choose one new trait")]):
+        option.kind==="revive"?[T("P"+(2-owner)+" 부활","Revive P"+(2-owner)),T("이번 보상 대신 동료가 내 옆에서 돌아옵니다","Your partner returns next to you instead of this reward")]:
+        [T("내 보상 받기","Take My Reward"),T("동료는 그대로 두고 이번 보상을 받습니다","Leaves your partner down and takes this reward")];
+      return {...option,name,desc};
+    }
+    function growthText(notice) {
+      const source=notice.kind==="synergy"?fn.traits.SYNERGIES.find(s=>s.id===notice.id):fn.traits.MASTERIES[notice.id];
+      return {...notice,name:source?.name||"",desc:notice.kind==="synergy"?source?.desc||"":T("숙련이 완성되어 특성이 진화했습니다.","This trait has reached mastery.")};
+    }
+    function writeText() {
+      const owner=api.pendingOwner??api.view,p=api.roster[owner],held=S.upgradeHeld;
+      if(p&&S.phase==="upgrade"){
+        S.upgradeOptions=S.upgradeOptions.map(option=>rewardOption(S.upgradeMode,option,p,owner));
+        ui.upgradeTitle.textContent=rewardTitle(S.upgradeMode,p,owner);
+        if(held)S.upgradeHeld={...held,options:held.options.map(option=>rewardOption(held.mode,option,p,owner)),title:rewardTitle(held.mode,p,owner)};
+      }
+      S.growthNotices=(S.growthNotices||[]).map(growthText);
+      if(S.growthNoticeActive)S.growthNoticeActive=growthText(S.growthNoticeActive);
+    }
     api.snapshot = () => {
       save(api.roster.indexOf(S.player));
       // Each view keeps its own HUD caches: a copied heldTraitKey or statusChipKey
       // would make the other view skip drawing its trait slots or status chips.
       const world=copy(S);for(const key of ["comboStepTimer","comboHideTimer","runTicket","player","camera","heldTraitKey","heldTraitIndex","upgradeDescriptionIndex","statusChipKey"])delete world[key];
-      return {world,players:copy(api.roster),turns:copy(api.turns),pendingOwner:api.pendingOwner,recommendation:api.recommendation,lastChoice:api.lastChoice,clock:clock(),rewardLabels:{title:ui.upgradeTitle.textContent,eyebrow:ui.upgradeEyebrow.textContent}};
+      stripText(world);
+      return {world,players:copy(api.roster),turns:copy(api.turns),pendingOwner:api.pendingOwner,recommendation:api.recommendation,lastChoice:api.lastChoice,clock:clock(),rewardLabels:{eyebrow:ui.upgradeEyebrow.textContent}};
     };
     api.apply = snapshot => {
       const camera=S.camera;Object.assign(S,copy(snapshot.world));S.camera=camera;
       api.roster=copy(snapshot.players);api.turns=copy(snapshot.turns);api.pendingOwner=snapshot.pendingOwner;
       api.recommendation=snapshot.recommendation||null;api.lastChoice=snapshot.lastChoice||null;
       S.player=api.roster[api.view];Object.assign(S,api.turns[api.view]);
-      if(snapshot.rewardLabels){ui.upgradeTitle.textContent=snapshot.rewardLabels.title;ui.upgradeEyebrow.textContent=snapshot.rewardLabels.eyebrow;}
+      if(snapshot.rewardLabels)ui.upgradeEyebrow.textContent=snapshot.rewardLabels.eyebrow;
+      writeText();
       if(S.phase==="upgrade")S.upgradeLock=clock()+Math.max(0,(snapshot.world.upgradeLock||0)-snapshot.clock);
       refresh();
     };

@@ -15,7 +15,7 @@
   // The receiver limits too, since a partner can edit its own client. It allows a few more,
   // because a slow connection can deliver messages in a bunch.
   const sendGate=chatGate(5), receiveGate=chatGate(8);let chatNoteTimer;
-  function chatNote(ms){clearTimeout(chatNoteTimer);$("#chatNote").textContent=ms?"잠시 후 다시 보내주세요.":"";if(ms)chatNoteTimer=setTimeout(chatNote,ms,0);}
+  function chatNote(ms){clearTimeout(chatNoteTimer);$("#chatNote").textContent=ms?T("잠시 후 다시 보내주세요.","Wait a moment, then send again."):"";if(ms)chatNoteTimer=setTimeout(chatNote,ms,0);}
   function showChat(line){
     chat=line?[...chat,line].slice(-CHAT_LINES):[];
     $("#chatLog").replaceChildren(...chat.map(({who,text,mine})=>{const li=document.createElement("li"),b=document.createElement("b");b.textContent=who;li.append(b,text);li.classList.toggle("mine",mine);return li;}));
@@ -38,7 +38,17 @@
   let ticket=null, names=[null,null], ranked=false, rankText="";
   // Start pieces: both players pick in the room, and the host starts once both are ready.
   // Multipliers match game.js START_PIECES; the team score uses the mean of both.
-  const PIECES=[["queen","퀸","8방향 직선 3칸",1],["rook","룩","상하좌우 직선 3칸",1.5],["bishop","비숍","대각선 3칸 · 위로 1칸",1.5],["knight","나이트","L자로 뛰어넘기",1.5],["king","킹","8방향 1칸",2]];
+  const PIECES=[
+    ["queen",T("퀸","Queen"),T("8방향 직선 3칸","3 tiles in 8 directions"),1],
+    ["rook",T("룩","Rook"),T("상하좌우 직선 3칸","3 tiles orthogonally"),1.5],
+    ["bishop",T("비숍","Bishop"),T("대각선 3칸 · 위로 1칸","3 diagonally ·\u00a01\u00a0up"),1.5],
+    ["knight",T("나이트","Knight"),T("L자로 뛰어넘기","Jumps in an L"),1.5],
+    ["king",T("킹","King"),T("8방향 1칸","1 tile in 8 directions"),2],
+  ];
+  // English counts: 1 turn, 2 turns.
+  const count=(n,one)=>n+" "+one+(n===1?"":"s");
+  // The host's records arrive in Korean; each player reads them in their own language.
+  const deathText=player=>I18n.record(player.deathReason||"적에게 잡혔습니다.");
   const pieceName=piece=>PIECES.find(p=>p[0]===piece)?.[1]||"";
   const validPiece=piece=>PIECES.some(p=>p[0]===piece)?piece:null;
   const pieceMultiplier=piece=>PIECES.find(p=>p[0]===piece)?.[3]||1;
@@ -67,7 +77,7 @@
     for(const i of [0,1])$("#endReview"+i).disabled=!replays[i];
     if(!remote)return;
     const players=remote.game.players,view=localDev?controlled:slot;
-    $("#endDeaths").textContent=players.filter(p=>!p.alive).map(p=>"P"+(players.indexOf(p)+1)+" · "+(p.deathReason||"적에게 잡혔습니다.")).join("\n");
+    $("#endDeaths").textContent=players.filter(p=>!p.alive).map(p=>"P"+(players.indexOf(p)+1)+" · "+deathText(p)).join("\n");
     $("#reviewDeathButton").hidden=Boolean(players[view]?.alive);
     $("#reviewDeathButton").disabled=!replays[view];
     if(!players.some(p=>p.alive)||remote.flow.phase==="over"){
@@ -81,7 +91,7 @@
     if(!players[view]?.alive&&!deathNotified[view]){
       deathNotified[view]=true;reviewSlot=view;
       $("#deathTitle").textContent="P"+(view+1)+" · CHECKMATE";
-      $("#deathReason").textContent=players[view].deathReason||"적에게 잡혔습니다.";
+      $("#deathReason").textContent=deathText(players[view]);
       $("#deathReview").disabled=!replays[view];
       if(!$("#deathDialog").open)$("#deathDialog").showModal();
     }
@@ -91,8 +101,8 @@
     const record=replays[player];if(!record?.frames.length)return;
     reviewSlot=player;reviewIndex=record.frames.length-1;
     if($("#deathDialog").open)$("#deathDialog").close();
-    $("#replayTitle").textContent="P"+(player+1)+" · 사망 직전 10수";
-    $("#replayReason").textContent=record.reason+" · "+record.wave+"턴\n청록 실선: 플레이어 이동 · 붉은 점선: 적 이동 · ×: 사망 위치";
+    $("#replayTitle").textContent="P"+(player+1)+T(" · 사망 직전 10수"," · Last 10 moves");
+    $("#replayReason").textContent=I18n.record(record.reason)+T(" · "+record.wave+"턴\n청록 실선: 플레이어 이동 · 붉은 점선: 적 이동 · ×: 사망 위치"," · Turn "+record.wave+"\nCyan: player moves · Red dashes: enemy moves · ×: death");
     if(!$("#replayDialog").open)$("#replayDialog").showModal();
     replayReady??=new Promise(resolve=>{const frame=$("#replayFrame");frame.addEventListener("load",()=>{if(frame.contentWindow.CoopGame){replayApi=frame.contentWindow.CoopGame;resolve();}},{once:true});frame.src="index.html?coop=1";});
     await replayReady;if($("#replayDialog").open)renderReview();
@@ -100,7 +110,7 @@
   function renderReview(){
     const record=replays[reviewSlot];if(!replayApi||!record)return;
     const frame=record.frames[reviewIndex];replayApi.replay(frame.game,reviewSlot);
-    $("#replayLabel").textContent=(reviewIndex+1)+" / "+record.frames.length+" · "+frame.label;
+    $("#replayLabel").textContent=(reviewIndex+1)+" / "+record.frames.length+" · "+I18n.record(frame.label);
     $("#replayPrev").disabled=reviewIndex===0;$("#replayNext").disabled=reviewIndex===record.frames.length-1;
   }
   async function ready(){show(gameScreen);await Promise.all(enginesReady);apis[0].audio();}
@@ -138,17 +148,22 @@
     if(localDev){apis[1].apply(snapshot.game);present(apis[1],1,flow);}
     const multiplier=teamMultiplier(snapshot.game);
     const me=localDev?controlled:slot,myTurn=flow.phase==="planning"&&flow.eligible.includes(me);
-    // The status line names the partner by P1/P2, and the local player as "내".
+    // The status line names the partner by P1/P2, and the local player as "내" ("your").
     const mine=flow.actor===me,actor="P"+(flow.actor+1);
     $("#phaseText").textContent=paused?"PAUSED":flow.phase==="planning"?(myTurn?"YOUR TURN":"P"+(flow.current+1)+" TURN"):flow.phase==="acting"?(mine?"YOUR MOVE":actor+" MOVE"):flow.phase==="upgrade"?(mine?"YOUR LEVEL UP":actor+" LEVEL UP"):flow.phase==="risk"?"RISK":"ENEMY TURN";
     $("#actionHint").dataset.turn=flow.phase==="planning"?(myTurn?"mine":"ally"):"";
-    $("#actionHint").textContent=flow.phase==="planning"?(myTurn?"내 차례 · 이동할 칸을 고르세요":"P"+(flow.current+1)+" 차례 · 칸을 누르면 이동을 추천해요"):flow.phase==="upgrade"?(mine?"내 보상 선택 중":actor+" 보상 선택 중"):flow.phase==="acting"?(mine?"내 기물이 움직이는 중입니다.":actor+"의 행동을 보고 있습니다."):flow.phase==="risk"?"위험 계약 투표 · 둘 다 수락해야 계약이 걸립니다":"몬스터 이동";
-    if(host&&peerAway&&!localDev&&flow.phase!=="over")$("#actionHint").textContent="동료 연결이 끊겨 AUTO가 대신 움직입니다 · "+$("#actionHint").textContent;
+    $("#actionHint").textContent=flow.phase==="planning"?(myTurn?T("내 차례 · 이동할 칸을 고르세요","Your turn · Choose a tile"):T("P"+(flow.current+1)+" 차례 · 칸을 누르면 이동을 추천해요","P"+(flow.current+1)+"’s turn · Tap a tile to suggest a move")):flow.phase==="upgrade"?(mine?T("내 보상 선택 중","Choose your reward"):T(actor+" 보상 선택 중",actor+" is choosing a reward")):flow.phase==="acting"?(mine?T("내 기물이 움직이는 중입니다.","Your piece is moving."):T(actor+"의 행동을 보고 있습니다.","Watching "+actor+"’s move.")):flow.phase==="risk"?T("위험 계약 투표 · 둘 다 수락해야 계약이 걸립니다","Risky Contract vote · Both must accept"):T("몬스터 이동","Enemies are moving");
+    if(host&&peerAway&&!localDev&&flow.phase!=="over")$("#actionHint").textContent=T("동료 연결이 끊겨 AUTO가 대신 움직입니다 · ","Partner disconnected, AUTO is playing · ")+$("#actionHint").textContent;
     if(flow.phase==="over"){
-      $("#rankForm").hidden=localDev;$("#rankStatus").textContent=snapshot.rankText||"";
+      $("#rankForm").hidden=localDev;$("#rankStatus").textContent=I18n.record(snapshot.rankText||"");
       $("#rankSubmit").disabled=Boolean(snapshot.ranked||snapshot.names?.[slot]);
     }
-    if(flow.phase==="over"){for(const api of apis)if(api)api.suspended=true;$("#endScore").textContent=finalScore(snapshot.game).toLocaleString()+"점";$("#endText").textContent="팀 점수"+(multiplier!==1?" "+snapshot.game.world.score.toLocaleString()+"점 × "+multiplier.toFixed(2).replace(/0$/,""):"")+" · "+snapshot.game.world.wave+"턴 · "+snapshot.game.world.kills+"개 처치";show(endScreen);}
+    if(flow.phase==="over"){for(const api of apis)if(api)api.suspended=true;
+      const {score,wave,kills}=snapshot.game.world,times=multiplier===1?"":" × "+multiplier.toFixed(2).replace(/0$/,"");
+      $("#endScore").textContent=finalScore(snapshot.game).toLocaleString()+T("점"," pts");
+      $("#endText").textContent=T("팀 점수"+(times&&" "+score.toLocaleString()+"점"+times)+" · "+wave+"턴 · "+kills+"개 처치","Team score"+(times&&" "+score.toLocaleString()+times)+" · "+count(wave,"turn")+" · "+count(kills,"kill"));
+      show(endScreen);
+    }
     updateDeaths();
     updateTools();
   }
@@ -167,8 +182,9 @@
   }
   // A partner who leaves after the run no longer holds up the ranking entry.
   // The host vanished before the run began: nothing to take over, so the room closes.
-  function hostGone(){leaveRoom();status("방장 연결이 끊겨 방이 닫혔습니다.");}
+  function hostGone(){leaveRoom();status(T("방장 연결이 끊겨 방이 닫혔습니다.","The host disconnected, so the room closed."));}
   function partnerGone(){peer=null;peerAway=true;if(!session){picks[1-slot]={piece:null,ready:false};renderPicks();return;}if(names[slot]&&!ranked)tryRank();}
+  // rankText goes to the partner too, so it is made in Korean and shown through I18n.record.
   // Authority only. Waits for both names; a partner who left is listed as P1/P2.
   function setName(i,name){if(ranked||!session)return;names[i]=name;tryRank();}
   function tryRank(){
@@ -189,18 +205,19 @@
     session=window.CoopSession.create(apis[0],publish);
     session.start(pieces);apis[0].audio();publish();
   }
+  const waitingText=()=>host?T("초대 코드를 친구에게 보내세요.","Send the invite code to a friend."):T("방에 접속하는 중입니다.","Joining the room…");
   function renderPicks(){
     $("#pickScreen").hidden=false;
     const mine=picks[slot]||{};
     for(const button of $("#pickList").children){button.setAttribute("aria-pressed",String(button.dataset.piece===mine.piece));button.disabled=Boolean(mine.ready);}
     $("#pickPlayers").replaceChildren(...[0,1].map(i=>{
       const row=document.createElement("li"),pick=picks[i]||{},waiting=i!==slot&&!peer;
-      row.textContent="P"+(i+1)+(i===slot?" (나)":"")+" · "+(waiting?"참가 대기 중":(pieceName(pick.piece)||"고르는 중")+(pick.ready?" · 준비 완료":""));
+      row.textContent="P"+(i+1)+(i===slot?T(" (나)"," (you)"):"")+" · "+(waiting?T("참가 대기 중","Not here yet"):(pieceName(pick.piece)||T("고르는 중","Choosing"))+(pick.ready?T(" · 준비 완료"," · Ready"):""));
       row.classList.toggle("ready",Boolean(pick.ready));return row;
     }));
-    $("#pickReady").textContent=mine.ready?"준비 취소":"준비";
+    $("#pickReady").textContent=mine.ready?T("준비 취소","Cancel Ready"):T("준비","Ready");
     $("#pickReady").disabled=!mine.piece||!peer;
-    $("#pickStatus").textContent=!peer?(host?"초대 코드를 친구에게 보내세요.":"방에 접속하는 중입니다."):picks.every(p=>p?.ready)?"곧 시작합니다.":"둘 다 준비하면 바로 시작합니다.";
+    $("#pickStatus").textContent=!peer?waitingText():picks.every(p=>p?.ready)?T("곧 시작합니다.","Starting now."):T("둘 다 준비하면 바로 시작합니다.","Starts when you are both ready.");
   }
   function sendPick(){
     picks[slot]={piece:myPiece,ready:Boolean(picks[slot]?.ready)};
@@ -217,7 +234,7 @@
     host=true;localDev=true;slot=0;controlled=0;paused=false;speed=1;autos=[true,true];session=null;
     $("#coopApp").dataset.dev="true";$("#boardViews").classList.add("split");
     await ready();roomCode="LOCAL DEV";$("#roomCode").textContent=roomCode;$("#pickScreen").hidden=true;
-    $("#devControls").hidden=false;$("#devToolsToggle").textContent="도구 숨기기";$("#devToolsToggle").setAttribute("aria-expanded","true");
+    $("#devControls").hidden=false;$("#devToolsToggle").textContent=T("도구 숨기기","Hide Tools");$("#devToolsToggle").setAttribute("aria-expanded","true");
     if(!$("#devTraitSelect").options.length)for(const trait of apis[0].catalog){const option=document.createElement("option");option.value=trait.id;option.textContent=trait.name;$("#devTraitSelect").append(option);}
     startAuthority([myPiece,myPiece]);
   }
@@ -235,14 +252,14 @@
   function updateTools(){
     const view=localDev?controlled:slot,state=cameraStates[view];
     $("#cameraButton").disabled=!state?.canToggle;
-    $("#cameraButton").textContent=state?.focus===view?"동료 보기":"내 기물 보기";
-    $("#cameraButton").setAttribute("aria-label",(localDev?"P"+(view+1)+" 시점 · ":"")+$("#cameraButton").textContent);
+    $("#cameraButton").textContent=state?.focus===view?T("동료 보기","Partner view"):T("내 기물 보기","My view");
+    $("#cameraButton").setAttribute("aria-label",(localDev?"P"+(view+1)+T(" 시점 · "," screen · "):"")+$("#cameraButton").textContent);
     $("#devTools").hidden=!localDev;$("#autoButton").hidden=localDev||!devUnlocked()||!devShown;$("#copyButton").hidden=localDev;
     $("#devAutoBoth").textContent="AUTO BOTH "+(autos.every(Boolean)?"ON":"OFF");$("#devAutoBoth").setAttribute("aria-pressed",String(autos.every(Boolean)));
     for(let i=0;i<2;i++){$("#devAuto"+i).textContent="P"+(i+1)+" AUTO "+(autos[i]?"ON":"OFF");$("#devAuto"+i).setAttribute("aria-pressed",String(autos[i]));}
-    $("#devPause").textContent=paused?"재개":"일시정지";$("#devPause").setAttribute("aria-pressed",String(paused));
-    $("#devSpeed").textContent="SPEED ×"+speed;$("#devPlayer").textContent="조작 P"+(controlled+1);
-    $("#devPiece").textContent="기물 "+(apis[0]?.players()[controlled]?.piece||"pawn").toUpperCase();
+    $("#devPause").textContent=paused?T("재개","Resume"):T("일시정지","Pause");$("#devPause").setAttribute("aria-pressed",String(paused));
+    $("#devSpeed").textContent="SPEED ×"+speed;$("#devPlayer").textContent=T("조작 P","Control P")+(controlled+1);
+    $("#devPiece").textContent=T("기물 ","Piece ")+(apis[0]?.players()[controlled]?.piece||"pawn").toUpperCase();
   }
   const away=i=>host&&peerAway&&!localDev&&i===1-slot;
   function automation(immediate=false){
@@ -285,7 +302,7 @@
     const f=snapshot.flow,left=session?session.timeLeft():Math.max(0,f.deadline-Date.now());
     // Untimed turns (the default) keep the bar full while someone is choosing.
     const fraction=f.phase!=="planning"?0:f.duration?Math.max(0,Math.min(1,left/f.duration)):1;
-    $("#timerText").value=fraction*100;$("#timerText").setAttribute("aria-valuetext",f.phase==="planning"&&!f.duration?"시간 제한 없음":"남은 선택 시간 "+Math.round(fraction*100)+"%");
+    $("#timerText").value=fraction*100;$("#timerText").setAttribute("aria-valuetext",f.phase==="planning"&&!f.duration?T("시간 제한 없음","No time limit"):T("남은 선택 시간 ","Time left ")+Math.round(fraction*100)+"%");
   }
   // Connection badge for online rooms, in the room panel; the menu button carries its colour: the partner's ping, or why it is missing.
   function netStatus(){
@@ -293,8 +310,8 @@
     badge.hidden=!online;if(!online){delete $("#menuButton").dataset.state;return;}
     const quiet=Date.now()-lastHeard>QUIET_MS,state=!peer||peerAway?"lost":quiet?"quiet":rtt==null?"wait":rtt<150?"good":rtt<400?"slow":"bad";
     badge.dataset.state=$("#menuButton").dataset.state=state;
-    badge.querySelector("span").textContent={lost:"연결 끊김",quiet:"응답 없음",wait:"측정 중"}[state]||rtt+"ms";
-    badge.title=state==="lost"?"동료 연결이 끊겨 AUTO가 대신 움직입니다":"동료와의 왕복 지연 시간";
+    badge.querySelector("span").textContent={lost:T("연결 끊김","Offline"),quiet:T("응답 없음","No reply"),wait:T("측정 중","Checking")}[state]||rtt+"ms";
+    badge.title=state==="lost"?T("동료 연결이 끊겨 AUTO가 대신 움직입니다","Partner disconnected, AUTO is playing"):T("동료와의 왕복 지연 시간","Round-trip delay to your partner");
   }
   async function leaveRoom(){
     resetReviews();
@@ -302,17 +319,17 @@
     if(channel)send(host?"host-left":"guest-left");channel?.unsubscribe();channel=null;
     session=null;remote=null;runId=null;paused=false;localDev=false;auto=false;devShown=false;cameras.forEach(c=>c.reset());$("#pickScreen").hidden=true;
     for(const api of apis)if(api)api.suspended=true;
-    $("#coopApp").dataset.dev="false";$("#boardViews").classList.remove("split");updateTools();show(lobby);status("방에서 나왔습니다.");
+    $("#coopApp").dataset.dev="false";$("#boardViews").classList.remove("split");updateTools();show(lobby);status(T("방에서 나왔습니다.","You left the room."));
   }
   async function connect(code,asHost){
     resetReviews();
     showChat(null);const token=++generation;host=asHost;localDev=false;slot=asHost?0:1;peer=null;session=null;remote=null;runId=null;auto=false;devShown=false;paused=false;epoch=0;peerAway=false;lastHeard=Date.now();peerBeat=0;rtt=null;cameras.forEach(c=>c.reset());
     $("#autoButton").textContent="AUTO OFF";$("#autoButton").setAttribute("aria-pressed","false");$("#coopApp").dataset.dev="false";$("#boardViews").classList.remove("split");
-    client??=window.supabase?.createClient(URL,KEY);if(!client){status("연결 모듈을 불러오지 못했습니다. 다시 시도해주세요.");return;}
+    client??=window.supabase?.createClient(URL,KEY);if(!client){status(T("연결 모듈을 불러오지 못했습니다. 다시 시도해주세요.","Couldn’t load the online module. Please try again."));return;}
     await ready();if(token!==generation)return;
     roomCode=code;$("#roomCode").textContent=code;$("#pickRoomCode").textContent=code;updateTools();$("#phaseText").textContent="WAITING";
     picks=[0,1].map(i=>({piece:i===slot?myPiece:null,ready:false}));renderPicks();
-    $("#actionHint").textContent=host?"초대 코드를 친구에게 보내세요.":"방에 접속하는 중입니다.";
+    $("#actionHint").textContent=waitingText();
     channel=client.channel("coop:"+code,{config:{broadcast:{self:false}}});
     const welcome=to=>{peer=to;peerAway=false;lastHeard=Date.now();if(!session)startAuthority();send("welcome",{to,slot:1-slot,snapshot:packet()});};
     channel.on("broadcast",{event:"hello"},({payload})=>{
@@ -358,7 +375,7 @@
       const event={...payload.event,slot:1-slot};input(event,true);
     }).on("broadcast",{event:"host-left"},({payload})=>{
       if(token!==generation||host||payload.from!==peer)return;
-      if(!remote){leaveRoom();status("방장이 나가서 방이 닫혔습니다.");return;}
+      if(!remote){leaveRoom();status(T("방장이 나가서 방이 닫혔습니다.","The host left, so the room closed."));return;}
       takeOver();
     }).on("broadcast",{event:"chat"},({payload})=>{
       // Partner text is untrusted: textContent only, trimmed to the same limit.
@@ -371,7 +388,7 @@
     }).subscribe(value=>{
       if(value!=="SUBSCRIBED"||token!==generation)return;
       // The host may subscribe a moment later, so say hello again until it answers.
-      if(!host){const started=Date.now(),hello=()=>{if(token!==generation||remote||peer)return;if(Date.now()-started>=6000){leaveRoom();status("방을 찾지 못했습니다. 코드를 확인해주세요.");return;}send("hello");joinTimer=setTimeout(hello,1000);};hello();}
+      if(!host){const started=Date.now(),hello=()=>{if(token!==generation||remote||peer)return;if(Date.now()-started>=6000){leaveRoom();status(T("방을 찾지 못했습니다. 코드를 확인해주세요.","Room not found. Check the code."));return;}send("hello");joinTimer=setTimeout(hello,1000);};hello();}
     });
   }
   $("#pickList").replaceChildren(...PIECES.map(([piece,name,move,multiplier])=>{
@@ -386,7 +403,7 @@
     event.preventDefault();const input=$("#chatInput"),text=input.value.trim().slice(0,CHAT_MAX);
     if(!text||!channel||localDev)return;
     const wait=sendGate();chatNote(wait);if(wait)return;
-    send("chat",{text});showChat({who:"나",text,mine:true});input.value="";
+    send("chat",{text});showChat({who:T("나","You"),text,mine:true});input.value="";
   });
   $("#cameraButton").addEventListener("click",()=>{const view=localDev?controlled:slot;if(remote&&cameras[view].toggle(apis[0].players()))render(remote);});
   $("#devAutoBoth").addEventListener("click",()=>{autos=autos.every(Boolean)?[false,false]:[true,true];updateTools();});
@@ -403,7 +420,7 @@
   $("#devBoss").addEventListener("click",()=>debug("boss",$("#devBossSelect").value));
   for(const type of ["pawn","rook"])$("#devSpawn"+type).addEventListener("click",()=>debug("spawn",{type,hp:Number($("#devEnemyHp").value)}));
   $("#devClear").addEventListener("click",()=>debug("clear"));
-  $("#devToolsToggle").addEventListener("click",()=>{const node=$("#devControls");node.hidden=!node.hidden;$("#devToolsToggle").textContent=node.hidden?"도구 보기":"도구 숨기기";$("#devToolsToggle").setAttribute("aria-expanded",String(!node.hidden));});
+  $("#devToolsToggle").addEventListener("click",()=>{const node=$("#devControls");node.hidden=!node.hidden;$("#devToolsToggle").textContent=node.hidden?T("도구 보기","Show Tools"):T("도구 숨기기","Hide Tools");$("#devToolsToggle").setAttribute("aria-expanded",String(!node.hidden));});
   const devTap=()=>{
     if(!devUnlocked())return;
     const now=Date.now();devTaps=devTaps.filter(t=>now-t<1000);devTaps.push(now);
@@ -422,7 +439,7 @@
   $("#replayDialog").addEventListener("close",()=>{if(replayApi)replayApi.suspended=true;});
   $("#hostButton").addEventListener("click",()=>connect(Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join(""),true));
   $("#openJoinButton").addEventListener("click",()=>{closeDialogs();$("#joinStatus").textContent="";$("#joinDialog").showModal();$("#roomInput").focus();$("#roomInput").select();});
-  $("#joinForm").addEventListener("submit",event=>{event.preventDefault();const code=$("#roomInput").value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){ $("#joinStatus").textContent="6자리 초대 코드를 입력하세요.";return;}connect(code,false);});
+  $("#joinForm").addEventListener("submit",event=>{event.preventDefault();const code=$("#roomInput").value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code)){ $("#joinStatus").textContent=T("6자리 초대 코드를 입력하세요.","Enter the 6-character invite code.");return;}connect(code,false);});
   $("#howToPlayButton").addEventListener("click",()=>{closeDialogs();$("#helpDev").hidden=!devUnlocked();$("#helpDialog").showModal();});
   $("#joinClose").addEventListener("click",()=>$("#joinDialog").close());$("#helpClose").addEventListener("click",()=>$("#helpDialog").close());
   for(const dialog of [$("#joinDialog"),$("#helpDialog")])dialog.addEventListener("click",event=>{const r=dialog.getBoundingClientRect();if(event.target===dialog&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom))dialog.close();});

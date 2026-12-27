@@ -24,6 +24,7 @@
     [/^(.+)의 예고 공격$/, (_, boss) => boss + "’s charge"],
     [/^P(\d) 이동$/, (_, n) => "P" + n + " move"],
     [/^적 이동$/, () => "Enemy move"],
+    [/^시작$/, () => "Start"],
     [/^이어받음$/, () => "Took over"],
     [/^P(\d)의 이름을 기다리는 중…$/, (_, n) => "Waiting for P" + n + "’s name…"],
     [/^랭킹 서버에 연결하지 못해 등록할 수 없어요\.$/, () => "Can’t submit: no connection to the ranking server."],
