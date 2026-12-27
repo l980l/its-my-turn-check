@@ -1,13 +1,13 @@
 import type { Clips } from "./clips.ts";
-import { heroTake } from "./clips.ts";
+import { heroTake, moment } from "./clips.ts";
 import { C, Cutter, type Film, type Label } from "./film.ts";
-import { URL_TEXT } from "./features.ts";
+import { MASTER_NOTE, URL_TEXT } from "./features.ts";
 
 export function trailer(clips: Clips): Film {
   const f = new Cutter(clips);
   const words = (title: string, notes: number, options: object = {}) => f.add("words", notes, () => [], { title, bgm: "full", ...options });
   /** Quick cuts inside one scene, so the big name stays where the eye already is. */
-  const burst = (cuts: [id: string, name: string, pick?: number][], each: number, options: { color?: string; flip?: boolean; align?: number; near?: number } = {}, layout: "deck" | "band" = "deck") => cuts.forEach(([id, name, pick], i) => f.hit(layout, id, each, { pick, title: name, step: i, steps: cuts.length, enter: i ? "cut" : "flash", color: C.cyan, ...options }));
+  const burst = (cuts: [id: string, name: string, pick?: number][], each: number, options: { color?: string; flip?: boolean; align?: number; near?: number } = {}, layout: "deck" | "band" = "deck") => cuts.forEach(([id, name, pick], i) => f.hit(layout, id, each, { pick, title: name, step: i, steps: cuts.length, enter: i ? "cut" : "flash", color: C.cyan, note: /master-/.test(id) ? MASTER_NOTE[id.split("-").at(-1)!] : undefined, ...options }));
 
   f.chapter = "hook"; f.song("board", 16);
   words("체스 기물로 싸우는", 8, { piece: "knight" });
@@ -28,14 +28,23 @@ export function trailer(clips: Clips): Film {
   burst([["syn-prismaticImpact", "무지개 충격"], ["syn-eclipse", "일식"]], 8, { color: "#d66efd", flip: true, near: 1 });
   words("특성을 다 키우면", 4, { color: C.gold });
   words("진화", 4, { color: C.gold, piece: "queen", flip: true });
-  burst([["master-shockwave", "초신성"], ["master-diagonalBurst", "빛의 창"], ["master-fork", "기사의 심판"], ["master-crossCheck", "십자 심판"], ["master-echoMonarch", "폭풍의 칼날"], ["master-circuitSovereign", "교차 섬멸"]], 4, { color: C.gold });
+  burst([["master-shockwave", "초신성"], ["master-diagonalBurst", "빛의 창"], ["master-fork", "기사의 심판"], ["master-crossCheck", "십자 심판"], ["master-echoMonarch", "폭풍의 칼날"], ["master-circuitSovereign", "교차 섬멸"]], 8, { color: C.gold });
   f.hit("bleed", "evolve", 8, { enter: "flash", pick: /^evolve/, near: 1.3 });
   f.hit("bleed", "late-build", 16, { enter: "flash", pick: /^strike4/, align: 0.5 });
 
-  // Who they are, one card each: name, what it does, next.
+  // One card each: the attack only this boss has, with its name and what it does.
   f.chapter = "boss"; f.song("boss", 8);
   words("30턴마다 보스", 8, { color: C.red, piece: "queen" });
-  ([["IRON ROOK", "일직선으로 돌진해요", "rook", "#ff4d6d"], ["BLOOD QUEEN", "적을 잡아야 봉인이 풀려요", "queen", "#ff3b5c"], ["VOID BISHOP", "지나간 칸을 막아요", "bishop", "#c084fc"], ["CHECKMATE BISHOP", "SAFE 칸에서만 살아남아요", "bishop", "#53f0e4"], ["CROWN QUEEN", "앞선 네 보스의 공격을 다 써요", "queen", "#ffd166"]] as const).forEach(([title, sub, piece, color], i) => f.add("boss", 8, () => [], { title, sub, piece, color, enter: "flash", flip: i % 2 === 1, step: i, steps: 5 }));
+  type Cut = [mark: RegExp, lead: number]; // the picture starts `lead` seconds before the mark
+  const BOSS: [string, string, string, string, string, number, Cut[]][] = [
+    ["boss-rook", "IRON ROOK", "일직선으로 돌진해요", "rook", "#ff4d6d", 12, [[/^open1/, 0.75], [/^open2/, 0.85]]],
+    ["boss-bloodQueen", "BLOOD QUEEN", "적을 잡아야 봉인이 풀려요", "queen", "#ff3b5c", 12, [[/^seal4/, 1.7]]],
+    ["boss-bishop", "VOID BISHOP", "지나간 칸을 막아요", "bishop", "#c084fc", 12, [[/^open1/, 1.0]]],
+    ["boss-checkmateBishop", "CHECKMATE BISHOP", "SAFE 칸에서만 살아남아요", "bishop", "#53f0e4", 12, [[/^telegraph1/, 0]]],
+    ["boss-queen-patterns", "CROWN QUEEN", "앞선 네 보스의 공격을 다 써요", "queen", "#ffd166", 16, [[/^open-charge/, 0.6], [/^open-blood/, 0.6], [/^open-void/, 0.6], [/^sanctuary/, -0.05]]]];
+  BOSS.forEach(([id, title, sub, piece, color, notes, cuts], i) => f.add("boss", notes, (s) => cuts.map(([mark, lead], k) => {
+    const [at, dur] = s((k * notes) / cuts.length, ((k + 1) * notes) / cuts.length); return { id, at, dur, from: Math.max(0, moment(clips[id], mark) - lead), rate: 1.1 };
+  }), { title, sub, piece, color, enter: "flash", flip: i % 2 === 1, step: i, steps: 5 }));
   // Wide pictures: a wormhole only reads when both of its ends are in view.
   f.hit("band", "item-judgement", 8, { color: C.pink, title: "아이템", step: 0, steps: 3, enter: "slash" });
   f.hit("band", "terrain-wormhole", 12, { color: C.pink, title: "웜홀", step: 1, steps: 3, pick: /^warp/, align: 0.45 });
@@ -51,7 +60,7 @@ export function trailer(clips: Clips): Film {
   const rush = ["chain", "boss-rook", "master-shockwave", "coop-master-relay", "syn-forkedEcho", "enemy-split", "item-judgement", "boss-queen", "master-astralCrown", "coop-syn-encircle", "trait-magnet", "boss-bloodQueen", "syn-arcCircuit", "enemy-ember", "master-magnet", "play-late"];
   rush.forEach((id, i) => f.hit("bleed", id, 2, { enter: i % 4 ? "cut" : "flash", rate: 1.2, near: 1.3 }));
   f.hit("bleed", "checkmate", 8, { color: C.red, bgm: "low", pick: /^captured/ });
-  words("체크메이트", 8, { bgm: "off" });
+  words("It’s your turn...", 8, { bgm: "off" });
   f.add("end", 48, () => [], { enter: "flash", title: "브라우저에서 바로 플레이", sub: URL_TEXT });
   return f.film();
 }

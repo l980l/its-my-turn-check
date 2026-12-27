@@ -66,6 +66,7 @@
   {"bundle": "combat", "id": "boss-bishop", "title": "보스 · VOID BISHOP", "show": "대각선 예고 회피와 처치"},
   {"bundle": "combat", "id": "boss-checkmateBishop", "title": "보스 · CHECKMATE BISHOP", "show": "SAFE 칸으로 이동 → 처치"},
   {"bundle": "combat", "id": "boss-queen", "title": "보스 · CROWN QUEEN", "show": "8방향 예고와 RAGE 두 줄 예고, 처치"},
+  {"bundle": "combat", "id": "boss-queen-patterns", "title": "보스 · CROWN QUEEN의 네 공격", "show": "돌진 → 봉인 → 길 막기 → SAFE 칸"},
   {"bundle": "combat", "id": "item-aegis", "title": "KING'S AEGIS", "show": "무적으로 공격을 버틴다"},
   {"bundle": "combat", "id": "item-stride", "title": "LONG STRIDE RUNE", "show": "사거리 +2"},
   {"bundle": "combat", "id": "item-necklace", "title": "SILVER NECKLACE", "show": "공격 없이 이동해도 턴 유지"},
