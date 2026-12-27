@@ -5,6 +5,14 @@ export const URL_TEXT = "l980l.github.io/its-my-turn-check";
 const LV: [string, string] = ["Lv. 1", "Lv. 5"];
 const trait = (name: string, line: string, color = C.cyan): Label => ({ name, line, color, badge: LV });
 
+/** What each mastered trait does, in a few words. The full text is in traits.js. */
+export const MASTER_NOTE: Record<string, string> = {
+  shockwave: "주변을 더 넓게 휩쓸어요", diagonalBurst: "대각선으로 더 멀리 닿아요", magnet: "약한 적을 더 세게 공격해요", echoBlade: "앞으로 더 멀리 베어요", fork: "나이트 칸을 더 세게 공격해요",
+  crossCheck: "상하좌우로 더 멀리 닿아요", astralCrown: "바깥 고리에 피해 3을 줘요", echoMonarch: "부채꼴이 더 넓어져요", circuitSovereign: "나이트 칸과 상하좌우에 피해 3을 줘요",
+  longStride: "기본 사거리가 더 늘어요", royalStep: "상하좌우로 더 멀리 가요", slipstream: "2턴마다 한 번 더 움직여요", chainSpark: "두 번 잡을 때마다 경험치 +3",
+  tether: "연결선이 길어지고 피해 2를 줘요", resonance: "동료 주변을 더 넓게 공격해요", pincer: "내 주변을 더 넓게 공격해요", rally: "동료가 더 멀리 있어도 돼요", join: "1턴마다 합류할 수 있어요",
+  pin: "줄 옆에 붙은 적도 묶어요", guard: "더 멀리 있는 동료도 지켜요", castling: "3턴마다 자리를 바꿀 수 있어요", relay: "동료가 더 멀리 움직여요" };
+
 export function features(clips: Clips): Film {
   const f = new Cutter(clips);
   const chapter = (id: string, title: string, sub: string, piece: string, color: string, song?: string, enter: "slash" | "tiles" = "slash") => {
@@ -53,9 +61,9 @@ export function features(clips: Clips): Film {
   f.one("cinema", "evolve", { near: 1.3, max: 10, color: C.gold, enter: "slash", cues: [{ text: "Lv. 5에서 특성 경험치를 다 채우면" }, { text: "달인 특성이 돼요", mark: "evolve|master|mastery" }] });
   const MASTER: [string, string, string][] = [["shockwave", "초신성", "충격파"], ["diagonalBurst", "빛의 창", "대각 파동"], ["magnet", "극성 폭풍", "자력 충격"], ["echoBlade", "메아리 칼날", "잔향검"], ["fork", "기사의 심판", "기사의 일격"],
     ["crossCheck", "십자 심판", "십자 타격"], ["astralCrown", "궤도 폭격", "고리 타격"], ["echoMonarch", "폭풍의 칼날", "부채날"], ["circuitSovereign", "교차 섬멸", "교차 타격"]];
-  MASTER.forEach(([id, name, base], i) => f.hit("deck", "master-" + id, 8, { color: [C.gold, C.cyan, C.pink][i % 3], title: name, sub: base, flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "flash" }));
+  MASTER.forEach(([id, name, base], i) => f.hit("deck", "master-" + id, 8, { color: [C.gold, C.cyan, C.pink][i % 3], title: name, sub: base, note: MASTER_NOTE[id], flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "flash" }));
   f.together("grid", ["master-longStride", "master-royalStep", "master-slipstream", "master-chainSpark"], { max: 10, enter: "tiles", labels: [
-    { name: "거인의 보폭", line: "큰 걸음 달인" }, { name: "제왕의 행진", line: "왕의 걸음 달인", color: C.gold }, { name: "무영보", line: "바람걸음 달인", color: C.pink }, { name: "전장의 통찰", line: "연쇄의 깨달음 달인" }] });
+    { name: "거인의 보폭", note: MASTER_NOTE.longStride }, { name: "제왕의 행진", note: MASTER_NOTE.royalStep, color: C.gold }, { name: "무영보", note: MASTER_NOTE.slipstream, color: C.pink }, { name: "전장의 통찰", note: MASTER_NOTE.chainSpark }] });
   f.one("bleed", "late-build", { max: 14, enter: "flash", color: C.gold, title: "완성된 빌드" });
 
   // 적과 특성 적
@@ -73,9 +81,10 @@ export function features(clips: Clips): Film {
     ["bloodQueen", "BLOOD QUEEN", "queen", "#ff3b5c", [["처음엔 봉인 상태라 공격이 안 통해요", /^seal/, 3], ["적 넷을 잡으면 봉인이 풀려요", /^seal2/, 3], ["풀린 동안에는 매 턴 때릴 수 있어요", /^hit1/, 3]]],
     ["bishop", "VOID BISHOP", "bishop", "#c084fc", [["대각선으로 돌진해요", /^telegraph1/, 3], ["지나간 칸은 한동안 막혀요", /^(open|hit)1/, 3], ["한 번 더 피하고 처치!", /^kill/, 3, true]]],
     ["checkmateBishop", "CHECKMATE BISHOP", "bishop", "#53f0e4", [["SAFE 칸으로 가야 살아요", /^telegraph1/, 3], ["금색 칸에 서면 바로 때릴 수 있어요", /^(open|hit)1/, 3], ["SAFE 칸은 갈수록 줄어들어요", /^telegraph2/, 3]]],
-    ["queen", "CROWN QUEEN", "queen", "#ffd166", [["앞의 네 보스 공격을 차례로 써요", /^telegraph1/, 3], ["봉인되면 적부터 잡아야 해요", /^seal/, 4], ["공격을 다 넘기고 처치!", /^kill/, 3, true]]]];
+    ["queen", "CROWN QUEEN", "queen", "#ffd166", [["봉인되면 적부터 잡아야 해요", /^seal/, 4], ["공격을 다 넘기고 처치!", /^kill/, 3, true]]]];
   BOSS.forEach(([id, name, piece, color, parts], i) => {
     f.add("boss", 8, () => [], { title: name, piece, color, enter: "flash", flip: i % 2 === 1, bgm: "low", step: i, steps: 5 });
+    if (id === "queen") f.one("cinema", "boss-queen-patterns", { min: 8, max: 10, color, title: name, cues: [{ text: "앞의 네 보스 공격을 차례로 써요" }] });
     f.parts("cinema", "boss-" + id, parts.map(([text, mark, beats, last]) => ({ text, mark, beats, last, cueLead: last ? 1.6 : 0.3 })), { color, title: name, near: 1.3 });
   });
 
@@ -110,7 +119,7 @@ export function features(clips: Clips): Film {
   const CSYN: [string, string, string, string, string][] = [["chainPrison", "사슬 감옥", "연결선", "핀", "#fca5a5"], ["encircle", "포위망", "협공 일격", "공명 파동", "#fb923c"], ["warHorn", "진군 나팔", "집결", "릴레이", "#bef264"], ["ironShift", "철벽 교대", "수호", "캐슬링", "#93c5fd"], ["escortJoin", "호위 합류", "합류", "수호", "#c4b5fd"]];
   CSYN.forEach(([id, name, a, b, color], i) => f.one("formula", "coop-syn-" + id, { min: 4, max: 6, color, title: name, sub: `${a}+${b}`, enter: i ? "cut" : "flash", flip: i % 2 === 1 }));
   const CM: [string, string, string][] = [["tether", "사슬 번개", "연결선"], ["resonance", "공명 폭발", "공명 파동"], ["pincer", "포위 섬멸", "협공 일격"], ["rally", "전군 집결", "집결"], ["join", "순간 합류", "합류"], ["pin", "결박", "핀"], ["guard", "불굴의 수호", "수호"], ["castling", "왕의 교대", "캐슬링"], ["relay", "질주 계주", "릴레이"]];
-  CM.forEach(([id, name, base], i) => f.hit("band", "coop-master-" + id, 8, { color: [C.gold, G, C.pink][i % 3], title: name, sub: base, flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "slash" }));
+  CM.forEach(([id, name, base], i) => f.hit("band", "coop-master-" + id, 8, { color: [C.gold, G, C.pink][i % 3], title: name, sub: base, note: MASTER_NOTE[id], flip: i % 2 === 1, step: i, steps: 9, enter: i ? "cut" : "slash" }));
   f.one("duo", "coop-revive", { max: 14, color: G, enter: "tiles", cues: [{ text: "동료가 죽으면" }, { text: "레벨업 보상으로 부활시킬 수 있어요", mark: "levelup" }] });
   // Only the player who stayed: the other screen goes its own way once it is cut off.
   f.one("tilt", "coop-disconnect", { tall: true, max: 11, tail: 2.5, rate: 1.6, color: G, title: "연결 끊김", cues: [{ text: "동료 연결이 끊겨도 계속할 수 있어요" }, { text: "AUTO가 대신 움직여요", mark: "^auto", lead: 0.5 }] });

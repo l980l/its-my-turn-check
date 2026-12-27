@@ -116,11 +116,18 @@ const Tabs: React.FC<P> = ({ scene, clips }) => {
     <div style={{ position: "absolute", left: 80, top: 954, height: 110, display: "flex", alignItems: "center" }}><Caption cues={scene.labels.map((l) => ({ text: l.line || "" }))} frames={scene.takes.map((k) => k.at)} color={color} size={60} /></div>
   </AbsoluteFill>;
 };
+/** What a mastered trait does, drawn like the box the game shows when a synergy is found. */
+const Note: React.FC<{ kind: string; name: string; text: string; color: string; side?: "left" | "right" }> = ({ kind, name, text, color, side }) => {
+  const t = useIn(6, 10);
+  return <div style={{ position: "absolute", bottom: 36, ...(side ? { [side]: 60 } : { left: 100 }), width: side ? 660 : 760, padding: "18px 30px 22px", boxSizing: "border-box", borderRadius: 14, background: "#0c1024f0", boxShadow: `inset 0 0 0 2px ${color}8c, 0 16px 50px #000a`, opacity: t, transform: `translateY(${(1 - t) * 40}px)` }}>
+    <Text size={32} color={color}>{kind}</Text><Text size={50} color="#fff8df">{name}</Text><Text size={44} color="#dfe5fb" style={{ whiteSpace: "nowrap" }}>{text}</Text>
+  </div>;
+};
 // A quick card that keeps a wide board whole, with the name on its own strip.
 const Band: React.FC<P> = ({ scene, clips }) => {
   const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], quick = scene.dur < 100, t = useIn(0, quick ? 8 : 12), s = scene.flip ? -1 : 1, h = 806, title = scene.title!, punch = usePunch(clip, take, 0.025);
   return <AbsoluteFill><Checker color={scene.color} />
-    <div style={{ position: "absolute", left: 0, top: scene.flip ? 1080 - h : 0, transform: `translateX(${s * (1 - t) * 500}px) scale(${1 + punch})`, boxShadow: `0 0 0 4px ${scene.color}, 0 0 60px ${scene.color}66` }}><ClipView clip={clip} take={take} w={1920} h={h} crop="board" /></div>
+    <div style={{ position: "absolute", left: 0, top: scene.flip ? 1080 - h : 0, transform: `translateX(${s * (1 - t) * 500}px) scale(${1 + punch})`, boxShadow: `0 0 0 4px ${scene.color}, 0 0 60px ${scene.color}66` }}><ClipView clip={clip} take={take} w={1920} h={h} crop="board" />{scene.note && <Note kind="달인 특성" name={title} text={scene.note} color={scene.color} side={scene.flip ? "right" : "left"} />}</div>
     <div style={{ position: "absolute", left: 80, width: 1760, top: scene.flip ? 0 : h, height: 1080 - h, display: "flex", alignItems: "center", gap: 50, justifyContent: scene.flip ? "flex-end" : "flex-start" }}>
       <Text size={150} color={scene.color} glow={scene.color + "99"} style={{ whiteSpace: "nowrap", opacity: clamp(f / 3, 0, 1), transform: `translateX(${-s * (1 - t) * 160}px)` }}>{title}</Text>
       <div style={{ opacity: t }}>{scene.sub && <Text size={56} color="#dfe5fb" style={{ marginBottom: 18, whiteSpace: "nowrap" }}>{`${scene.sub} 달인`}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} /></div>
@@ -148,7 +155,7 @@ const Grid: React.FC<P> = ({ scene, clips }) => {
       const label = scene.labels[i], color = label.color || scene.color, s = clamp((f - i * NOTE_F * 2) / 14, 0, 1), e = 1 - (1 - s) ** 3;
       return <div key={take.id} style={{ position: "absolute", left: i % 2 ? 980 : 40, top: i < 2 ? 26 : 552, width: 900, height: 510, opacity: e, transform: `perspective(1400px) rotateX(${(1 - e) * -70}deg)`, transformOrigin: "50% 0" }}>
         <Frame color={color} w={900} h={404} style={{ top: 0, left: 0 }}><Close clip={clips[take.id]} take={take} w={900} h={404} base={1.12} /></Frame>
-        <div style={{ position: "absolute", top: 414, left: 4, display: "flex", alignItems: "baseline", gap: 28 }}><Text size={66} color={color} glow={color + "77"}>{label.name}</Text>{label.line && <Text size={50}>{label.line}</Text>}</div>
+        <div style={{ position: "absolute", top: 414, left: 4, display: "flex", alignItems: "baseline", gap: 28 }}><Text size={66} color={color} glow={color + "77"} style={{ whiteSpace: "nowrap" }}>{label.name}</Text>{label.line && <Text size={50}>{label.line}</Text>}{label.note && <div style={{ padding: "4px 20px 8px", borderRadius: 12, background: "#0c1024f0", boxShadow: `inset 0 0 0 2px ${color}8c` }}><Text size={40} color="#dfe5fb" style={{ whiteSpace: "nowrap" }}>{label.note}</Text></div>}</div>
       </div>;
     })}
   </AbsoluteFill>;
@@ -159,7 +166,7 @@ const Deck: React.FC<P> = ({ scene, clips }) => {
   return <AbsoluteFill><Checker color={scene.color} angle={scene.flip ? 14 : -14} />
     <div style={{ position: "absolute", top: 60, left: scene.flip ? 900 : 60, width: 960, height: 960, perspective: 1800 }}>
       {[2, 1].map((k) => <div key={k} style={{ position: "absolute", inset: 0, transform: `translate(${-s * k * 26}px, ${k * 12}px) rotate(${tilt + s * k * 2.4}deg)`, background: "#12132e", boxShadow: `0 0 0 3px ${scene.color}${k === 1 ? "77" : "33"}` }} />)}
-      <Frame color={scene.color} w={960} h={960} style={{ transform: `translateX(${s * (1 - pop) * (quick ? 300 : 700)}px) rotateY(${s * (1 - pop) * (quick ? 25 : 50)}deg) rotate(${tilt}deg) scale(${1 + punch})` }}><Close clip={clip} take={take} w={960} h={960} base={1.08} zoom={scene.near} /></Frame>
+      <Frame color={scene.color} w={960} h={960} style={{ transform: `translateX(${s * (1 - pop) * (quick ? 300 : 700)}px) rotateY(${s * (1 - pop) * (quick ? 25 : 50)}deg) rotate(${tilt}deg) scale(${1 + punch})` }}><Close clip={clip} take={take} w={960} h={960} base={1.08} zoom={scene.near} />{scene.note && <Note kind="달인 특성" name={title} text={scene.note} color={scene.color} />}</Frame>
     </div>
     <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 60 : 1140, width: 730, display: "flex", flexDirection: "column", justifyContent: "center", gap: 30 }}>
       {scene.sub && <Text size={56} color="#c6cce6" style={{ opacity: t }}>{`${scene.sub} 달인`}</Text>}
@@ -181,14 +188,26 @@ const Formula: React.FC<P> = ({ scene, clips }) => {
     </div>
   </AbsoluteFill>;
 };
-const Boss: React.FC<P> = ({ scene }) => {
+/** The boss at work: its own attack on a wide board, its name beside it. */
+const BossShow: React.FC<P> = ({ scene, clips }) => {
+  const f = useCurrentFrame(), take = scene.takes[active(scene.takes, f)], clip = clips[take.id], e = useIn(0, 12), t = useIn(4, 12), s = scene.flip ? -1 : 1, jump = take.at ? Math.max(0, 1 - (f - take.at) / 8) : 0, title = scene.title!;
+  return <AbsoluteFill><Floor color={scene.color} accent="#3a0d25" speed={2.4} opacity={0.5} />
+    <Frame color={scene.color} w={1230} h={960} style={{ top: 60, left: scene.flip ? 50 : 640, transform: `translateX(${s * (1 - e) * 400}px)` }}><ClipView clip={clip} take={take} w={1230} h={960} crop="board" /><AbsoluteFill style={{ background: scene.color, opacity: jump * 0.5 }} /></Frame>
+    <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 1325 : 50, width: 550, display: "flex", flexDirection: "column", justifyContent: "center", gap: 34, opacity: t, transform: `translateX(${-s * (1 - t) * 160}px)` }}>
+      <Piece kind={scene.piece!} size={250} color={scene.color} />
+      <Text size={fit(title, 550, 130)} glow={scene.color}>{title}</Text>{scene.sub && <Text size={56} style={{ textWrap: "balance" }}>{scene.sub}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} />
+    </div>
+  </AbsoluteFill>;
+};
+const Boss: React.FC<P> = (props) => (props.scene.takes.length ? <BossShow {...props} /> : <BossCard {...props} />);
+const BossCard: React.FC<P> = ({ scene }) => {
   const f = useCurrentFrame(), e = usePop(0, 11), t = useIn(4, 14), s = scene.flip ? -1 : 1, line = clamp(f / 14, 0, 1), title = scene.title!;
   return <AbsoluteFill><Floor color={scene.color} accent="#3a0d25" speed={2.4} opacity={0.5} />
     <svg width={1920} height={1080} style={{ position: "absolute" }}>{[[960 + s * 420, 0, 960 + s * 420, 1080], [0, 560, 1920, 560], [960 + s * 960, 20, 960 - s * 120, 1100], [960 - s * 120, 20, 960 + s * 960, 1100]].map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={mix(x1, x2, line)} y2={mix(y1, y2, line)} stroke={scene.color} strokeWidth={70} opacity={0.12 + 0.07 * Math.sin(f / 4 + i)} />)}</svg>
     <Piece kind={scene.piece!} size={860} color={scene.color} style={{ position: "absolute", left: 960 + s * 420 - 430, top: 110, transform: `scale(${mix(1.7, 1, e)})`, opacity: clamp(f / 5, 0, 1) }} />
     <Burst x={960 + s * 420} y={820} color={scene.color} start={6} />
     <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 960 : 90, width: 900, display: "flex", flexDirection: "column", justifyContent: "center", gap: 40, opacity: t, transform: `translateX(${-s * (1 - t) * 200}px)` }}>
-      <Text size={fit(title, 880, 190)} glow={scene.color}>{title}</Text>{scene.sub && <Text size={58}>{scene.sub}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} />
+      <Text size={fit(title, 880, 190)} glow={scene.color}>{title}</Text><Pips step={scene.step} steps={scene.steps} color={scene.color} />
     </div>
   </AbsoluteFill>;
 };

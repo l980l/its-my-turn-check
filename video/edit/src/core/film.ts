@@ -4,7 +4,7 @@ import { endOf, endTake, heroTake, type Clips, type Cue, type Take } from "./cli
 export type Layout = "title" | "chapter" | "cinema" | "board" | "accordion" | "split" | "grid" | "deck" | "formula" | "boss" | "duo" | "tilt" | "phones" | "words" | "wall" | "strips" | "tabs" | "band" | "bleed" | "end";
 export type Enter = "cut" | "flash" | "slash" | "tiles" | "drop";
 export type Bgm = "full" | "low" | "off";
-export type Label = { name: string; line?: string; color?: string; cues?: Cue[]; badge?: [string, string]; piece?: string };
+export type Label = { name: string; line?: string; color?: string; cues?: Cue[]; badge?: [string, string]; piece?: string; note?: string };
 export type Scene = {
   key: string; chapter: string; layout: Layout; enter: Enter; bgm: Bgm; from: number; dur: number; color: string;
   takes: Take[]; labels: Label[]; cues: Cue[]; title?: string; sub?: string; piece?: string; flip?: boolean; step?: number; steps?: number; crop?: "full" | "board";
@@ -16,6 +16,8 @@ export type Scene = {
   push?: { zoom: number; in?: string; out?: string };
   /** Full-picture layouts: how far the camera closes in on every hit. Leaves the score and trait slots out while it does. */
   near?: number;
+  /** Band and deck: what the trait does, in a box like the game's own notice. */
+  note?: string;
 };
 /** A song from scripts/songs.mjs, in frames of the film. `skip` is how far into its two-bar build-up it starts. */
 export type Song = { name: string; from: number; dur: number; skip: number };

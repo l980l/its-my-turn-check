@@ -1,4 +1,4 @@
-import { at, scene, hit, pass, retreat, sweep, check, bossFight } from "./lib.mjs";
+import { alive, at, open, scene, stage, hit, pass, retreat, sweep, check, bossFight } from "./lib.mjs";
 
 const boss = (id, title, options, extra = {}) => scene("boss-" + id, "보스 · " + title, { piece: "queen", wave: 31, score: 42800, traits: { shockwave: 2, longStride: 1 }, ...options }, async (t) => {
   const result = await bossFight(t); if (extra.hits && result.hits < extra.hits) throw new Error("too few hits");
@@ -39,4 +39,19 @@ export default [
   boss("bishop", "VOID BISHOP", { boss: { kind: "bishop", x: 3, y: -3, hp: 2, bossAxis: "diagUp", dash: { axis: "diagUp", sign: -1, length: 4 } }, enemies: at(0, 0, [[-7, -2], [-6, 3, "knight"]]) }),
   boss("checkmateBishop", "CHECKMATE BISHOP", { boss: { kind: "checkmateBishop", x: 3, y: -1, hp: 2 }, enemies: at(0, 0, [[-7, 1], [-6, -3, "knight"]]) }),
   boss("queen", "CROWN QUEEN", { boss: { kind: "queen", x: 3, y: 0, hp: 3, bossAxis: "row", dash: { axis: "row", sign: -1, length: 4 } }, enemies: at(0, 0, [[-6, -2], [-7, 3, "knight"], [-5, 0], [-4, 4]]) }),
+  // Her four attacks one after another, a fresh board for each. In a real fight they come in this order, but a full round takes far too long to film.
+  { id: "boss-queen-patterns", title: "보스 · CROWN QUEEN의 네 공격", seed: 7, view: "close", async run(t) {
+    const FORMS = [
+      ["charge", { x: 4, y: 0, bossPhase: "telegraph", bossAxis: "row", dash: { axis: "row", sign: -1, length: 5 } }, [[-6, -2], [-7, 3, "knight"]]],
+      ["blood", { x: 3, y: -1, bossPhase: "sealed", seals: 2, sealMax: 2, bossAxis: null, dash: null }, [[-2, 0], [-2, -2, "knight"], [-6, 3]]],
+      ["void", { x: 3, y: -3, bossPhase: "telegraph", bossAxis: "diagUp", dash: { axis: "diagUp", sign: -1, length: 4 } }, [[-7, -2], [-6, 3, "knight"]]],
+      ["sanctuary", { x: 3, y: -1, bossPhase: "sanctuary", safeCells: [], anchors: [], trials: 1, bossAxis: null, dash: null }, [[-7, 1], [-6, -3, "knight"]]]];
+    for (const [i, [gimmick, form, cells]] of FORMS.entries()) {
+      const options = { piece: "queen", wave: 31, score: 42800, traits: { longStride: 1 }, boss: { kind: "queen", hp: 4, step: i, gimmick, ...form }, enemies: at(0, 0, cells) }, setup = gimmick === "sanctuary" ? "G.chooseSafeCells(G.boss())" : "";
+      if (i) await stage(t, options, setup); else await open(t, options, setup);
+      await check(t, `G.boss().gimmick === "${gimmick}"`, "wrong attack"); t.mark(gimmick); await t.wait(550);
+      if (gimmick === "blood") { await hit(t, -2, 0, { gone: 1 }); await hit(t, -2, -2, { gone: 1, rest: 0 }); } else await retreat(t, { rest: 0 }, "strike");
+      await check(t, `G.boss().bossPhase === "vulnerable"`, "she did not open"); t.mark("open-" + gimmick); await t.wait(700); await alive(t);
+    }
+  } },
 ];
