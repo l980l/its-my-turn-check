@@ -12,6 +12,7 @@
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(max-width: 560px)" type="image/webp" />
     <link rel="stylesheet" href="style.css?v=v0.21.39" />
     <script src="ui-scale.js?v=v0.21.37"></script>
+    <script src="i18n.js?v=v0.22.0"></script>
     <!-- Kept local so the Android build is fully playable without a network connection. -->
     <style>
       @font-face { font-family: "Bungee"; src: url("assets/fonts/Bungee-Regular.ttf") format("truetype"); font-display: swap; }
@@ -1212,6 +1213,7 @@
         <button id="soundToggle" aria-label="게임 설정"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
         <div id="soundPanel" class="sound-panel hidden" role="group" aria-label="게임 설정">
           <strong>게임 설정</strong>
+          <div class="setting-row"><span>언어 · Language</span><select id="langSelect" aria-label="언어 · Language"><option value="ko">한국어</option><option value="en">English</option></select></div>
           <div class="setting-row"><span>배경음악</span><select id="bgmSelect" aria-label="배경음악"><option value="">기본</option><option value="board">체스판</option><option value="rush">질주</option><option value="boss">보스전</option><option value="duo">둘이서</option><option value="climb">오르막</option></select></div>
           <div class="sound-row"><span>음악</span><input id="bgmVolumeRange" aria-label="배경음악 음량" type="range" min="0" max="100" value="100" /><output id="bgmVolumeValue">100%</output></div>
           <div class="sound-row"><span>효과음</span><input id="sfxVolumeRange" aria-label="효과음 음량" type="range" min="0" max="100" value="100" /><output id="sfxVolumeValue">100%</output></div>
@@ -1223,7 +1225,7 @@
         </div>
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.41</b> · 2026.12.27</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.22.0</b> · 2026.12.27</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1381,8 +1383,9 @@
         </div>
       </section>
     </main>
-    <script src="traits.js?v=v0.21.33"></script>
-    <script src="enemy-traits.js?v=v0.15.2"></script>
+    <script>I18n.apply();</script>
+    <script src="traits.js?v=v0.22.0"></script>
+    <script src="enemy-traits.js?v=v0.22.0"></script>
     <script src="enemy-trait-icons.js?v=v0.21.39"></script>
     <script src="piece-art.js?v=v0.21.39"></script>
     <style>
@@ -1393,7 +1396,7 @@
       .coop-embedded .overlay { background:rgba(7,9,24,.6); }
       .coop-replay .hud { display:none !important; }
     </style>
-    <script src="coop-runtime.js?v=v0.21.38"></script>
-    <script src="game.js?v=v0.21.41"></script>
+    <script src="coop-runtime.js?v=v0.22.0"></script>
+    <script src="game.js?v=v0.22.0"></script>
   </body>
 </html>

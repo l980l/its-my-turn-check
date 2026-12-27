@@ -4,6 +4,7 @@
   root.EnemyTraits = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const { T } = globalThis.I18n || require("./i18n.js");
 
   const definitions = Object.freeze({
     guardian: Object.freeze({ id:"guardian", name:"수호", desc:"인접 적을 특성 공격에서 보호합니다. 직접 공격은 가능합니다. 수호자·보스는 제외합니다.", color:"#55e6e0", icon:"⬡" }),

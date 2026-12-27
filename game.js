@@ -1,4 +1,5 @@
 (() => {
+  const { T } = I18n;
   const c = document.querySelector("#game"),
     g = c.getContext("2d"),
     $ = (s) => document.querySelector(s),
@@ -80,6 +81,7 @@
       soundToggle: $("#soundToggle"),
       soundPanel: $("#soundPanel"),
       statusChips: $("#statusChips"),
+      langSelect: $("#langSelect"),
       bgmSelect: $("#bgmSelect"),
       bgmVolumeRange: $("#bgmVolumeRange"),
       bgmVolumeValue: $("#bgmVolumeValue"),
@@ -4450,6 +4452,7 @@
   let settingsTaps = [];
   function settingsTapped() {
     ui.soundPanel.classList.toggle("hidden");
+    ui.langSelect.disabled = S.running; // the page reloads, which would end the run
     askQuit(false);
     if (!S.dev || !S.running) return;
     const now = performance.now();
@@ -4777,6 +4780,8 @@
   ui.sfxVolumeRange.addEventListener("input", (e) => setBusVolume("sfx", Number(e.target.value)));
   ui.offscreenIndicatorToggle.addEventListener("change", (e) => setOffscreenIndicators(e.target.checked));
   ui.enemyTrailToggle.addEventListener("change", (e) => setEnemyTrail(e.target.checked));
+  ui.langSelect.value = I18n.lang;
+  ui.langSelect.addEventListener("change", (e) => I18n.set(e.target.value));
   if (ui.uiScaleSelect) {
     syncUiScaleSelect();
     ui.uiScaleSelect.addEventListener("change", (e) => window.UiScale?.set(e.target.value));

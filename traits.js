@@ -4,6 +4,7 @@
   root.TraitSystem = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const { T } = globalThis.I18n || require("./i18n.js");
 
   const SLOT_LIMIT = 6;
   const MAX_LEVEL = 5;

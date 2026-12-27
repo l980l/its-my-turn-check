@@ -4,6 +4,7 @@
   else root.CoopRuntime = api;
 })(typeof window === "object" ? window : globalThis, function () {
   "use strict";
+  const { T } = globalThis.I18n || require("./i18n.js");
   const copy = value => JSON.parse(JSON.stringify(value));
   const fields = ["chain","displayChain","grace","invincibleBeats","rangeBoostMoves","extendedMoves","traitRerolls","relayMoves","relayBoost"];
   // With teamTraits both players share one XP bar, level and trait set (co-op catalog only).

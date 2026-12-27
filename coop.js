@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  const { T } = I18n;
   const URL="https://ganvrpzlsmvbmcilerpq.supabase.co", KEY="sb_publishable_9VAPG9uz4EonoI_naGXemw_PCGDqOc4";
   const $=selector=>document.querySelector(selector), me=crypto.randomUUID();
   const lobby=$("#lobby"),gameScreen=$("#gameScreen"),endScreen=$("#endScreen");
