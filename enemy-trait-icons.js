@@ -143,7 +143,7 @@
     const edge = !!(options && options.edge);
     const base = Number(cell);
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(base) || base <= 0 || !ids.length) return [];
-    const size = edge ? 14 : Math.max(20, Math.min(34, base * .44));
+    const size = edge ? 14 : Math.max(14, Math.min(34, base * .44));
     const positions = edge
       ? [
         { x:x, y:y - 7 },

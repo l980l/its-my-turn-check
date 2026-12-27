@@ -10,7 +10,7 @@
     <title>It’s My Turn… Check! — turn-based chess survival</title>
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(min-width: 561px)" type="image/webp" />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(max-width: 560px)" type="image/webp" />
-    <link rel="stylesheet" href="style.css?v=v0.21.29" />
+    <link rel="stylesheet" href="style.css?v=v0.21.39" />
     <script src="ui-scale.js?v=v0.21.37"></script>
     <!-- Kept local so the Android build is fully playable without a network connection. -->
     <style>
@@ -58,13 +58,13 @@
       .choices b {
         margin-left: 0;
       }
-      .upgrade-option { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+      .upgrade-option { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; }
       .upgrade-option[hidden] { display: none; }
       .upgrade-option .upgrade-choice { width: 100%; }
-      .choices .upgrade-info { display: flex; align-items: center; justify-content: center; align-self: center; flex: none; height: 44px; min-height: 44px; width: 44px; margin: 2px 0 0; padding: 12px; border: 0; background: transparent; box-shadow: none; color: #a8c9d4; -webkit-tap-highlight-color: transparent; }
+      .choices .upgrade-info { position: absolute; top: 0; right: 0; display: flex; align-items: center; justify-content: center; height: 44px; min-height: 44px; width: 44px; margin: 0; padding: 12px; border: 0; background: transparent; box-shadow: none; color: #8f9ac4; }
       .upgrade-info svg { width: 18px; height: 18px; }
       .choices .upgrade-info:hover, .choices .upgrade-info:active, .choices .upgrade-info:focus-visible { background: transparent; box-shadow: none; filter: none; transform: none; outline: none; }
-      .upgrade-info:hover svg, .upgrade-info:active svg, .upgrade-info:focus-visible svg, .upgrade-info[aria-expanded="true"] svg { color: #53f0e4; filter: drop-shadow(0 0 4px #53f0e4); }
+      .upgrade-info:hover svg, .upgrade-info:active svg, .upgrade-info:focus-visible svg, .upgrade-info[aria-expanded="true"] svg { color: #53f0e4; }
       .choices .upgrade-info[hidden], .choices .upgrade-choice span[hidden] { display: none; }
       .choices .upgrade-info[aria-expanded="true"] { color: #53f0e4; }
       .upgrade-detail { margin-top: 16px; padding: 14px; border-top: 1px solid #53f0e444; text-align: left; }
@@ -83,30 +83,55 @@
       .upgrade[data-mode="trait"] .eyebrow { display: none; }
       .upgrade[data-mode="trait"] h2 { font-size: clamp(24px, calc(4vw / var(--ui-scale, 1)), 34px); margin: 8px 0 18px; }
       .upgrade[data-mode="trait"] .choices { flex: none; }
-      .upgrade[data-mode="trait"] .upgrade-choice { flex: 1 0 auto; height: auto; min-height: 118px; padding: 12px 6px; }
-      .upgrade[data-mode="trait"] .upgrade-choice strong { font-size: clamp(12px, calc(2vw / var(--ui-scale, 1)), 14px); margin: 8px 0 0; overflow-wrap: anywhere; }
+      .upgrade[data-mode="trait"] .upgrade-choice { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; flex: 1 0 auto; height: auto; min-height: 196px; padding: 22px 12px 18px; background: radial-gradient(circle at 50% 54px, color-mix(in srgb, var(--trait-color) 24%, transparent), transparent 92px), var(--ink-2); border-color: color-mix(in srgb, var(--trait-color) 45%, transparent); }
+      .upgrade[data-mode="trait"] .upgrade-choice strong { font-size: 17px; font-weight: 700; letter-spacing: 0; margin: 14px 0 0; overflow-wrap: anywhere; }
       .upgrade[data-mode="trait"] .upgrade-detail { flex: none; max-height: 160px; margin-top: 8px; padding: 10px 4px; overflow-y: auto; touch-action: pan-y; }
       .upgrade[data-mode="trait"] .upgrade-detail.hidden { display: none; }
-      .upgrade [data-level="1"] { --trait-color: #b9c5dc; }
+      .upgrade [data-level="1"] { --trait-color: #9db8ff; }
       .upgrade [data-level="2"] { --trait-color: #6ee7b7; }
       .upgrade [data-level="3"] { --trait-color: #d66efd; }
       .upgrade [data-level="4"] { --trait-color: #ffd166; }
       .upgrade [data-level="5"] { --trait-color: #ff9f43; }
-      .choices .upgrade-choice[data-level] b, .choices .upgrade-choice[data-level] strong { color: var(--trait-color); }
-      .upgrade[data-mode="trait"] .upgrade-choice span { margin-top: 5px; color: #b6c2d5; font-size: 12px; }
+      .choices .upgrade-choice[data-level] b { color: var(--trait-color); }
+      .choices .upgrade-choice[data-level] strong { color: var(--text); }
+      .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon { width: 58px; height: 58px; }
+      .upgrade[data-mode="trait"] .upgrade-choice span { margin-top: 4px; color: var(--trait-color); font-size: 13px; font-weight: 700; }
       .upgrade-detail p { white-space: pre-line; }
       /* One line on each trait card: what it does, or what this upgrade changes. */
-      .choices .choice-effect { display: block; margin-top: 6px; color: #e2e8f5; font-size: clamp(12px, calc(1.8vw / var(--ui-scale, 1)), 13px); font-weight: 500; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+      .choices .choice-effect { display: block; margin-top: 10px; color: #cfd7ee; font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: 0; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
       .choices .choice-effect[hidden] { display: none; }
+      /* Phones held upright: one card per row, so names and effects read on full lines. */
+      @media (max-width: 560px) and (min-height: 520px) {
+        /* Stacked cards make a taller panel than the row on wide screens, so it starts higher. */
+        .upgrade[data-mode="trait"] { top: max(16px, calc(calc(50dvh / var(--ui-scale, 1)) - 240px)); max-height: min(calc(86dvh / var(--ui-scale, 1)), calc(calc(50dvh / var(--ui-scale, 1)) + 224px)); }
+        .upgrade[data-mode="trait"] .choices { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 10px; }
+        .upgrade[data-mode="trait"] .upgrade-choice { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; align-content: center; min-height: 96px; padding: 12px 44px 12px 14px; text-align: left; background: radial-gradient(circle at 42px 50%, color-mix(in srgb, var(--trait-color) 26%, transparent), transparent 74px), var(--ink-2); }
+        .upgrade[data-mode="trait"] .upgrade-choice b { grid-row: 1 / 4; align-self: center; margin: 0; }
+        .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon { width: 50px; height: 50px; }
+        .upgrade[data-mode="trait"] .upgrade-choice strong { margin: 0; justify-self: start; }
+        .upgrade[data-mode="trait"] .upgrade-choice span { margin-top: 1px; justify-self: start; }
+        .upgrade[data-mode="trait"] .choice-effect { margin-top: 5px; justify-self: start; text-wrap: pretty; }
+        .upgrade[data-mode="trait"] .upgrade-option:not([hidden]) { flex: none; }
+      }
+      /* Small upright phones: three cards and the reroll fit above the settings button. */
+      @media (max-width: 560px) and (min-height: 520px) and (max-height: 700px) {
+        .upgrade[data-mode="trait"] { top: 12px; max-height: calc(100dvh / var(--ui-scale, 1) - 24px); padding: 12px 14px; }
+        .upgrade[data-mode="trait"] h2 { margin: 2px 0 10px; font-size: 22px; }
+        .upgrade[data-mode="trait"] .choices { gap: 8px; }
+        .upgrade[data-mode="trait"] .upgrade-choice { grid-template-columns: 44px minmax(0, 1fr); column-gap: 10px; min-height: 84px; padding: 8px 40px 8px 10px; }
+        .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon { width: 42px; height: 42px; }
+        .upgrade[data-mode="trait"] .choice-effect { margin-top: 2px; font-size: 13px; line-height: 1.4; }
+        #traitReroll { margin-top: 8px; }
+      }
       /* Short screens (landscape phones, two-player DEV halves): a smaller title and slimmer
          cards leave room for an opened description. */
       @media (max-height: 519px) {
         .upgrade[data-mode="trait"] { top: 8px; max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px); padding: 12px 18px; }
-        .upgrade[data-mode="trait"] h2 { font-size: 22px; margin: 0 0 10px; }
+        .upgrade[data-mode="trait"] h2 { font-size: 22px; margin: 0 0 6px; }
         .upgrade[data-mode="trait"] .upgrade-choice { min-height: 0; padding: 8px 6px; }
         .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon { width: 32px; height: 32px; }
       }
-      #traitReroll { align-self: center; margin: 2px 0 0; padding: 8px 14px; border-color: #ffffff33; background: transparent; color: #c5d3e8; box-shadow: none; font-size: 12px; }
+      #traitReroll { align-self: center; min-height: 44px; margin: 14px 0 0; padding: 8px 20px; border-color: var(--line); background: transparent; color: #c5d3e8; box-shadow: none; font-size: 14px; }
       #traitReroll[hidden] { display: none; }
       #traitReroll:disabled { opacity: .35; cursor: default; transform: none; filter: none; }
       .upgrade[data-mode="bonus"] { width: min(calc(94vw / var(--ui-scale, 1)), 400px); padding: 24px; }
@@ -121,7 +146,7 @@
         /* A watching teammate's note replaces the title, so both halves are the same height. */
         .panel.upgrade[data-mode]:has(.coop-reward-note:not([hidden])) h2 { display: none; }
         .panel.upgrade[data-mode] .coop-reward-note { margin: 0 0 6px; font-size: 12px; line-height: 1.3; }
-        .panel.upgrade[data-mode] .upgrade-choice { height: auto; min-height: 0; padding: 8px 4px; }
+        .panel.upgrade[data-mode] .upgrade-choice { height: auto; min-height: 0; padding: 6px 4px; }
         .panel.upgrade[data-mode] .choices b { font-size: 24px; }
         .panel.upgrade[data-mode] .upgrade-choice strong { margin: 4px 0 0; font-size: 12px; }
         .panel.upgrade[data-mode] .upgrade-choice span { margin-top: 3px; font-size: 12px; }
@@ -322,69 +347,45 @@
     }
   </style>
   <style>
-    .sound-control {
-      position: absolute;
-      z-index: 6;
-      right: 18px;
-      bottom: 18px;
-      font:
-        500 10px "DM Mono",
-        monospace;
-      color: #c6c9dc;
-    }
-    .sound-control button {
-      display: grid;
-      place-items: center;
-      width: 46px;
-      height: 46px;
-      margin: 0;
-      padding: 0;
-      color: #53f0e4;
-      background: #191b34;
-      border-color: #53f0e4;
-      box-shadow: none;
-      font-size: 22px;
-    }
-    .sound-control label {
-      position: absolute;
-      right: 0;
-      bottom: 52px;
-      display: grid;
-      gap: 8px;
-      width: 230px;
-      padding: 11px 12px;
-      background: #14162df7;
-      border: 1px solid #53f0e477;
-      box-shadow: 0 0 18px #53f0e422;
-    }
+    .sound-control { position: absolute; z-index: 6; right: 18px; bottom: 18px; color: var(--muted); font-size: 14px; }
+    .sound-control button { display: grid; place-items: center; width: 46px; height: 46px; margin: 0; padding: 0; color: #cdd6f4; background: #161a38e6; border-color: var(--line); box-shadow: 0 6px 16px #02030c99, inset 0 1px 0 #ffffff1f; }
+    .sound-panel { position: absolute; right: 0; bottom: 56px; display: grid; gap: 2px; width: min(300px, calc(100vw / var(--ui-scale, 1) - 20px)); max-height: calc(100dvh / var(--ui-scale, 1) - 84px); padding: 14px 16px; overflow-y: auto; touch-action: pan-y; border: 1px solid var(--line); border-radius: 10px; background: var(--checker); box-shadow: var(--lift); }
     .sound-control .hidden {
       display: none;
     }
-    .sound-row { display: grid; grid-template-columns: 31px 1fr 36px; align-items: center; gap: 8px; }
-    .sound-row span { color: #adb3d0; font-size: 12px; }
-    .sound-control input {
-      width: 100%;
-      accent-color: #53f0e4;
-    }
-    .sound-control output {
-      color: #53f0e4;
-      width: 30px;
-      text-align: right;
-    }
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #adb3d0; font-size: 12px; }
-    .setting-row input { width: auto; accent-color: #53f0e4; }
-    .setting-row select { padding: 3px 6px; border: 1px solid #53f0e466; background: #0d1330; color: #eef3ff; font: 500 12px monospace; }
+    .sound-row { display: grid; grid-template-columns: 64px 1fr 44px; align-items: center; gap: 10px; min-height: 44px; }
+    .sound-row span { color: var(--muted); font-size: 14px; }
+    .sound-control input { width: 100%; }
+    .sound-control output { color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; color: var(--muted); font-size: 14px; }
+    .setting-row input { appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0; border: 1px solid var(--line); border-radius: 13px; background: #090b1e; cursor: pointer; transition: background .15s, border-color .15s; }
+    .setting-row select { min-height: 36px; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: #090b1e; color: var(--text); font-size: 14px; }
+      .setting-row input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #8f9ac4; transition: transform .15s, background .15s; }
+      .setting-row input:checked { border-color: #53f0e4; background: #1d6f73; }
+      .setting-row input:checked::before { background: #dffffb; transform: translateX(18px); }
+      .setting-row input:focus-visible, .setting-row select:focus-visible, .sound-row input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+      .sound-row input { appearance: none; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+      .sound-row input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #53f0e4; opacity: .9; }
+      .sound-row input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%; background: #dffffb; box-shadow: 0 2px 6px #02030c; }
+      .sound-row input::-moz-range-track { height: 4px; border-radius: 2px; background: #53f0e4; }
+      .sound-row input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #dffffb; }
+      .sound-panel strong { color: var(--text); font-size: 16px; }
+      .sound-panel button { display: block; width: 100%; height: 44px; margin-top: 8px; box-shadow: none; color: var(--text); font-size: 14px; }
+      .quit-ask p { margin: 10px 0 0; color: var(--text); line-height: 1.5; word-break: keep-all; }
+      .quit-ask div { display: flex; gap: 8px; }
+      .sound-panel #quitConfirm { border-color: #ff8da5; background: #5a1930; color: #fff0f3; }
+
     .tutorial-panel { display: flex; flex-direction: column; width: min(calc(94vw / var(--ui-scale, 1)), 560px); max-width: 560px; max-height: calc(90dvh / var(--ui-scale, 1)); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; text-align: left; }
     .tutorial-step { margin: 0 0 10px; color: #53f0e4; font: 700 12px monospace; letter-spacing: .2em; }
     .tutorial-panel h2 { margin-bottom: 13px; }
     .tutorial-copy { min-height: 5.4em; margin: 0; color: #d9def2; line-height: 1.75; }
-    .tutorial-visual { display: flex; flex-shrink: 0; min-height: 75px; align-items: center; justify-content: center; gap: 8px; margin: 16px 0 12px; padding: 13px; border: 1px solid #ffffff22; background: #0c1125cc; }
+    .tutorial-visual { display: flex; flex-shrink: 0; min-height: 75px; align-items: center; justify-content: center; gap: 8px; margin: 16px 0 12px; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: #11162d; }
     .tutorial-flow { color: #d9def2; font: 700 14px monospace; letter-spacing: .04em; text-align: center; }
     .tutorial-flow b { color: #53f0e4; }
     .tutorial-swatch { width: 25px; height: 25px; border-radius: 50%; box-shadow: 0 0 13px currentColor; }
     .tutorial-item { padding: 8px 11px; border: 1px solid currentColor; color: #ffd166; font: 700 12px monospace; letter-spacing: .06em; }
     .tutorial-codex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 7px; }
-    .tutorial-entry { min-height: 48px; padding: 5px 8px; border: 1px solid currentColor; background: #11162d; }
+    .tutorial-entry { min-height: 48px; padding: 5px 8px; overflow: hidden; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 8px; background: #11162d; }
     .tutorial-entry b, .tutorial-entry span { display: block; }
     .tutorial-entry canvas { position: static; inset: auto; width: 32px; height: 32px; float: right; margin: 0 0 4px 6px; pointer-events: none; }
     .tutorial-entry b { margin-bottom: 3px; font: 700 12px monospace; letter-spacing: .04em; }
@@ -410,8 +411,8 @@
     .tutorial-boss-card.open .tutorial-boss-piece { border-color: #53f0e4; color: #53f0e4; text-shadow: 0 0 18px #53f0e4; }
     .tutorial-panel { padding-bottom: 0; }
     .tutorial-pieces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; gap: 7px; }
-    .tutorial-piece { display: grid; justify-items: center; gap: 4px; padding: 9px 2px; border: 1px solid #ffffff22; background: #11162d; }
-    .tutorial-piece span { color: #ffd166; font: 400 32px/1 "Apple Symbols", "Segoe UI Symbol", serif; }
+    .tutorial-piece { display: grid; justify-items: center; gap: 4px; padding: 9px 2px; border: 1px solid var(--line); border-radius: 8px; background: #11162d; }
+    .tutorial-piece span { font-size: 46px; line-height: 0; }
     .tutorial-piece b { color: #efffff; font-size: 12px; }
     .tutorial-piece small { color: #53f0e4; font: 700 12px monospace; }
     .score-value { display: flex; align-items: baseline; gap: 6px; }
@@ -424,10 +425,8 @@
     .tutorial-close { flex: none; margin: calc(12px - clamp(25px, calc(5vw / var(--ui-scale, 1)), 52px)) calc(12px - clamp(25px, calc(5vw / var(--ui-scale, 1)), 52px)) -28px 0 !important; display: grid; width: 36px; height: 36px; padding: 0; place-items: center; border: 0; background: transparent; box-shadow: none; color: #e0e8f6; font: 400 26px/1 sans-serif; }
     .tutorial-close:hover, .tutorial-close:focus-visible { color: #fff; filter: none; transform: none; }
     .tutorial-visual:has(.tutorial-shot) { flex-direction: column; padding: 0; border: 0; background: none; }
-    .tutorial-shot { display: block; width: 100%; height: auto; border: 1px solid #ffffff22; }
+    .tutorial-shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
     .tutorial-shot-frame { width: 100%; margin: 0; }
-    .tutorial-durability { position: relative; height: 16px; margin-top: 6px; font: 700 12px monospace; }
-    .tutorial-durability span { position: absolute; top: 0; transform: translateX(-50%); }
     .tutorial-boss-card { margin: 0; padding: 0 0 8px; font-size: 12px; }
     .tutorial-boss-card .tutorial-shot { border: 0; }
     /* Short screens scroll the panel; the buttons stick to its bottom so they
@@ -438,7 +437,7 @@
     .tutorial-panel { scrollbar-gutter: stable; }
     .tutorial-actions button { min-width: 92px; margin: 0; }
     .tutorial-actions button:disabled { cursor: default; opacity: .3; filter: none; transform: none; }
-    .tutorial-skip { border-color: #ffffff44; background: transparent; color: #aeb7d3; box-shadow: none; }
+    .tutorial-skip { border-color: var(--line); background: transparent; color: #aeb7d3; box-shadow: none; }
     /* Landscape phones: smaller title and copy so less of each page sits under the sticky buttons. */
     @media (max-height: 519px) {
       .tutorial-panel > * { flex-shrink: 0; }
@@ -452,7 +451,7 @@
         right: 10px;
         bottom: 10px;
       }
-      .sound-control label {
+      .sound-panel {
         bottom: 52px;
       }
       .tutorial-panel { width: min(calc(91vw / var(--ui-scale, 1)), 560px); padding: 25px 19px 0; }
@@ -501,15 +500,15 @@
     .xp-progress { grid-column: 1 / -1; min-width: 0; }
     .stats > span:nth-child(2) { grid-column: 3; grid-row: 1; }
     .held-traits { --trait-slot-size: 44px; grid-column: 2; grid-row: 1; justify-self: center; display: grid; grid-template-columns: repeat(6, var(--trait-slot-size)); gap: 6px; margin-top: -8px; }
-    .held-trait-slot { display: flex; align-items: center; justify-content: center; width: var(--trait-slot-size); height: var(--trait-slot-size); aspect-ratio: 1; min-height: 0; margin: 0; padding: 4px; border: 1px dashed #ffffff28; border-radius: 3px; background: transparent; box-shadow: none; color: var(--trait-color, #a3abc4); pointer-events: auto; }
-    .held-trait-slot[data-level] { border-style: solid; border-color: var(--trait-color); }
+    .held-trait-slot { display: flex; align-items: center; justify-content: center; width: var(--trait-slot-size); height: var(--trait-slot-size); aspect-ratio: 1; min-height: 0; margin: 0; padding: 4px; border: 1px solid #ffffff14; border-radius: var(--radius); background: transparent; box-shadow: none; color: var(--trait-color, #a3abc4); pointer-events: auto; }
+    .held-trait-slot[data-level] { border-style: solid; border-color: color-mix(in srgb, var(--trait-color) 60%, transparent); background: color-mix(in srgb, var(--trait-color) 12%, #0d1026); }
     .held-trait-slot { position: relative; overflow: visible; }
     .trait-slot-spark { position: absolute; width: 2px; height: 4px; border-radius: 1px; pointer-events: none; }
     .trait-slot-ring { position: absolute; inset: -2px; border: 2px solid; border-radius: inherit; opacity: 0; pointer-events: none; }
-    .held-trait-slot, .held-trait-slot:hover, .held-trait-slot:active, .held-trait-slot:focus-visible { background: transparent; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+    .held-trait-slot, .held-trait-slot:hover, .held-trait-slot:active, .held-trait-slot:focus-visible { box-shadow: none; -webkit-tap-highlight-color: transparent; }
     .held-trait-slot:disabled { cursor: default; transform: none; filter: none; }
     .held-trait-slot .trait-svg-icon { width: 100%; height: 100%; margin: 0; }
-    .hud [data-level="1"] { --trait-color: #b9c5dc; }
+    .hud [data-level="1"] { --trait-color: #9db8ff; }
     .hud [data-level="2"] { --trait-color: #6ee7b7; }
     .hud [data-level="3"] { --trait-color: #d66efd; }
     .hud [data-level="4"] { --trait-color: #ffd166; }
@@ -518,14 +517,14 @@
     .held-trait-slot[data-synergy="true"]::after { content: ""; position: absolute; bottom: -2px; right: -2px; width: 4px; height: 4px; transform: rotate(45deg); background: var(--synergy-color); pointer-events: none; }
     .held-trait-slot[data-mastered="true"] { --trait-color: #ffe69b; border-width: 2px; box-shadow: 0 0 8px #ffd16644; }
     .held-trait-slot[data-mastered="true"]::before { content: "✦"; position: absolute; top: -7px; right: -4px; color: #fff3bf; font-size: 10px; line-height: 1; pointer-events: none; }
-    #growthNotice { position: absolute; z-index: 6; bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px)); left: 50%; transform: translateX(-50%); width: min(calc(88vw / var(--ui-scale, 1)), 360px); padding: 10px 14px; border-left: 2px solid var(--growth-color, #ffd166); background: #0c1024dd; text-align: left; pointer-events: none; }
+    #growthNotice { position: absolute; z-index: 6; bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px)); left: 50%; transform: translateX(-50%); width: min(calc(88vw / var(--ui-scale, 1)), 360px); padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--growth-color, #ffd166) 55%, transparent); border-radius: 10px; background: #0c1024f0; box-shadow: var(--lift); text-align: left; pointer-events: none; }
     #growthNotice.hidden { display: none; }
     #growthNotice small { color: var(--growth-color, #ffd166); font-size: 12px; }
     #growthNotice strong { display: block; color: #fff8df; font-size: 17px; margin: 3px 0; overflow-wrap: anywhere; }
     #growthNotice p { margin: 0; color: #c4cde4; font-size: 13px; line-height: 1.5; }
-    .held-trait-detail { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: min(calc(90vw / var(--ui-scale, 1)), 420px); max-height: min(calc(60dvh / var(--ui-scale, 1)), 340px); overflow-y: auto; padding: 12px 38px 12px 14px; border: 1px solid var(--trait-color, #ffffff44); background: #10132bf5; color: var(--trait-color, #e8efff); pointer-events: auto; touch-action: pan-y; }
+    .held-trait-detail { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: min(calc(90vw / var(--ui-scale, 1)), 420px); max-height: min(calc(60dvh / var(--ui-scale, 1)), 340px); overflow-y: auto; padding: 12px 38px 12px 14px; border: 1px solid color-mix(in srgb, var(--trait-color, #fff) 50%, transparent); border-radius: 10px; box-shadow: var(--lift); background: #0d1026f7; color: var(--trait-color, #e8efff); pointer-events: auto; touch-action: pan-y; }
     .held-trait-detail.hidden { display: none; }
-    .enemy-trait-tip { position: absolute; z-index: 3; max-width: min(calc(80vw / var(--ui-scale, 1)), 260px); padding: 8px 11px; border: 1px solid var(--trait-color, #ffffff44); background: #10132bf2; color: var(--trait-color, #e8efff); pointer-events: none; word-break: keep-all; overflow-wrap: anywhere; }
+    .enemy-trait-tip { position: absolute; z-index: 3; max-width: min(calc(80vw / var(--ui-scale, 1)), 260px); padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--trait-color, #fff) 50%, transparent); border-radius: 10px; box-shadow: var(--lift); background: #0d1026f7; color: var(--trait-color, #e8efff); pointer-events: none; word-break: keep-all; overflow-wrap: anywhere; }
     .enemy-trait-tip.hidden { display: none; }
     .enemy-trait-tip strong { font-size: 13px; }
     .enemy-trait-tip p { margin: 4px 0 0; color: #c8d0e5; font-size: 12px; line-height: 1.5; white-space: pre-line; }
@@ -539,14 +538,14 @@
     /* Wide HUDs keep the chips between Lv and XP, so they add no row over the board. */
     .status-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
     .status-chips:empty { display: none; }
-    .status-chips li { --chip: #53f0e4; padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--chip) 55%, transparent); background: #08091acc; color: var(--chip); font-size: 13px; line-height: 1.3; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .status-chips li { --chip: #53f0e4; padding: 3px 10px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--chip) 18%, #0a0c1fee); color: var(--chip); font-size: 13px; line-height: 1.3; letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .status-chips li b { color: #eef3ff; font-size: inherit; font-weight: 600; }
     .xp-progress-label { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
     .stats .player-level { color: #53f0e4; font-size: 16px; letter-spacing: .02em; }
     .stats .xp-count { color: #aeb9d3; font-size: 13px; letter-spacing: .02em; }
     .stats .xp-count b { color: #e5edff; font-size: 13px; }
     .xp-track { height: 5px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: #ffffff1a; }
-    .xp-track i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #3ac8c1, #8cfff3); box-shadow: 0 0 8px #53f0e466; }
+    .xp-track i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #3ac8c1, #8cfff3); }
     /* The board canvas starts below the HUD band and, on landscape phones, ends above the beat
        meter (game.js fitBoard sets --board-top and --board-bottom). */
     #game { top: var(--board-top, 0px); height: calc(100% - var(--board-top, 0px) - var(--board-bottom, 0px)); }
@@ -579,10 +578,11 @@
       .held-traits { grid-column: 1 / -1; grid-row: 2; margin-top: 0; --trait-slot-size: min(44px, calc((calc(100vw / var(--ui-scale, 1)) - 51px) / 6)); gap: 3px; }
       .xp-progress { grid-row: 3; }
     }
-    #app,
-    #app * {
+    #app, #app * {
       font-family: "Gowun Batang", serif !important;
     }
+    /* The menu's sign lettering, for the few big words and numbers of a run. */
+    #app #score, #app #hp, #app .player-level, #app #scoreMultiplier, #app #comboToast, #app .result-score, #app .run-end, #app .piece-choice-bonus, #app .tutorial-piece small { font-family: "Bungee", "Gowun Batang", sans-serif !important; font-weight: 400; letter-spacing: 0; }
     #startScreen {
       display: block;
       padding: 0;
@@ -600,8 +600,7 @@
       left: max(18px, env(safe-area-inset-left));
       margin: 0;
       padding: 7px 10px;
-      border-left: 3px solid #53f0e4;
-      background: #080a19b8;
+      border-radius: var(--radius); background: #080a19b8;
       color: #c9fdf8;
       font: 500 12px monospace;
       letter-spacing: 0.14em;
@@ -730,16 +729,19 @@
     .piece-select-panel { max-width: 760px; max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px); overflow-y: auto; }
     .piece-select-note { margin: 0 0 16px; color: #bfc5df; font-size: 13px; line-height: 1.5; text-align: center; }
     .piece-select-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-    .piece-choice { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; margin: 0; padding: 16px 8px; color: #efffff; background: #121a38; box-shadow: none; text-align: center; }
-    .piece-choice[aria-pressed="true"] { border-color: #ffd166; }
-    .piece-choice-glyph { color: #ffd166; font: 400 44px/1 "Apple Symbols", "Segoe UI Symbol", serif; }
+    .piece-choice { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; margin: 0; padding: 20px 8px 16px; border-color: var(--line); color: var(--text); background: radial-gradient(circle at 50% 56px, #ffd1662e, transparent 78px), var(--ink-2); box-shadow: none; text-align: center; }
+    .piece-choice[aria-pressed="true"] { border-color: #ffd166; background: radial-gradient(circle at 50% 56px, #ffd16666, transparent 92px), #232347; }
+    .piece-icon { display: block; width: 1em; height: 1em; }
+    .piece-choice:hover { border-color: #ffd166; }
+    .piece-choice-glyph { font-size: 72px; line-height: 0; }
     .piece-choice strong { font-size: 17px; }
     .piece-choice-move { color: #b9c5df; font-size: 12px; line-height: 1.4; }
-    .piece-choice-bonus { color: #53f0e4; font: 700 14px monospace; }
+    .piece-choice-bonus { color: #53f0e4; font-size: 14px; }
     @media (max-width: 560px) {
       .piece-select-list { grid-template-columns: 1fr; gap: 7px; }
-      .piece-choice { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; padding: 10px 14px; text-align: left; }
-      .piece-choice-glyph { grid-row: 1 / 3; font-size: 34px; }
+      .piece-choice { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; padding: 9px 16px 9px 12px; text-align: left; background: radial-gradient(circle at 36px 50%, #ffd1662e, transparent 64px), var(--ink-2); }
+      .piece-choice[aria-pressed="true"] { background: radial-gradient(circle at 36px 50%, #ffd1665c, transparent 90px), #232347; }
+      .piece-choice-glyph { grid-row: 1 / 3; font-size: 46px; }
       .piece-choice-bonus { grid-column: 3; grid-row: 1 / 3; }
     }
     @media (max-width: 560px) and (max-height: 640px) {
@@ -787,16 +789,14 @@
       padding: 6px;
       border: 1px solid #ff8da55c;
       background: linear-gradient(180deg, #1a1230f2, #0c0a1ef2);
-      box-shadow: 0 0 28px #ff557733, inset 0 1px 0 #ffffff0d;
+      border-radius: 10px; box-shadow: var(--lift);
     }
     #rewindControls .rewind-step {
       width: 44px;
       min-height: 44px;
       margin: 0;
       padding: 0;
-      border: 1px solid #ff8da54d;
-      background: #ff557714;
-      color: #ffd9e2;
+      display: grid; place-items: center; border: 1px solid #ff8da54d; background: #ff557714; color: #ffd9e2;
       box-shadow: none;
       font-size: 15px;
       line-height: 1;
@@ -839,8 +839,7 @@
       padding: 0 18px;
       border: 1px solid #ffb4c5;
       background: linear-gradient(180deg, #ff6f8c, #e63d62);
-      color: #1a0610;
-      box-shadow: 0 0 20px #ff557766;
+      color: #1a0610; box-shadow: inset 0 1px 0 #ffffff66;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: .04em;
@@ -875,20 +874,19 @@
       .rewind-divider { display: none; }
       #rewindControls #rewindDone { grid-column: 1 / -1; }
     }
-    #riskScreen .panel { width: min(calc(90vw / var(--ui-scale, 1)), 400px); padding: 24px; box-shadow: none; }
+    #riskScreen .panel { width: min(calc(90vw / var(--ui-scale, 1)), 420px); padding: 28px 24px 24px; border-color: #f45cf466; }
     #riskScreen h2 { margin: 0 0 16px; font-size: 26px; }
-    #riskScreen .risk-cost { margin: 0; color: #efb7c9; font-size: 13px; }
-    #riskScreen .risk-reward { margin: 6px 0 0; color: #ffd166; font-size: 13px; }
+    #riskScreen .risk-cost { margin: 0; color: #efb7c9; font-size: 15px; }
+    #riskScreen .risk-reward { margin: 6px 0 0; color: #ffd166; font-size: 15px; }
     #riskScreen .risk-votes { margin: 12px 0 0; color: #dce3ff; font-size: 13px; white-space: pre-line; }
     #riskScreen .risk-options button[aria-pressed="true"] { outline: 2px solid #ffd166; outline-offset: 2px; }
     #riskScreen .risk-options { display: flex; gap: 10px; margin-top: 22px; }
-    #riskScreen .risk-options button { flex: 1; min-height: 42px; margin: 0; padding: 10px; background: transparent; color: #b6bfd5; border-color: #ffffff33; box-shadow: none; font-size: 14px; }
-    #riskScreen #riskAccept { border-color: #f45cf488; color: #f9b8eb; background: #f45cf40c; }
+    #riskScreen .risk-options button { flex: 1; min-height: 48px; margin: 0; padding: 10px; background: #1d2247; color: #e6ebff; border-color: var(--line); box-shadow: none; font-size: 14px; }
+    #riskScreen #riskAccept { border-color: #f9a5f3; color: #2a0629; background: linear-gradient(#ffb3fa, #ec5fe9); }
     /* Fixed size: the tabs, the row count and the row height never depend on
        the board, so switching tabs or pages does not resize the panel. */
     .leaderboard-panel {
-      --sheet: #121433;
-      --sheet-line: #5ff7e655;
+      --sheet: #161a38; --sheet-line: #414a80;
       --rows: 10;
       --row-h: 50px;
       --row-gap: 6px;
@@ -909,7 +907,7 @@
       .leaderboard-pagination button { padding: 7px 14px; }
     }
     .leaderboard-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
-    .leaderboard-head .eyebrow { margin: 0; }
+    #app .leaderboard-head h2 { margin: 0; color: #f3fbff; font-family: "Bungee", sans-serif !important; font-size: 22px; font-weight: 400; letter-spacing: -.02em; line-height: 1.2; }
     .leaderboard-close { display: grid; width: 36px; height: 36px; margin: -8px -12px -8px 0; padding: 0; place-items: center; border: 0; background: transparent; box-shadow: none; color: #e0e8f6; font: 400 26px/1 sans-serif; }
     .leaderboard-close:hover, .leaderboard-close:focus-visible { color: #fff; filter: none; transform: none; }
     .leaderboard-sheet { position: relative; padding: 14px 14px 12px; border: 1px solid var(--sheet-line); border-radius: 10px; background: var(--sheet); }
@@ -922,9 +920,9 @@
       align-items: center;
       align-content: center;
       padding: 0 12px;
-      border: 1px solid #ffffff1a;
+      border: 0;
       border-radius: 6px;
-      background: #0b0d22;
+      background: #0d1026;
     }
     .leaderboard-rank { color: #ffd166; font: 700 15px monospace; }
     .leaderboard-name { overflow: hidden; color: #f2f5ff; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -968,6 +966,32 @@
       #gameOverScreen .result-score { font-size: 36px; margin: 2px 0; }
       #gameOverScreen .leaderboard-actions button { margin-top: 10px; }
     }
+    /* The buttons stay in view while a long form scrolls under them. */
+    #gameOverScreen .panel { padding-bottom: 0; scroll-padding-bottom: 84px; }
+    #gameOverScreen .leaderboard-actions { position: sticky; bottom: 0; margin-top: 8px; padding: 12px 0 22px; background: linear-gradient(#0d102600, #0d1026 12px); }
+    #gameOverScreen .leaderboard-actions button { flex: 1 1 auto; margin-top: 0; padding: 14px 16px; white-space: nowrap; }
+    @media (max-width: 560px) {
+      #gameOverScreen .leaderboard-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; padding-bottom: 16px; }
+      #gameOverScreen .leaderboard-actions button { padding: 12px 8px; font-size: 14px; }
+      #gameOverScreen #restartButton { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) and (max-height: 700px) {
+      #gameOverScreen .panel { padding-top: 14px; }
+      #gameOverScreen .score-rank { margin-top: 4px !important; }
+      #gameOverScreen .score-submit { margin-top: 10px; padding-top: 10px; }
+      #gameOverScreen .score-submit p { display: none; }
+      #gameOverScreen .score-submit input, #gameOverScreen .score-submit textarea { min-height: 0; margin: 6px 0; padding: 8px 11px; }
+      #gameOverScreen .score-submit textarea { height: 44px; }
+      #gameOverScreen .score-submit button { padding: 10px 20px; }
+    }
+    @media (max-height: 519px) and (min-width: 561px) {
+      #gameOverScreen .panel:has(.score-submit:not(.hidden)) { display: grid; grid-template-columns: 1fr 1.25fr; column-gap: 24px; max-width: 760px; }
+      #gameOverScreen .panel:has(.score-submit:not(.hidden)) > * { grid-column: 1; align-self: start; }
+      #gameOverScreen .panel > .score-submit:not(.hidden) { grid-column: 2; grid-row: 1 / 7; margin: 0; padding: 0; border: 0; }
+      #gameOverScreen .panel:has(.score-submit:not(.hidden)) > .leaderboard-actions { grid-column: 1 / -1; padding: 10px 0 14px; }
+      .score-submit textarea { min-height: 48px; }
+      .score-submit button { padding: 10px 20px; }
+    }
     .score-submit { margin-top: 20px; padding-top: 18px; border-top: 1px solid #53f0e455; }
     .score-submit.hidden { display: none; }
     .score-submit h3 { margin: 0 0 8px; color: #53f0e4; font-size: 20px; }
@@ -977,14 +1001,14 @@
       width: 100%;
       margin: 8px 0;
       padding: 11px;
-      border: 1px solid #ffffff44;
-      border-radius: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       outline: none;
       background: #090b1e;
       color: #f3f6ff;
       font: 15px "Gowun Batang", serif;
     }
-    .score-submit input:focus, .score-submit textarea:focus { border-color: #53f0e4; box-shadow: 0 0 16px #53f0e433; }
+    .score-submit input:focus, .score-submit textarea:focus { border-color: #53f0e4; }
     .score-submit textarea { min-height: 66px; resize: vertical; }
     .score-submit button { margin: 3px 0 0; }
     .score-status { min-height: 1.4em; margin: 10px 0 0; color: #ffd166; font-size: 12px; }
@@ -993,7 +1017,10 @@
     .rank-retry.hidden, .score-status:empty { display: none; }
     .leaderboard-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
     .leaderboard-actions button { margin-top: 18px; }
-    .secondary-button { border-color: #ffffff44; background: #171a32; color: #dce3ff; box-shadow: none; }
+    .secondary-button { border-color: #8f9bff55; background: #1d2247; color: #e6ebff; box-shadow: inset 0 1px 0 #ffffff1a; }
+    /* While the record form is open, recording is the main action. */
+    #gameOverScreen .panel:has(.score-submit:not(.hidden)) #restartButton { border-color: #8f9bff55; background: #1d2247; color: #e6ebff; box-shadow: inset 0 1px 0 #ffffff1a; }
+    .run-end { margin: 0; color: #ff8da5 !important; font-size: 18px; }
     /* The head (with ×), note and level filter stay put; only the trait list scrolls. */
     .trait-codex-panel {
       display: flex;
@@ -1005,12 +1032,10 @@
     }
     .trait-codex-panel > * { flex: none; }
     .trait-codex-panel .trait-codex-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
-    .trait-codex-panel h2 { margin-bottom: 8px; text-align: center; word-break: keep-all; }
     /* Landscape phones: a compact head so the trait list keeps most of the height. */
     @media (max-height: 519px) {
       .trait-codex-panel { max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px); padding: 14px 24px 16px; }
       .trait-codex-panel .leaderboard-head { margin-bottom: 2px; }
-      .trait-codex-panel h2 { margin: 0 0 4px; font-size: 22px; }
       .trait-codex-note { margin-bottom: 8px; font-size: 13px; line-height: 1.5; }
     }
     .trait-codex-note { margin: 0 auto 18px; max-width: 570px; color: #c7cce3; font-size: 13px; line-height: 1.65; text-align: center; }
@@ -1023,8 +1048,9 @@
       align-items: center;
       min-height: 88px;
       padding: 12px;
-      border: 1px solid #53f0e433;
-      background: linear-gradient(135deg, #101735ee, #15132ddd);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--ink-2);
     }
     .trait-codex-entry h3 { margin: 2px 0 5px; color: #f5f8ff; font: 500 15px "DM Mono", monospace; letter-spacing: .04em; }
     .trait-codex-entry p { margin: 0; color: #b7bfdc; font-size: 14px; line-height: 1.45; }
@@ -1032,11 +1058,11 @@
     #traitCodexScreen .panel { touch-action: pan-y; overscroll-behavior: contain; }
     .trait-codex-kind { color: #f45cf4 !important; font: 700 13px "DM Mono", monospace !important; letter-spacing: .1em; }
     /* Level tabs: one row of five, the chosen level filled cyan like the main buttons. The app font (Gowun Batang) is forced on #app. */
-    .trait-level-tabs { display: flex; width: min(100%, 420px); margin: 0 auto 16px; border: 1px solid #53f0e466; background: #0d1330; }
-    #traitLevelFilter button { flex: 1 1 0; min-width: 0; height: 38px; margin: 0; padding: 0; border: 0; border-left: 1px solid #53f0e433; background: transparent; box-shadow: none; color: #9fa8cc; font-size: 15px; font-weight: 700; letter-spacing: .06em; transition: color .15s, background .15s, box-shadow .15s; }
+    .trait-level-tabs { display: flex; width: min(100%, 420px); margin: 0 auto 16px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #090b1e; }
+    #traitLevelFilter button { flex: 1 1 0; min-width: 0; height: 38px; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; color: #9fa8cc; font-size: 15px; font-weight: 700; letter-spacing: .06em; transition: color .15s, background .15s, box-shadow .15s; }
     #traitLevelFilter button:first-child { border-left: 0; }
     #traitLevelFilter button:hover { transform: none; filter: none; color: #eef3ff; background: #53f0e41a; }
-    #traitLevelFilter button[aria-checked="true"] { color: #07111a; background: #53f0e4; box-shadow: 0 0 18px #53f0e466; }
+    #traitLevelFilter button[aria-checked="true"] { color: #04201f; background: #53f0e4; }
     #traitLevelFilter button:focus-visible { outline: 2px solid #ffd166; outline-offset: -3px; }
     @media (max-width: 560px) {
       #startScreen {
@@ -1083,9 +1109,7 @@
       color: #fff;
       font: 700 clamp(28px, calc(5vw / var(--ui-scale, 1)), 48px) / 1 "Gowun Batang", serif;
       letter-spacing: -0.04em;
-      text-shadow:
-        0 0 14px #53f0e4,
-        0 0 32px #f45cf4;
+      white-space: nowrap;
       pointer-events: none;
     }
     #comboToast.show {
@@ -1095,6 +1119,10 @@
       font-size: clamp(36px, calc(8vw / var(--ui-scale, 1)), 72px);
       line-height: 0.94;
     }
+    @media (max-height: 519px) and (min-width: 561px) { #comboToast { top: 45%; left: 15%; font-size: 24px; } }
+    /* These windows reach the corner on phones; settings stay on the menu behind them. */
+    #app:has(:is(#rankingScreen, #traitCodexScreen, #tutorialScreen, #pieceSelectScreen, #gameOverScreen):not(.hidden)) .sound-control { visibility: hidden; }
+    @media (max-width: 560px) { .panel { max-width: calc(100vw / var(--ui-scale, 1) - 20px); } }
     @keyframes combo-pop {
       0% {
         opacity: 0;
@@ -1114,10 +1142,7 @@
       }
     }
     @media (max-width: 560px) {
-      #comboToast {
-        top: max(130px, calc(env(safe-area-inset-top) + 112px));
-        font-size: 28px;
-      }
+      #comboToast { top: auto; bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px)); font-size: 30px; }
       .hud {
         padding-top: max(16px, env(safe-area-inset-top));
       }
@@ -1163,11 +1188,11 @@
       <aside id="growthNotice" class="hidden" role="status" aria-live="polite"><small id="growthKind"></small><strong id="growthName"></strong><p id="growthCopy"></p></aside>
       <div id="rewindControls" class="hidden" role="group" aria-label="사망 직전 장면 보기">
         <div class="rewind-dock">
-          <button id="rewindPrev" class="rewind-step" aria-label="이전 장면">◀&#xFE0E;</button>
+          <button id="rewindPrev" class="rewind-step" aria-label="이전 장면"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
           <div id="rewindDots" class="rewind-dots" role="radiogroup" aria-label="장면 선택"></div>
-          <button id="rewindNext" class="rewind-step" aria-label="다음 장면">▶&#xFE0E;</button>
+          <button id="rewindNext" class="rewind-step" aria-label="다음 장면"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
           <span class="rewind-divider" aria-hidden="true"></span>
-          <button id="rewindDone">결과 보기 →</button>
+          <button id="rewindDone">결과 보기</button>
         </div>
         <p class="rewind-caption"><span id="rewindLabel" aria-live="polite">장면 5 / 5</span><span class="rewind-keys"> · ← → 키로 이동</span></p>
       </div>
@@ -1182,19 +1207,21 @@
         <button id="devAuto">[8] AUTO OFF</button><button id="devMaster">[9] MASTER</button><button id="devEnemy">특성 적</button><button id="devTime">+5분 (0분)</button>
       </div>
       <div class="sound-control">
-        <button id="soundToggle" aria-label="게임 설정">⚙</button
-        ><label id="soundPanel" class="hidden"
-          ><span>게임 설정</span>
+        <button id="soundToggle" aria-label="게임 설정"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+        <div id="soundPanel" class="sound-panel hidden" role="group" aria-label="게임 설정">
+          <strong>게임 설정</strong>
           <div class="setting-row"><span>배경음악</span><select id="bgmSelect" aria-label="배경음악"><option value="">기본</option><option value="board">체스판</option><option value="rush">질주</option><option value="boss">보스전</option><option value="duo">둘이서</option><option value="climb">오르막</option></select></div>
-          <div class="sound-row"><span>BGM</span><input id="bgmVolumeRange" type="range" min="0" max="100" value="100" /><output id="bgmVolumeValue">100%</output></div>
-          <div class="sound-row"><span>SFX</span><input id="sfxVolumeRange" type="range" min="0" max="100" value="100" /><output id="sfxVolumeValue">100%</output></div>
+          <div class="sound-row"><span>음악</span><input id="bgmVolumeRange" aria-label="배경음악 음량" type="range" min="0" max="100" value="100" /><output id="bgmVolumeValue">100%</output></div>
+          <div class="sound-row"><span>효과음</span><input id="sfxVolumeRange" aria-label="효과음 음량" type="range" min="0" max="100" value="100" /><output id="sfxVolumeValue">100%</output></div>
           <div class="setting-row"><span>화면 밖 적 표시</span><input id="offscreenIndicatorToggle" type="checkbox" checked aria-label="화면 밖 적 아이콘 표시" /></div>
           <div class="setting-row"><span>적 이동 경로</span><input id="enemyTrailToggle" type="checkbox" checked aria-label="적 이동 경로 점선 표시" /></div>
-          <div class="setting-row"><span>화면 크기</span><select id="uiScaleSelect" aria-label="글씨와 화면 요소 크기"><option value="auto">AUTO</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div></label
-        >
+          <div class="setting-row"><span>화면 크기</span><select id="uiScaleSelect" aria-label="글씨와 화면 요소 크기"><option value="auto">AUTO</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div>
+          <button id="quitButton" class="hidden" type="button">메인 화면으로</button>
+          <div id="quitAsk" class="quit-ask hidden" role="alert"><p>지금 판을 끝낼까요? 점수는 기록되지 않습니다.</p><div><button id="quitCancel" type="button">계속하기</button><button id="quitConfirm" type="button">끝내기</button></div></div>
+        </div>
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.38</b> · 2026.12.27</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.39</b> · 2026.12.27</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1222,7 +1249,6 @@
       </section>
       <section class="overlay hidden" id="pieceSelectScreen">
         <div class="panel piece-select-panel">
-          <p class="eyebrow">CHOOSE YOUR PIECE</p>
           <h2>기물 선택</h2>
           <p class="piece-select-note">고른 기물로 끝까지 싸웁니다. 약한 기물일수록 최종 점수 배율이 높습니다.</p>
           <div class="piece-select-list" id="pieceSelectList"></div>
@@ -1235,7 +1261,6 @@
             <p class="tutorial-step" id="tutorialStep">01 / 07</p>
             <button class="tutorial-close" id="tutorialSkip" aria-label="닫기" title="닫기">×</button>
           </div>
-          <p class="eyebrow" id="tutorialEyebrow">ONE MOVE · ONE TURN</p>
           <h2 id="tutorialTitle">이동과 공격</h2>
           <p class="tutorial-copy" id="tutorialCopy"></p>
           <div class="tutorial-visual" id="tutorialVisual"></div>
@@ -1248,11 +1273,10 @@
       <section class="overlay hidden" id="traitCodexScreen" aria-label="특성 도감">
         <div class="panel trait-codex-panel">
           <div class="leaderboard-head">
-            <p class="eyebrow">TRAIT CODEX</p>
+            <h2>TRAIT CODEX</h2>
             <button class="leaderboard-close" id="traitCodexClose" aria-label="닫기" title="닫기">×</button>
           </div>
-          <h2>나만의 기물을 만드세요</h2>
-          <p class="trait-codex-note">특성은 6개까지 획득하며, 모두 채우면 레벨업마다 보유 특성을 강화합니다. 최대 Lv. 5 · 리롤은 게임당 2회. 공격 효과는 직접 처치 후 일반 적에게만 적용됩니다.</p>
+                    <p class="trait-codex-note">특성은 6개까지 획득하며, 모두 채우면 레벨업마다 보유 특성을 강화합니다. 최대 Lv. 5 · 리롤은 게임당 2회. 공격 효과는 직접 처치 후 일반 적에게만 적용됩니다.</p>
           <div id="traitLevelFilter" class="trait-level-tabs" role="radiogroup" aria-label="특성 레벨별 효과">
             <button type="button" role="radio" data-level="1" aria-checked="true">LV.1</button><button type="button" role="radio" data-level="2" aria-checked="false">LV.2</button><button type="button" role="radio" data-level="3" aria-checked="false">LV.3</button><button type="button" role="radio" data-level="4" aria-checked="false">LV.4</button><button type="button" role="radio" data-level="5" aria-checked="false">LV.5</button>
           </div>
@@ -1311,13 +1335,13 @@
           <p class="dev-password-status" id="devPasswordStatus"></p>
           <div class="leaderboard-actions">
             <button class="secondary-button" id="devPasswordCancel">취소</button>
-            <button id="devPasswordSubmit">인증 <b>↗</b></button>
+            <button id="devPasswordSubmit">인증</button>
           </div>
         </div>
       </section>
       <section class="overlay hidden" id="gameOverScreen">
         <div class="panel intro">
-          <p class="eyebrow">CHECKMATE</p>
+          <p class="run-end">CHECKMATE</p>
           <h2 class="result-score" id="resultScore">0점</h2>
           <p class="result-text" id="resultText"></p>
           <p class="score-rank muted" id="resultRank">현재 점수의 순위를 계산하는 중…</p>
@@ -1327,20 +1351,20 @@
             <p id="scoreSubmitIntro">이 기록을 남기고 한 줄 소감을 적어주세요.</p>
             <input id="scoreName" maxlength="16" placeholder="이름 또는 닉네임 (최대 16자)" autocomplete="nickname" />
             <textarea id="scoreMessage" maxlength="120" placeholder="한 줄 소감 (선택, 최대 120자)"></textarea>
-            <button id="submitScoreButton">랭킹에 기록 <b>↗</b></button>
+            <button id="submitScoreButton">랭킹에 기록</button>
           </div>
           <p class="score-status" id="scoreStatus"></p>
           <div class="leaderboard-actions">
             <button class="secondary-button" id="mainMenuButton">메인 화면</button>
             <button class="secondary-button" id="gameOverRanking">GLOBAL RANKING</button>
-            <button id="restartButton">다시 도전 <b>↻</b></button>
+            <button id="restartButton">다시 도전</button>
           </div>
         </div>
       </section>
       <section class="overlay hidden" id="rankingScreen">
         <div class="panel leaderboard-panel">
           <div class="leaderboard-head">
-            <p class="eyebrow">GLOBAL LEADERBOARD</p>
+            <h2>GLOBAL RANKING</h2>
             <button class="leaderboard-close" id="rankingClose" aria-label="닫기" title="닫기">×</button>
           </div>
           <div class="leaderboard-tabs" id="rankingTabs" role="tablist" aria-label="랭킹 종류"></div>
@@ -1357,7 +1381,8 @@
     </main>
     <script src="traits.js?v=v0.21.33"></script>
     <script src="enemy-traits.js?v=v0.15.2"></script>
-    <script src="enemy-trait-icons.js?v=v0.15.2"></script>
+    <script src="enemy-trait-icons.js?v=v0.21.39"></script>
+    <script src="piece-art.js?v=v0.21.39"></script>
     <style>
       .coop-embedded #startScreen, .coop-embedded #devBar,
       .coop-embedded #soundToggle { display:none !important; }
@@ -1367,6 +1392,6 @@
       .coop-replay .hud { display:none !important; }
     </style>
     <script src="coop-runtime.js?v=v0.21.38"></script>
-    <script src="game.js?v=v0.21.38"></script>
+    <script src="game.js?v=v0.21.39"></script>
   </body>
 </html>

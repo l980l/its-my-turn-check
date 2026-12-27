@@ -27,7 +27,7 @@ for (let count = 1; count <= 4; count++) {
   assert.ok(badges.every((badge) => badge.size === 22), "large badge size follows the bounded cell rule");
 }
 assert.equal(Icons.layout(10, 10, 1000, ["guardian"])[0].size, 34, "large cells clamp the badge size");
-assert.equal(Icons.layout(10, 10, 1, ["guardian"])[0].size, 20, "small cells clamp the badge size");
+assert.equal(Icons.layout(10, 10, 1, ["guardian"])[0].size, 14, "small cells clamp the badge size");
 const edgeBadges = Icons.layout(50, 50, 40, ["guardian", "ember", "healer", "split"], { edge:true });
 assert.equal(edgeBadges.length, 4);
 assert.ok(edgeBadges.every((badge) => badge.size === 14 && Number.isFinite(badge.x) && Number.isFinite(badge.y)), "edge layout stays compact and finite");

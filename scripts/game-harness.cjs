@@ -59,6 +59,7 @@ class Element {
         if (key in target) return target[key];
         if (key === "measureText") return (text) => ({ width: String(text).length * (parseFloat(/(\d+(?:\.\d+)?)px/.exec(target.font)?.[1]) || 10) * 0.6 });
         if (key === "fillText") return (text, x, y) => texts.push({ text: String(text), x, y, font: target.font });
+        if (key === "createRadialGradient") return () => ({ addColorStop() {} });
         return () => {};
       },
       set: (target, key, value) => { target[key] = value; return true; },
@@ -107,6 +108,7 @@ function createGameHarness(options = {}) {
     TraitSystem,
     EnemyTraits: require("../enemy-traits.js"),
     EnemyTraitIcons: require("../enemy-trait-icons.js"),
+    PieceArt: require("../piece-art.js"),
     console,
     Math: seededMath,
     performance: { now: () => now },
@@ -136,7 +138,7 @@ function createGameHarness(options = {}) {
   const boot = "  reset();\n  requestAnimationFrame(tick);";
   const hook = [
     "  reset();",
-    "  globalThis.__gameHarness = { S, ui, reset, damageEnemies, playerMove, moves, dirs, enemyBeat, beginPlayerTurn, tick, spawn, spawnBoss, chooseSafeCells, bossHits, isWall, openUpgrade, chooseUpgrade, gainXp, boss, terrainAt, wormholeExit, autoMove, rerollTraits, renderChoices, hud, renderTraitCodex, spawnFieldItem, updateHiddenGrowth, advanceGrowthNotice, hiddenTraitFx, openDevPick, resolveRisk, offerRisk, draw, drawRewind, rememberRewind, beginDeathRewind, inspectEnemy, tap, advanceDifficultyClock, projectedEnemyCapture, startVerifiedRun, pos, size, updateEnemyTraitTip, toward, ui, loadLeaderboard, submitScore, openPieceSelect, over, leaderboardRank, leaderboardCutoff, offerScoreSubmission, devBeat, edgeEnemyTargets, flashHeldTraits };",
+    "  globalThis.__gameHarness = { S, ui, reset, damageEnemies, playerMove, moves, dirs, edgeMoveTargets, fitBoard, enemyBeat, beginPlayerTurn, tick, spawn, spawnBoss, chooseSafeCells, bossHits, isWall, openUpgrade, chooseUpgrade, gainXp, boss, terrainAt, wormholeExit, autoMove, rerollTraits, renderChoices, hud, renderTraitCodex, spawnFieldItem, updateHiddenGrowth, advanceGrowthNotice, hiddenTraitFx, openDevPick, resolveRisk, offerRisk, draw, drawRewind, rememberRewind, beginDeathRewind, inspectEnemy, tap, advanceDifficultyClock, projectedEnemyCapture, startVerifiedRun, pos, size, updateEnemyTraitTip, toward, ui, loadLeaderboard, submitScore, openPieceSelect, over, leaderboardRank, leaderboardCutoff, offerScoreSubmission, devBeat, edgeEnemyTargets, flashHeldTraits };",
     "  requestAnimationFrame(tick);",
   ].join("\n");
   if (!source.includes(boot)) throw new Error(`game bootstrap marker changed in ${gamePath}`);
