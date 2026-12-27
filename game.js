@@ -3212,7 +3212,7 @@
       h = px * 1.7,
       x = Math.max(area.left + w / 2 + 6, Math.min(area.right - w / 2 - 6, q.x)),
       above = q.y - s * 0.56 - h / 2,
-      y = above - h / 2 > area.top + 4 ? above : q.y + s * 0.98 + h / 2 + px;
+      y = Math.min(area.bottom - h / 2 - 4, above - h / 2 > area.top + 4 ? above : q.y + s * 0.98 + h / 2 + px);
     g.fillStyle = open ? "#53f0e4" : "#22091a";
     g.strokeStyle = col;
     g.lineWidth = 1.5;

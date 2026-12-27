@@ -94,4 +94,16 @@ S = fresh({}, [guardian(2, -2)]);
 game.updateEnemyTraitTip();
 assert.equal(ui.enemyTraitTip.classList.contains("hidden"), true, "a new run starts without the old description");
 
+// A boss at the bottom edge keeps its status on screen.
+S = fresh({}, [{ x: 0, y: 0, type: "rook", face: { x: 0, y: 1 }, hp: 3, maxHp: 3, boss: true, bossName: "IRON ROOK", bossPhase: "sealed", seals: 4, safeCells: [] }]);
+const height = game.pos(0, 0).y * 2; // the camera starts on this cell, so it is half way down
+S.camera = { x: 0, y: -(height / 2 / game.size() + 0.9) };
+S.beat = 1e9;
+const pen = canvas.getContext("2d");
+pen.texts.length = 0;
+game.draw();
+const status = pen.texts.find((t) => t.text.startsWith("봉인 4"));
+assert.ok(status, "the boss's status is drawn");
+assert.ok(status.y <= height - 8, "inside the screen: " + status.y);
+
 console.log("touch board tests passed: badge cells attack, hold reads, edge arrows look first, cells stay 34px or larger");
