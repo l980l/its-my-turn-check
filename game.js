@@ -620,7 +620,7 @@
     },
     {
       title: T("보스 몬스터", "Bosses"),
-      copy: T("보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.", "You can attack a boss only while it glows cyan. After a 5-kill streak, your hit deals 2 damage.\nMake an arrow charge hit a wall or an enemy. When SAFE tiles appear, the gold one lets you attack right away."),
+      copy: T("보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.", "You can attack a boss only while it glows cyan. After a 5-kill streak, your hit deals 2 damage.\nWhen a boss charges along an arrow, make it hit a wall or another enemy. When SAFE tiles appear, the gold one lets you attack right away."),
       visual: '<div class="tutorial-boss-compare"><figure class="tutorial-boss-card">' + tutorialShot(T("boss-locked", "boss-locked-en"), 300, 300, T("붉게 잠긴 보스", "A locked boss glowing red")) +
         '<figcaption>' + T("공격 불가", "Can’t attack") + '</figcaption></figure><figure class="tutorial-boss-card open">' + tutorialShot(T("boss-open", "boss-open-en"), 300, 300, T("청록색으로 열린 보스", "An open boss glowing cyan")) + '<figcaption>' + T("공격 가능", "Can attack") + '</figcaption></figure></div>',
     },
@@ -736,6 +736,7 @@
     // DEV tools start hidden even in DEV mode; ⚙ ×5 (or D) shows them.
     ui.devBar.classList.add("hidden");
     S.running = true;
+    ui.soundPanel.classList.add("hidden"); // opened again, it locks the language for this run
     askQuit(false);
     startVerifiedRun();
     startBgm();
@@ -4201,7 +4202,7 @@
     }
     return null;
   }
-  const ENEMY_MOVES = { pawn: T("8방향으로 1칸", "1 tile in any direction"), king: T("8방향으로 1칸", "1 tile in any direction"), knight: T("L자로 뛰어 이동", "jumps in an L"), bishop: T("대각선으로 최대 3칸", "up to 3 tiles diagonally"), rook: T("상하좌우 직선으로 최대 3칸", "up to 3 tiles up, down, left or right"), queen: T("8방향 직선으로 최대 3칸", "up to 3 tiles in any direction") },
+  const ENEMY_MOVES = { pawn: T("8방향으로 1칸", "1 tile in any direction"), king: T("8방향으로 1칸", "1 tile in any direction"), knight: T("L자로 뛰어 이동", "in an L"), bishop: T("대각선으로 최대 3칸", "up to 3 tiles diagonally"), rook: T("상하좌우 직선으로 최대 3칸", "up to 3 tiles up, down, left or right"), queen: T("8방향 직선으로 최대 3칸", "up to 3 tiles in any direction") },
     // Each boss's pattern in plain words, for the hover tooltip.
     BOSS_FIGHTS = {
       charge: T("화살표 방향으로 최대 5칸을 돌진합니다. 돌진 길에 서 있으면 잡힙니다. 벽이나 다른 적에 부딪히면 스스로 내구도 1을 잃습니다.", "Charges up to 5 tiles along the arrow and captures you if you’re in its path. It loses 1 durability if it hits a wall or another enemy."),

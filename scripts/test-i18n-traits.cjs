@@ -61,7 +61,8 @@ const SAYS = {
     : rule.shape === "ring" ? "exactly " + many(n, "tile") + " away" : "within " + many(n, "tile"),
   // Attack rules keep the base value in targets and the real one in maxTargets.
   maxTargets: targets, targets: (n, rule) => "maxTargets" in rule ? "" : targets(n), damage: (n) => "deal " + n + " damage",
-  minDistance: (n) => "from " + n + "+ tiles away", minChain: (n) => n + "-kill streak or higher",
+  // A limit of 1 is always met, so the text leaves it out.
+  minDistance: (n) => n > 1 ? "from " + n + "+ tiles away" : "", minChain: (n) => n > 1 ? n + "-kill streak or higher" : "",
   cooldown: (n) => n ? " · " + n + "-turn cooldown" : "", escape: (n) => " · " + n + "-turn cooldown",
   xpEvery: (n) => "every " + n + " direct kills", xp: (n) => "+" + n + " XP",
   stride: (n) => n ? "Base range +" + n : "", royal: (n) => n ? "Orthogonal range +" + n : "", directDamage: (n) => "Direct attacks deal " + n + " damage",

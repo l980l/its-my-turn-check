@@ -39,11 +39,11 @@
   // Start pieces: both players pick in the room, and the host starts once both are ready.
   // Multipliers match game.js START_PIECES; the team score uses the mean of both.
   const PIECES=[
-    ["queen",T("퀸","Queen"),T("8방향 직선 3칸","3 tiles in 8 directions"),1],
+    ["queen",T("퀸","Queen"),T("8방향 직선 3칸","3 tiles in any direction"),1],
     ["rook",T("룩","Rook"),T("상하좌우 직선 3칸","3 tiles orthogonally"),1.5],
-    ["bishop",T("비숍","Bishop"),T("대각선 3칸 · 위로 1칸","3 diagonally ·\u00a01\u00a0up"),1.5],
+    ["bishop",T("비숍","Bishop"),T("대각선 3칸 · 위로 1칸","3 tiles diagonally ·\u00a01\u00a0up"),1.5],
     ["knight",T("나이트","Knight"),T("L자로 뛰어넘기","Jumps in an L"),1.5],
-    ["king",T("킹","King"),T("8방향 1칸","1 tile in 8 directions"),2],
+    ["king",T("킹","King"),T("8방향 1칸","1 tile in any direction"),2],
   ];
   // English counts: 1 turn, 2 turns.
   const count=(n,one)=>n+" "+one+(n===1?"":"s");

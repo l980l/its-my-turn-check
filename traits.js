@@ -172,11 +172,11 @@
       const condition = rule.minDistance ? `${rule.minDistance}칸 이상 이동해 ` : rule.maxDistance ? `${rule.maxDistance}칸 이동해 ` : "";
       const chain = rule.minChain ? `연속 처치 ${rule.minChain}회부터, ` : "";
       parts.push(T(`${chain}${condition}직접 처치 시 ${SHAPES[rule.shape]} ${rule.range}칸의 ${rule.weakest ? "내구도가 낮은 " : ""}일반 적 최대 ${rule.maxTargets}기에게 ${rule.damage || 1}피해${rule.cooldown ? ` · 재사용 대기 ${rule.cooldown}턴` : ""}`,
-        `${rule.minChain ? `At a ${rule.minChain}-kill streak or higher, direct` : "Direct"} kills${rule.minDistance ? ` from ${rule.minDistance}+ tiles away` : ""} deal ${rule.damage || 1} damage to ${enemyCount(rule.maxTargets)} ${SHAPES_EN[rule.shape](rule.range)}${rule.weakest ? ", lowest durability first" : ""}${rule.cooldown ? ` · ${rule.cooldown}-turn cooldown` : ""}`));
+        `${rule.minChain > 1 ? `At a ${rule.minChain}-kill streak or higher, direct` : "Direct"} kills${rule.minDistance > 1 ? ` from ${rule.minDistance}+ tiles away` : ""} deal ${rule.damage || 1} damage to ${enemyCount(rule.maxTargets)} ${SHAPES_EN[rule.shape](rule.range)}${rule.weakest ? ", lowest durability first" : ""}${rule.cooldown ? ` · ${rule.cooldown}-turn cooldown` : ""}`));
     }
     if (rule.xpEvery) parts.push(T(`직접 처치 ${rule.xpEvery}회마다 XP +${rule.xp}`, `+${rule.xp} XP every ${count(rule.xpEvery, "direct kill")}`));
     if (rule.escape) parts.push(T(`직접 처치 후 비공격 이동을 1회 더 허용 · 전체 탈출 효과 공유 재사용 대기 ${rule.escape}턴`,
-      `After a direct kill, make 1 extra non-attacking move · ${rule.escape}-turn cooldown (shared by all escape effects)`));
+      `After a direct kill, your next move without an attack doesn’t end your turn · ${rule.escape}-turn cooldown (shared by all escape effects)`));
     return parts.join(" / ");
   }
   // One line for a reward card, so three choices compare at a glance: what the trait does,
@@ -200,11 +200,11 @@
     if (rule.royal) parts.push(T(`상하좌우 이동\u00a0+${rule.royal}`, `Orthogonal range\u00a0+${rule.royal}`));
     if (rule.shape) {
       const when = rule.minChain ? `연속 처치 ${rule.minChain}회부터 ` : rule.minDistance ? `${rule.minDistance}칸 이상 이동해 처치 시 ` : rule.maxDistance ? `${rule.maxDistance}칸 이동해 처치 시 ` : "처치 시 ";
-      const whenEn = rule.minChain ? `${rule.minChain}+\u00a0kill streak: hit` : rule.minDistance ? `Kills from ${rule.minDistance}+\u00a0tiles hit` : "Kills also hit";
+      const whenEn = rule.minChain > 1 ? `${rule.minChain}+\u00a0kill streak: hit` : rule.minDistance > 1 ? `Kills from ${rule.minDistance}+\u00a0tiles hit` : "Kills also hit";
       parts.push(T(`${when}${SHAPE_BRIEFS[rule.shape]} ${rule.weakest ? "약한 적 " : ""}타격`, `${whenEn} ${rule.weakest ? "weak " : ""}${SHAPE_BRIEFS[rule.shape]}`));
     }
     if (rule.xpEvery) parts.push(T(`처치 ${rule.xpEvery}회마다 XP\u00a0+${rule.xp}`, `+${rule.xp}\u00a0XP every ${rule.xpEvery}\u00a0kills`));
-    if (rule.escape) parts.push(T("처치 후 비공격 이동 1회\u00a0더", "After a kill, move again (no\u00a0attack)"));
+    if (rule.escape) parts.push(T("처치 후 비공격 이동 1회\u00a0더", "After a kill, moving won’t end your\u00a0turn"));
     return parts.join(" · ");
   }
   // What an upgrade changes, for the reward card ("최대 1 → 2기"). One phrase per rule value

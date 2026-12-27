@@ -4,7 +4,6 @@
   else root.CoopSession = api;
 })(typeof window === "object" ? window : globalThis, function () {
   "use strict";
-  const { T } = globalThis.I18n || require("./i18n.js");
   // Transport-independent authority. Combat, rewards and legal moves belong to
   // the existing single-player runtime; this module only orders two players.
   // Players take turns, P1 then P2 every wave, and keep the turn through kill
