@@ -1,5 +1,7 @@
 (() => {
   const { T } = I18n;
+  // "1 turn", "2 turns" for the English side of T.
+  const units = (n, unit) => n.toLocaleString() + " " + unit + (n === 1 ? "" : "s");
   const c = document.querySelector("#game"),
     g = c.getContext("2d"),
     $ = (s) => document.querySelector(s),
@@ -330,9 +332,10 @@
       }, Math.min(60000, 5000 * 2 ** attempt));
     }
   }
-  const PIECE_NAMES = { pawn: "폰", knight: "나이트", bishop: "비숍", rook: "룩", queen: "퀸", king: "킹" };
-  // "폰에게 잡힘": the death line on the result, replay and co-op screens.
-  const captureReason = (type) => (PIECE_NAMES[type] || "적") + "에게 잡힘";
+  const PIECE_NAMES = { pawn: T("폰", "Pawn"), knight: T("나이트", "Knight"), bishop: T("비숍", "Bishop"), rook: T("룩", "Rook"), queen: T("퀸", "Queen"), king: T("킹", "King") };
+  // "폰에게 잡힘": the death line on the result, replay and co-op screens. A record, so it stays Korean until shown.
+  const PIECE_RECORDS = { pawn: "폰", knight: "나이트", bishop: "비숍", rook: "룩", queen: "퀸", king: "킹" };
+  const captureReason = (type) => (PIECE_RECORDS[type] || "적") + "에게 잡힘";
   // Older records predate the piece column and show the name alone.
   function leaderboardName(name, piece) {
     let wrap = document.createElement("span");
@@ -362,7 +365,7 @@
   function renderLeaderboard(rows, offset = 0) {
     ui.leaderboardList.textContent = "";
     if (!rows.length) {
-      showLeaderboardNote("기록이 아직 없습니다.\n첫 번째 기록을 남겨보세요.");
+      showLeaderboardNote(T("기록이 아직 없습니다.\n첫 번째 기록을 남겨보세요.", "No scores yet.\nBe the first to set one."));
       return;
     }
     rows.forEach((row, index) => {
@@ -404,7 +407,7 @@
   async function loadLeaderboard(page = 0) {
     const size = leaderboardPageSize();
     leaderboardPage = Math.max(0, Math.min(LEADERBOARD_VIEW_LIMIT / size - 1, page));
-    showLeaderboardNote("기록을 불러오는 중…");
+    showLeaderboardNote(T("기록을 불러오는 중…", "Loading scores…"));
     ui.rankingPrev.disabled = true;
     ui.rankingNext.disabled = true;
     try {
@@ -423,7 +426,7 @@
       updateLeaderboardPager(rows, total, size);
       return rows;
     } catch (error) {
-      showLeaderboardNote("랭킹을 불러오지 못했습니다.\n잠시 후 다시 시도해주세요.");
+      showLeaderboardNote(T("랭킹을 불러오지 못했습니다.\n잠시 후 다시 시도해주세요.", "Couldn’t load the ranking.\nPlease try again later."));
       throw error;
     }
   }
@@ -475,7 +478,7 @@
         if (glyph[tab]) {
           button.innerHTML = `<span class="leaderboard-piece" aria-hidden="true">${glyph[tab]}\uFE0E</span><span class="leaderboard-tab-name">${PIECE_NAMES[tab]}</span>`;
           button.setAttribute("aria-label", PIECE_NAMES[tab]);
-        } else button.textContent = tab === "coop" ? "2인" : tab ? "레거시" : "종합";
+        } else button.textContent = tab === "coop" ? T("2인", "2P") : tab ? T("레거시", "Legacy") : T("종합", "Overall");
         button.addEventListener("click", () => {
           if ((leaderboardMode === "coop" ? "coop" : leaderboardPiece) === tab) return;
           selectRankingTab(tab);
@@ -552,24 +555,24 @@
   }
   // Solo runs start as a chosen piece. Weaker pieces earn a score multiplier.
   const START_PIECES = [
-    { piece: "queen", name: "퀸", move: "8방향 직선 3칸", multiplier: 1 },
-    { piece: "rook", name: "룩", move: "상하좌우 직선 3칸", multiplier: 1.5 },
-    { piece: "bishop", name: "비숍", move: "대각선 3칸 · 위로 1칸", multiplier: 1.5 },
-    { piece: "knight", name: "나이트", move: "L자로 뛰어넘기", multiplier: 1.5 },
-    { piece: "king", name: "킹", move: "8방향 1칸", multiplier: 2 },
+    { piece: "queen", name: PIECE_NAMES.queen, move: T("8방향 직선 3칸", "3 tiles in any direction"), multiplier: 1 },
+    { piece: "rook", name: PIECE_NAMES.rook, move: T("상하좌우 직선 3칸", "3 tiles up, down, left or right"), multiplier: 1.5 },
+    { piece: "bishop", name: PIECE_NAMES.bishop, move: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 tile up"), multiplier: 1.5 },
+    { piece: "knight", name: PIECE_NAMES.knight, move: T("L자로 뛰어넘기", "Jumps in an L"), multiplier: 1.5 },
+    { piece: "king", name: PIECE_NAMES.king, move: T("8방향 1칸", "1 tile in any direction"), multiplier: 2 },
   ];
   const TUTORIAL_ITEMS = [
-      ["aegis", "다음 적 턴 2회 동안 무적"],
-      ["stride", "다음 3회 이동 사거리 +2"],
-      ["necklace", "공격 없이 이동해도 2회까지 턴 유지"],
-      ["judgement", "보드 위 모든 적에게 1 피해"],
-      ["chest", "현재 턴 × 100점"],
+      ["aegis", T("다음 적 턴 2회 동안 무적", "Invincible for the next 2 enemy turns")],
+      ["stride", T("다음 3회 이동 사거리 +2", "Range +2 for your next 3 moves")],
+      ["necklace", T("공격 없이 이동해도 2회까지 턴 유지", "Keep your turn after moving without an attack, up to 2 times")],
+      ["judgement", T("보드 위 모든 적에게 1 피해", "1 damage to every enemy on the board")],
+      ["chest", T("현재 턴 × 100점", "Current turn × 100 pts")],
     ],
     TUTORIAL_TERRAIN = [
-      ["벽", "WALL", "#aeb7d3", "지나갈 수 없고, 벽 너머로도 이동할 수 없음", [[-1, 0], [0, 0], [1, 0], [1, -1]]],
-      ["증폭 지대", "AMPLIFIER", "#5a8dff", "여기서 출발하면 사거리 +1", [[-1, -1], [-1, 0], [0, 0], [1, 0]]],
-      ["감쇠 지대", "INHIBITOR", "#ff5577", "여기서 출발하면 사거리 −1", [[-1, 0], [0, 0], [0, 1], [1, 1]]],
-      ["웜홀", "WORMHOLE", "#b971ff", "들어가면 같은 색 웜홀로 나옴", [[-1, 0], [1, 0]]],
+      [T("벽", "Wall"), "WALL", "#aeb7d3", T("지나갈 수 없고, 벽 너머로도 이동할 수 없음", "Blocks movement, including moves past it"), [[-1, 0], [0, 0], [1, 0], [1, -1]]],
+      [T("증폭 지대", "Amplifier"), "AMPLIFIER", "#5a8dff", T("여기서 출발하면 사거리 +1", "Range +1 when you move from here"), [[-1, -1], [-1, 0], [0, 0], [1, 0]]],
+      [T("감쇠 지대", "Inhibitor"), "INHIBITOR", "#ff5577", T("여기서 출발하면 사거리 −1", "Range −1 when you move from here"), [[-1, 0], [0, 0], [0, 1], [1, 1]]],
+      [T("웜홀", "Wormhole"), "WORMHOLE", "#b971ff", T("들어가면 같은 색 웜홀로 나옴", "Takes you to the wormhole of the same color"), [[-1, 0], [1, 0]]],
     ],
     // Captured from staged runs of the real game; width/height keep the
     // panel's measured height right before the images finish loading.
@@ -579,53 +582,53 @@
       '<div class="tutorial-entry tutorial-scene-entry" style="color:' + color + '"><canvas data-tutorial-scene=\'' + JSON.stringify(scene) + '\' aria-hidden="true"></canvas><b>' + name + '</b><span>' + desc + '</span></div>';
   const TUTORIAL_PAGES = [
     {
-      title: "시작 기물",
-      copy: "PLAY를 누르면 기물을 고르고, 그 기물로 끝까지 싸웁니다. 다루기 어려운 기물일수록 최종 점수 배율이 큽니다.\n\n2인 모드도 방에서 각자 기물을 고르며, 팀 점수에는 두 기물 배율의 평균이 붙습니다.",
+      title: T("시작 기물", "Starting piece"),
+      copy: T("PLAY를 누르면 기물을 고르고, 그 기물로 끝까지 싸웁니다. 다루기 어려운 기물일수록 최종 점수 배율이 큽니다.\n\n2인 모드도 방에서 각자 기물을 고르며, 팀 점수에는 두 기물 배율의 평균이 붙습니다.", "Press PLAY, choose a piece and play the whole run as that piece. Harder pieces earn a higher final score multiplier.\n\nIn 2P mode, each player chooses a piece in the room. The team score uses the average of the two multipliers."),
       visual: '<div class="tutorial-pieces">' + START_PIECES.map((option) =>
         '<div class="tutorial-piece"><span>' + PieceArt.icon(option.piece) + '</span><b>' + option.name + '</b><small>×' + option.multiplier.toFixed(1) + '</small></div>'
       ).join("") + '</div>',
     },
     {
-      title: "이동과 공격",
-      copy: "빛나는 칸 중 한 곳으로 이동합니다. 적이 있는 칸으로 이동하면 공격입니다.\n\n공격했다면 한 번 더 움직이고, 공격하지 않았다면 적의 턴이 시작됩니다.",
-      visual: tutorialShot("move", 600, 330, "나이트가 빛나는 칸 중 적이 있는 칸을 공격할 수 있는 장면"),
+      title: T("이동과 공격", "Moving and attacking"),
+      copy: T("빛나는 칸 중 한 곳으로 이동합니다. 적이 있는 칸으로 이동하면 공격입니다.\n\n공격했다면 한 번 더 움직이고, 공격하지 않았다면 적의 턴이 시작됩니다.", "Move to one of the glowing tiles. Moving onto an enemy attacks it.\n\nIf you attack, you move again. If you don’t, the enemy turn begins."),
+      visual: tutorialShot("move", 600, 330, T("나이트가 빛나는 칸 중 적이 있는 칸을 공격할 수 있는 장면", "A knight with glowing tiles, one of them holding an enemy it can attack")),
     },
     {
-      title: "적 내구도",
-      copy: "적의 색은 남은 내구도입니다. 빨강은 한 번, 주황은 두 번, 보라는 일곱 번 공격해야 쓰러집니다.\n\n쓰러뜨리지 못해도 공격했다면 턴은 이어집니다.",
-      visual: '<figure class="tutorial-shot-frame">' + tutorialShot("durability", 600, 170, "내구도 1부터 7까지 색이 다른 적 일곱") +
+      title: T("적 내구도", "Enemy durability"),
+      copy: T("적의 색은 남은 내구도입니다. 빨강은 한 번, 주황은 두 번, 보라는 일곱 번 공격해야 쓰러집니다.\n\n쓰러뜨리지 못해도 공격했다면 턴은 이어집니다.", "An enemy’s color shows how much durability it has left. Red takes one hit, orange two and violet seven.\n\nAttacking keeps your turn going, even if the enemy survives."),
+      visual: '<figure class="tutorial-shot-frame">' + tutorialShot("durability", 600, 170, T("내구도 1부터 7까지 색이 다른 적 일곱", "Seven enemies in different colors, durability 1 to 7")) +
         '<figcaption class="tutorial-durability">' + COMBO_COLORS.map((color, i) => '<span style="color:' + color + ';left:' + (50 + (i - 3) * 76 / 6).toFixed(2) + '%">' + (i + 1) + '</span>').join("") + '</figcaption></figure>',
     },
     {
-      title: "적 이동 거리",
-      copy: "적은 적의 턴마다 내 쪽으로 한 번 움직입니다. 룩·비숍·퀸은 직선으로 최대 3칸, 나이트는 L자, 폰과 킹은 1칸입니다.\n\n4칸 이상 떨어진 룩·비숍·퀸은 다음 적 턴에 나를 공격하지 못합니다. 점선은 방금 움직인 길입니다.",
-      visual: tutorialShot("enemy-reach", 600, 380, "룩·비숍·퀸이 각각 3칸씩 움직인 점선 자국"),
+      title: T("적 이동 거리", "Enemy movement"),
+      copy: T("적은 적의 턴마다 내 쪽으로 한 번 움직입니다. 룩·비숍·퀸은 직선으로 최대 3칸, 나이트는 L자, 폰과 킹은 1칸입니다.\n\n4칸 이상 떨어진 룩·비숍·퀸은 다음 적 턴에 나를 공격하지 못합니다. 점선은 방금 움직인 길입니다.", "Each enemy moves toward you once per enemy turn. Rooks, bishops and queens slide up to 3 tiles, knights move in an L, and pawns and kings move 1 tile.\n\nA rook, bishop or queen 4 or more tiles away can’t attack you on the next enemy turn. Dotted lines show the moves they just made."),
+      visual: tutorialShot("enemy-reach", 600, 380, T("룩·비숍·퀸이 각각 3칸씩 움직인 점선 자국", "Dotted lines where a rook, a bishop and a queen each moved 3 tiles")),
     },
     {
-      title: "적 특성",
-      copy: "적 기물 오른쪽 위의 배지는 특성입니다. 적에 마우스를 올리거나 길게 누르면 설명이 나옵니다.\n\n잔불이 남은 칸에서 턴을 끝내면 다음 적 턴에 폭발합니다.",
-      visual: tutorialShot("traits", 600, 250, "특성 배지를 단 적 넷과 잔불이 남은 칸") + '<div class="tutorial-codex">' + Object.entries(EnemyTraits.definitions).map(([id, data]) =>
+      title: T("적 특성", "Enemy traits"),
+      copy: T("적 기물 오른쪽 위의 배지는 특성입니다. 적에 마우스를 올리거나 길게 누르면 설명이 나옵니다.\n\n잔불이 남은 칸에서 턴을 끝내면 다음 적 턴에 폭발합니다.", "A badge at the top right of an enemy is its trait. Hover over the enemy or press and hold it to read more.\n\nIf you end your turn on a tile with an ember, it explodes on the next enemy turn."),
+      visual: tutorialShot("traits", 600, 250, T("특성 배지를 단 적 넷과 잔불이 남은 칸", "Four enemies with trait badges and a tile with an ember")) + '<div class="tutorial-codex">' + Object.entries(EnemyTraits.definitions).map(([id, data]) =>
         '<div class="tutorial-entry"><canvas width="64" height="64" style="width:32px;height:32px;float:right" data-enemy-badge="' + id + '" aria-hidden="true"></canvas><b>' + data.name + '</b><span>' + data.desc + '</span></div>'
       ).join("") + '</div>',
     },
     {
-      title: "필드 아이템",
-      copy: "적이 움직인 뒤 빈 칸에 가끔 나타나고, 밟으면 효과가 적용됩니다.\n\n보드에는 한 번에 하나만 놓이며, 14턴 안에 밟지 않으면 사라집니다.",
+      title: T("필드 아이템", "Field items"),
+      copy: T("적이 움직인 뒤 빈 칸에 가끔 나타나고, 밟으면 효과가 적용됩니다.\n\n보드에는 한 번에 하나만 놓이며, 14턴 안에 밟지 않으면 사라집니다.", "Items sometimes appear on an empty tile after the enemies move. Step on one to use it.\n\nOnly one is on the board at a time, and it disappears after 14 turns."),
       visual: '<div class="tutorial-codex tutorial-codex-wide">' + TUTORIAL_ITEMS.map(([type, desc]) =>
         tutorialScene({ items: [type] }, FIELD_ITEMS[type].color, FIELD_ITEMS[type].icon + " " + FIELD_ITEMS[type].name, desc)
       ).join("") + '</div>',
     },
     {
-      title: "보스 몬스터",
-      copy: "보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.",
-      visual: '<div class="tutorial-boss-compare"><figure class="tutorial-boss-card">' + tutorialShot("boss-locked", 300, 300, "붉게 잠긴 보스") +
-        '<figcaption>공격 불가</figcaption></figure><figure class="tutorial-boss-card open">' + tutorialShot("boss-open", 300, 300, "청록색으로 열린 보스") + '<figcaption>공격 가능</figcaption></figure></div>',
+      title: T("보스 몬스터", "Bosses"),
+      copy: T("보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.", "You can attack a boss only while it glows cyan. After a 5-kill streak, your hit deals 2 damage.\nMake an arrow charge hit a wall or an enemy. When SAFE tiles appear, the gold one lets you attack right away."),
+      visual: '<div class="tutorial-boss-compare"><figure class="tutorial-boss-card">' + tutorialShot("boss-locked", 300, 300, T("붉게 잠긴 보스", "A locked boss glowing red")) +
+        '<figcaption>' + T("공격 불가", "Can’t attack") + '</figcaption></figure><figure class="tutorial-boss-card open">' + tutorialShot("boss-open", 300, 300, T("청록색으로 열린 보스", "An open boss glowing cyan")) + '<figcaption>' + T("공격 가능", "Can attack") + '</figcaption></figure></div>',
     },
     {
-      title: "특수 지형",
-      copy: "턴이 지날수록 보드 곳곳에 새로 생깁니다. 벽·증폭·감쇠 지대는 여러 칸이 이어진 모양으로 나타납니다.",
+      title: T("특수 지형", "Special terrain"),
+      copy: T("턴이 지날수록 보드 곳곳에 새로 생깁니다. 벽·증폭·감쇠 지대는 여러 칸이 이어진 모양으로 나타납니다.", "New terrain appears on the board as turns pass. Walls, amplifiers and inhibitors cover several connected tiles."),
       visual: '<div class="tutorial-codex">' + TUTORIAL_TERRAIN.map(([name, label, color, desc, cells]) =>
-        tutorialScene({ terrain: label.toLowerCase(), cells }, color, name + " · " + label, desc)
+        tutorialScene({ terrain: label.toLowerCase(), cells }, color, T(name + " · " + label, name), desc)
       ).join("") + '</div>',
     },
   ];
@@ -665,9 +668,9 @@
       EnemyTraitIcons.draw(canvas.getContext("2d"), 32, 32, 56, canvas.dataset.enemyBadge));
     ui.tutorialVisual.querySelectorAll("[data-tutorial-scene]").forEach(drawTutorialScene);
     ui.tutorialPrev.disabled = tutorialPage === 0;
-    ui.tutorialNext.textContent = tutorialPage === TUTORIAL_PAGES.length - 1 ? (tutorialStartsRun ? "시작하기" : "닫기") : "다음";
-    ui.tutorialSkip.setAttribute("aria-label", tutorialStartsRun ? "건너뛰고 시작" : "닫기");
-    ui.tutorialSkip.title = tutorialStartsRun ? "건너뛰고 시작" : "닫기";
+    ui.tutorialNext.textContent = tutorialPage === TUTORIAL_PAGES.length - 1 ? (tutorialStartsRun ? T("시작하기", "Start") : T("닫기", "Close")) : T("다음", "Next");
+    ui.tutorialSkip.setAttribute("aria-label", tutorialStartsRun ? T("건너뛰고 시작", "Skip and start") : T("닫기", "Close"));
+    ui.tutorialSkip.title = tutorialStartsRun ? T("건너뛰고 시작", "Skip and start") : T("닫기", "Close");
   }
   // Size the panel to its tallest page so the buttons stay put while paging.
   function fitTutorialPanel() {
@@ -707,7 +710,7 @@
         button.className = "piece-choice";
         button.dataset.piece = option.piece;
         button.setAttribute("aria-pressed", String(option.piece === startPiece));
-        button.innerHTML = `<span class="piece-choice-glyph">${PieceArt.icon(option.piece)}</span><strong>${option.name}</strong><span class="piece-choice-move">${option.move}</span><span class="piece-choice-bonus">점수 ×${option.multiplier.toFixed(1)}</span>`;
+        button.innerHTML = `<span class="piece-choice-glyph">${PieceArt.icon(option.piece)}</span><strong>${option.name}</strong><span class="piece-choice-move">${option.move}</span><span class="piece-choice-bonus">${T("점수", "Score")} ×${option.multiplier.toFixed(1)}</span>`;
         button.addEventListener("click", () => {
           startPiece = option.piece;
           localStorage.setItem("its-my-turn-start-piece", startPiece);
@@ -782,12 +785,12 @@
     ui.rankRetry.classList.add("hidden");
     // A 0-point run can never be recorded, so skip the rank estimate ("예상 2위" next to "TOP 10,000 밖").
     if (!(score > 0)) {
-      rankLine("0점 기록은 랭킹에 오르지 않습니다.", true);
-      ui.scoreStatus.textContent = "적을 잡아 점수를 얻고 다시 도전해보세요.";
+      rankLine(T("0점 기록은 랭킹에 오르지 않습니다.", "A score of 0 isn’t ranked."), true);
+      ui.scoreStatus.textContent = T("적을 잡아 점수를 얻고 다시 도전해보세요.", "Kill enemies to score points, then try again.");
       return;
     }
-    rankLine("현재 점수의 순위를 계산하는 중…", true);
-    ui.scoreStatus.textContent = "글로벌 랭킹을 확인하는 중…";
+    rankLine(T("현재 점수의 순위를 계산하는 중…", "Checking your rank…"), true);
+    ui.scoreStatus.textContent = T("글로벌 랭킹을 확인하는 중…", "Checking the global ranking…");
     let timer;
     try {
       let [rows, cutoff, rank] = await Promise.race([
@@ -803,29 +806,29 @@
       if (stale()) return;
       rankLine(rank
         ? rank <= LEADERBOARD_STORE_LIMIT
-          ? "현재 점수 기준 예상 " + rank.toLocaleString() + "위"
-          : "현재 점수 기준 TOP 10,000 밖"
-        : "현재 점수의 순위를 불러오지 못했습니다.", !rank);
+          ? T("현재 점수 기준 예상 " + rank.toLocaleString() + "위", "Estimated rank #" + rank.toLocaleString())
+          : T("현재 점수 기준 TOP 10,000 밖", "Outside the TOP 10,000")
+        : T("현재 점수의 순위를 불러오지 못했습니다.", "Couldn’t load your rank."), !rank);
       if (qualifies) {
         S.scoreSubmissionTopTen = topTen;
         ui.scoreSubmit.classList.remove("hidden");
-        ui.scoreSubmitTitle.textContent = topTen ? "TOP 10 달성!" : "TOP 10,000 진입!";
+        ui.scoreSubmitTitle.textContent = topTen ? T("TOP 10 달성!", "You made the TOP 10!") : T("TOP 10,000 진입!", "You made the TOP 10,000!");
         ui.scoreSubmitIntro.textContent = topTen
-          ? "이 기록을 남기고 한 줄 소감을 적어주세요."
-          : "이 기록을 글로벌 랭킹에 남겨주세요.";
+          ? T("이 기록을 남기고 한 줄 소감을 적어주세요.", "Save this score and leave a short message.")
+          : T("이 기록을 글로벌 랭킹에 남겨주세요.", "Save this score to the global ranking.");
         ui.scoreMessage.disabled = !topTen;
         ui.scoreMessage.placeholder = topTen
-          ? "한 줄 소감 (선택, 최대 120자)"
-          : "한 줄 소감은 TOP 10만 작성할 수 있습니다.";
+          ? T("한 줄 소감 (선택, 최대 120자)", "Short message (optional, up to 120 characters)")
+          : T("한 줄 소감은 TOP 10만 작성할 수 있습니다.", "Only TOP 10 scores can leave a message.");
         ui.scoreStatus.textContent = "";
         ui.scoreName.focus();
       } else {
-        ui.scoreStatus.textContent = "이번 기록은 TOP 10,000 밖입니다. 다시 도전해보세요.";
+        ui.scoreStatus.textContent = T("이번 기록은 TOP 10,000 밖입니다. 다시 도전해보세요.", "This score didn’t make the TOP 10,000. Try again.");
       }
     } catch (_) {
       if (stale()) return;
       // Without the lookup the record form never opens, so offer another try.
-      rankLine("현재 점수의 순위를 불러오지 못했습니다.", true);
+      rankLine(T("현재 점수의 순위를 불러오지 못했습니다.", "Couldn’t load your rank."), true);
       ui.scoreStatus.textContent = "";
       ui.rankRetry.classList.remove("hidden");
     } finally {
@@ -837,22 +840,22 @@
       message = S.scoreSubmissionTopTen ? ui.scoreMessage.value.trim() : "",
       score = S.finalScore;
     if (!name) {
-      ui.scoreStatus.textContent = "닉네임을 입력해주세요.";
+      ui.scoreStatus.textContent = T("닉네임을 입력해주세요.", "Enter a nickname.");
       ui.scoreName.focus();
       return;
     }
     if (!Number.isInteger(score) || score <= 0) return;
     if (!S.runTicket || S.runTicket.failed) {
-      ui.scoreStatus.textContent = "검증된 게임 기록을 준비하지 못했습니다. 새 게임으로 다시 도전해주세요.";
+      ui.scoreStatus.textContent = T("검증된 게임 기록을 준비하지 못했습니다. 새 게임으로 다시 도전해주세요.", "This run couldn’t be verified. Please try again in a new game.");
       return;
     }
     let lastSubmit = Number(localStorage.getItem("its-my-turn-last-score-submit") || 0);
     if (Date.now() - lastSubmit < 15000) {
-      ui.scoreStatus.textContent = "기록 등록은 잠시 후 다시 시도해주세요.";
+      ui.scoreStatus.textContent = T("기록 등록은 잠시 후 다시 시도해주세요.", "Please wait a moment before submitting again.");
       return;
     }
     ui.scoreButton.disabled = true;
-    ui.scoreStatus.textContent = "기록을 남기는 중…";
+    ui.scoreStatus.textContent = T("기록을 남기는 중…", "Submitting…");
     try {
       await leaderboardFunction({
         action: "submit",
@@ -865,18 +868,18 @@
       });
       localStorage.setItem("its-my-turn-last-score-submit", String(Date.now()));
       ui.scoreSubmit.classList.add("hidden");
-      ui.scoreStatus.textContent = "기록을 남겼습니다! GLOBAL RANKING에서 확인하세요.";
+      ui.scoreStatus.textContent = T("기록을 남겼습니다! GLOBAL RANKING에서 확인하세요.", "Score submitted! See it in GLOBAL RANKING.");
       loadLeaderboard().catch(() => {});
     } catch (error) {
       let reason = error instanceof Error ? error.message : "";
       if (reason.includes("verified time limit")) {
-        ui.scoreStatus.textContent = "너무 빠른 플레이로 점수 검증 한도를 넘었습니다. 잠시 뒤 다시 시도하거나 다음 판에서 등록해주세요.";
+        ui.scoreStatus.textContent = T("너무 빠른 플레이로 점수 검증 한도를 넘었습니다. 잠시 뒤 다시 시도하거나 다음 판에서 등록해주세요.", "This score came too fast to verify. Try again shortly, or submit your next run.");
       } else if (reason.includes("expired") || reason.includes("already")) {
-        ui.scoreStatus.textContent = "이 게임 기록의 제출 시간이 만료됐습니다. 새 게임에서 다시 도전해주세요.";
+        ui.scoreStatus.textContent = T("이 게임 기록의 제출 시간이 만료됐습니다. 새 게임에서 다시 도전해주세요.", "The time to submit this run has passed. Please try again in a new game.");
       } else if (reason.includes("not verified") || reason.includes("run token")) {
-        ui.scoreStatus.textContent = "게임 기록 검증에 실패했습니다. 새 게임에서 다시 도전해주세요.";
+        ui.scoreStatus.textContent = T("게임 기록 검증에 실패했습니다. 새 게임에서 다시 도전해주세요.", "This run couldn’t be verified. Please try again in a new game.");
       } else {
-        ui.scoreStatus.textContent = "기록 등록에 실패했습니다. 잠시 후 다시 시도해주세요.";
+        ui.scoreStatus.textContent = T("기록 등록에 실패했습니다. 잠시 후 다시 시도해주세요.", "Couldn’t submit your score. Please try again later.");
       }
     } finally {
       ui.scoreButton.disabled = false;
@@ -1166,7 +1169,7 @@
     S.elapsedPlaySeconds = 0;
     S.difficultyClockAt = performance.now();
     S.difficultyClockActive = false;
-    $("#devTime").textContent = "+5분 (0분)";
+    $("#devTime").textContent = T("+5분 (0분)", "+5 min (0 min)");
     S.traitRerolls = 2;
     S.discoveredSynergies = [];
     S.growthNotices = [];
@@ -1259,7 +1262,7 @@
         button.disabled = !trait;
         button.innerHTML = trait ? traitIcon(trait.id) : "";
         // No native title: the hover tip below shows the full description.
-        button.setAttribute("aria-label", trait ? trait.name + (trait.mastered ? " · 달인" : " · Lv. " + trait.level) + " 설명" : "빈 특성 슬롯 " + (index + 1));
+        button.setAttribute("aria-label", trait ? trait.name + (trait.mastered ? T(" · 달인", " · Mastered") : " · Lv. " + trait.level) + T(" 설명", " details") : T("빈 특성 슬롯 ", "Empty trait slot ") + (index + 1));
         button.setAttribute("aria-expanded", "false");
         if (trait) button.dataset.level = String(trait.level);
         else delete button.dataset.level;
@@ -1273,13 +1276,13 @@
   }
   // Rule-critical counters the board does not draw: shown as chips under the XP bar.
   function statusChips() {
-    const chips = [];
-    if (S.phase === "enemy" && S.noMove) chips.push(["#ff5577", "갈 수 있는 칸 없음"]);
-    if (S.grace > 0) chips.push(["#53f0e4", "준비 턴 <b>" + S.grace + "</b> · 잡히지 않음"]);
-    if (S.invincibleBeats > 0) chips.push([FIELD_ITEMS.aegis.color, "무적 <b>" + S.invincibleBeats + "</b>턴"]);
-    if (S.rangeBoostMoves > 0) chips.push([FIELD_ITEMS.stride.color, "사거리 +2 · <b>" + S.rangeBoostMoves + "</b>회"]);
-    if (S.extendedMoves > 0) chips.push([FIELD_ITEMS.necklace.color, "처치 없이 턴 유지 <b>" + S.extendedMoves + "</b>회"]);
-    if (S.riskBeats > 0) chips.push(["#f45cf4", "위험 계약 <b>" + S.riskBeats + "</b>턴"]);
+    const chips = [], turnWord = (n) => (n === 1 ? "turn" : "turns");
+    if (S.phase === "enemy" && S.noMove) chips.push(["#ff5577", T("갈 수 있는 칸 없음", "No moves available")]);
+    if (S.grace > 0) chips.push(["#53f0e4", T("준비 턴 <b>" + S.grace + "</b> · 잡히지 않음", "Safe for <b>" + S.grace + "</b> " + turnWord(S.grace))]);
+    if (S.invincibleBeats > 0) chips.push([FIELD_ITEMS.aegis.color, T("무적 <b>" + S.invincibleBeats + "</b>턴", "Invincible <b>" + S.invincibleBeats + "</b> " + turnWord(S.invincibleBeats))]);
+    if (S.rangeBoostMoves > 0) chips.push([FIELD_ITEMS.stride.color, T("사거리 +2 · <b>" + S.rangeBoostMoves + "</b>회", "Range +2 · <b>" + S.rangeBoostMoves + "</b> " + (S.rangeBoostMoves === 1 ? "move" : "moves"))]);
+    if (S.extendedMoves > 0) chips.push([FIELD_ITEMS.necklace.color, T("처치 없이 턴 유지 <b>" + S.extendedMoves + "</b>회", "Extra moves <b>" + S.extendedMoves + "</b>")]);
+    if (S.riskBeats > 0) chips.push(["#f45cf4", T("위험 계약 <b>" + S.riskBeats + "</b>턴", "Risky Contract <b>" + S.riskBeats + "</b> " + turnWord(S.riskBeats))]);
     return chips;
   }
   function renderStatusChips() {
@@ -1302,13 +1305,13 @@
     if (!id) return null;
     const trait = TraitSystem.atLevel(id, S.player.traitLevels[id] || 1, Boolean(S.player.mastered[id]));
     const synergies = TraitSystem.activeSynergies(S.player.traits).filter((synergy) => synergy.recipe.includes(id));
-    const effectCopy = trait.desc.replaceAll(" / ", "\n").replaceAll(" · 재사용 ", "\n재사용 ");
+    const effectCopy = trait.desc.replaceAll(" / ", "\n").replaceAll(" · 재사용 ", "\n재사용 ").replace(/ · (?=\d+-turn cooldown)/g, "\n");
     return {
       trait,
-      name: trait.name + (trait.mastered ? " · 달인" : " · Lv. " + trait.level),
+      name: trait.name + (trait.mastered ? T(" · 달인", " · Mastered") : " · Lv. " + trait.level),
       copy: effectCopy + synergies.map((synergy) =>
-        "\n\n시너지 · " + synergy.name + "\n" + synergy.recipe.map((part) => TraitSystem.atLevel(part).name).join(" + ") + "\n" + synergy.desc
-      ).join("") + (!trait.mastered && trait.level >= (TraitSystem.MASTERIES[id]?.level || TraitSystem.MAX_LEVEL) && S.player.traitXp[id] > 0 ? "\n\n낯선 힘이 응축되고 있습니다." : ""),
+        "\n\n" + T("시너지", "Synergy") + " · " + synergy.name + "\n" + synergy.recipe.map((part) => TraitSystem.atLevel(part).name).join(" + ") + "\n" + synergy.desc
+      ).join("") + (!trait.mastered && trait.level >= (TraitSystem.MASTERIES[id]?.level || TraitSystem.MAX_LEVEL) && S.player.traitXp[id] > 0 ? T("\n\n낯선 힘이 응축되고 있습니다.", "\n\nA strange power is gathering.") : ""),
       color: trait.mastered ? "#ffe69b" : TRAIT_LEVEL_COLORS[trait.level] || TRAIT_LEVEL_COLORS[1],
     };
   }
@@ -1357,9 +1360,11 @@
     const next = S.growthNotices.shift();
     if (!next) { ui.growthNotice.classList.add("hidden"); return; }
     S.growthNoticeActive = {...next, life: 2.8};
-    ui.growthKind.textContent = next.kind === "mastery" ? "달인 진화" : "숨겨진 시너지";
-    ui.growthName.textContent = next.name;
-    ui.growthCopy.textContent = next.desc;
+    ui.growthKind.textContent = next.kind === "mastery" ? T("달인 진화", "Mastery") : T("숨겨진 시너지", "Hidden synergy");
+    // Co-op sends the queue to the partner, so it holds ids and each player reads the text in their own language.
+    const shown = next.kind === "mastery" ? TraitSystem.MASTERIES[next.id] : TraitSystem.SYNERGIES.find((synergy) => synergy.id === next.id);
+    ui.growthName.textContent = shown?.name || "";
+    ui.growthCopy.textContent = next.kind === "mastery" ? T("숙련이 완성되어 특성이 진화했습니다.", "This trait has reached its mastered form.") : shown?.desc || "";
     ui.growthNotice.dataset.kind = next.kind;
     ui.growthNotice.style.setProperty("--growth-color", next.color);
     ui.growthNotice.classList.remove("hidden");
@@ -1369,12 +1374,11 @@
     const synergies = TraitSystem.activeSynergies(S.player.traits).filter((synergy) => !S.discoveredSynergies.includes(synergy.id));
     synergies.forEach((synergy) => {
       S.discoveredSynergies.push(synergy.id);
-      S.growthNotices.push({kind: "synergy", name: synergy.name, desc: synergy.desc, color: synergy.color});
+      S.growthNotices.push({kind: "synergy", id: synergy.id, color: synergy.color});
       hiddenTraitFx("synergy", S.player.x, S.player.y, synergy.color);
     });
     masteries.forEach((id) => {
-      const mastery = TraitSystem.MASTERIES[id];
-      S.growthNotices.push({kind: "mastery", name: mastery.name, desc: "숙련이 완성되어 특성이 진화했습니다.", color: "#ffd166"});
+      S.growthNotices.push({kind: "mastery", id, color: "#ffd166"});
       hiddenTraitFx("mastery", S.player.x, S.player.y);
     });
     if (masteries.length || synergies.length) {
@@ -1757,6 +1761,12 @@
       minY = Math.min(...cells.map((cell) => cell.y));
     return cells.map((cell) => ({ x: cell.x - minX, y: cell.y - minY }));
   }
+  const TERRAIN_NOTICES = {
+    wall: T("새 지형: 벽 — 랜덤 장벽을 통과할 수 없고, 장거리 이동도 막습니다.", "New terrain: Wall — you can’t move through it or past it."),
+    amplifier: T("새 지형: 증폭 지대 — 랜덤 구역에서 출발하면 사거리가 +1입니다.", "New terrain: Amplifier — range +1 when you move from it."),
+    inhibitor: T("새 지형: 감쇠 지대 — 랜덤 구역에서 출발하면 사거리가 −1입니다.", "New terrain: Inhibitor — range −1 when you move from it."),
+    wormhole: T("새 지형: 웜홀 — 같은 색의 출구로 이동합니다.", "New terrain: Wormhole — it takes you to the exit of the same color."),
+  };
   function addTerrain(type) {
     if (type === "wormhole") {
       let a = terrainSpot(5),
@@ -1766,7 +1776,7 @@
       S.terrain.push({ ...a, type, pair }, { ...b, type, pair });
       burst(a.x, a.y, "#b971ff", 20);
       burst(b.x, b.y, "#b971ff", 20);
-      S.terrainNotice = "새 지형: 웜홀 — 같은 색의 출구로 이동합니다.";
+      S.terrainNotice = type;
       return true;
     }
     let pattern = randomTerrainShape(type),
@@ -1793,11 +1803,7 @@
     let amplifier = type === "amplifier",
       inhibitor = type === "inhibitor";
     cells.forEach((cell) => burst(cell.x, cell.y, amplifier ? "#5a8dff" : inhibitor ? "#ff5577" : "#6d718d", 10));
-    S.terrainNotice = amplifier
-      ? "새 지형: 증폭 지대 — 랜덤 구역에서 출발하면 사거리가 +1입니다."
-      : inhibitor
-        ? "새 지형: 감쇠 지대 — 랜덤 구역에서 출발하면 사거리가 −1입니다."
-        : "새 지형: 벽 — 랜덤 장벽을 통과할 수 없고, 장거리 이동도 막습니다.";
+    S.terrainNotice = type;
     return true;
   }
   function spawnTerrainByWave() {
@@ -1822,7 +1828,7 @@
       if (item.type === "chest") {
         let gold = S.wave * 100;
         S.score += gold;
-        result.names[result.names.length - 1] += " +" + gold.toLocaleString() + "점";
+        result.names[result.names.length - 1] += " +" + gold.toLocaleString() + T("점", " pts");
       }
       if (item.type === "judgement") {
         let hit = damageEnemies([...S.enemies], combo, hitSet);
@@ -2300,7 +2306,7 @@
       S.captureTimer = 0.34;
       S.flash = 0;
       S.deathReason = "잔불 폭발";
-      ui.hint.textContent = "잔불이 남은 칸에서 턴을 끝냈습니다.";
+      ui.hint.textContent = T("잔불이 남은 칸에서 턴을 끝냈습니다.", "You ended your turn on an ember.");
       return;
     }
     S.itemCooldown = Math.max(0, S.itemCooldown - 1);
@@ -2331,8 +2337,8 @@
       ui.phase.textContent = "CHECKMATE";
       ui.beat.textContent = bossStrike.sanctuary ? "JUDGEMENT" : "BOSS STRIKE";
       ui.hint.textContent = bossStrike.sanctuary
-        ? e.bossName + "의 심판 때 SAFE 칸에 있지 않았습니다."
-        : e.bossName + "의 예고선을 피하지 못했습니다.";
+        ? T(e.bossName + "의 심판 때 SAFE 칸에 있지 않았습니다.", "You weren’t on a SAFE tile for " + e.bossName + "’s judgement.")
+        : T(e.bossName + "의 예고선을 피하지 못했습니다.", "You were on " + e.bossName + "’s warning line.");
       S.deathReason = bossStrike.sanctuary ? e.bossName + "의 심판" : e.bossName + "의 예고 공격";
       return;
     }
@@ -2378,7 +2384,7 @@
       S.flash = 0;
       ui.phase.textContent = "CHECKMATE";
       ui.beat.textContent = "CAPTURED";
-      ui.hint.textContent = "적 말이 당신의 칸을 점령했습니다.";
+      ui.hint.textContent = T("적 말이 당신의 칸을 점령했습니다.", "An enemy captured you.");
       S.deathReason = captureReason(killer?.type);
       return;
     }
@@ -2401,6 +2407,11 @@
     }
     beginPlayerTurn();
   }
+  function vulnerableHint(e) {
+    const turns = e.openTurns ?? (e.gimmick === "blood" ? BLOOD_OPEN_TURNS : BOSS_OPEN_TURNS);
+    return T(e.bossName + " 코어 노출! " + (turns === 1 ? "이번 턴이 마지막 기회입니다." : turns + "턴 안에 보스를 밟으세요.") + " " + BOSS_CHAIN + "연속 처치 뒤에 때리면 피해가 2입니다.",
+      e.bossName + " is open! " + (turns === 1 ? "This turn is your last chance." : "Attack it within " + turns + " turns.") + " After a " + BOSS_CHAIN + "-kill streak, your hit deals 2 damage.");
+  }
   function beginPlayerTurn() {
     S.phase = "player";
     S.flash = 1;
@@ -2411,7 +2422,7 @@
       S.elapsed = 0;
       ui.phase.textContent = "ENEMY TURN";
       ui.beat.textContent = "NO MOVE";
-      ui.hint.textContent = "갈 수 있는 칸이 없습니다 — 적 턴으로 넘어갑니다.";
+      ui.hint.textContent = T("갈 수 있는 칸이 없습니다 — 적 턴으로 넘어갑니다.", "You have no moves — the enemy turn begins.");
       return;
     }
     ui.phase.textContent = "YOUR MOVE";
@@ -2420,28 +2431,33 @@
     if (activeBoss?.bossPhase === "sanctuary" && !activeBoss.safeCells?.length) {
       chooseSafeCells(activeBoss);
     }
-    let terrainNotice = S.terrainNotice;
+    let terrainNotice = TERRAIN_NOTICES[S.terrainNotice] || "";
     S.terrainNotice = "";
-    let missed = activeBoss?.replaced ? activeBoss.replaced + " 처치 실패 — " : "";
+    let missed = activeBoss?.replaced ? T(activeBoss.replaced + " 처치 실패 — ", activeBoss.replaced + " got away — ") : "";
     if (missed) activeBoss.replaced = "";
     ui.hint.textContent = missed + (terrainNotice || (S.grace
-      ? "준비 박자 " + S.grace + " — 아직은 잡히지 않습니다."
+      ? T("준비 박자 " + S.grace + " — 아직은 잡히지 않습니다.", "You can’t be captured for " + units(S.grace, "more turn") + ".")
       : activeBoss?.bossPhase === "sealed"
-        ? activeBoss.bossName + " 봉인 " + activeBoss.seals + "/" + (activeBoss.sealMax || 4) + " — 일반 적을 처치해 봉인을 푸세요." + (activeBoss.bossAxis ? " 붉은 선도 피해야 합니다." : "")
+        ? T(activeBoss.bossName + " 봉인 " + activeBoss.seals + "/" + (activeBoss.sealMax || 4) + " — 일반 적을 처치해 봉인을 푸세요." + (activeBoss.bossAxis ? " 붉은 선도 피해야 합니다." : ""),
+            activeBoss.bossName + " seals " + activeBoss.seals + "/" + (activeBoss.sealMax || 4) + " — kill regular enemies to break them." + (activeBoss.bossAxis ? " Avoid the red line too." : ""))
         : activeBoss?.bossPhase === "sanctuary"
-          ? activeBoss.bossName + "의 심판 — SAFE 칸으로 이동해야 살아남습니다. 금색 SAFE 칸에서는 보스를 바로 공격할 수 있습니다."
+          ? T(activeBoss.bossName + "의 심판 — SAFE 칸으로 이동해야 살아남습니다. 금색 SAFE 칸에서는 보스를 바로 공격할 수 있습니다.",
+              activeBoss.bossName + "’s judgement — move to a SAFE tile to survive. From a gold one you can attack the boss right away.")
       : activeBoss?.bossPhase === "telegraph"
-        ? activeBoss.bossName + (activeBoss.enraged ? " RAGE — 두 예고선 밖으로 이동하세요." : activeBoss.gimmick === "charge" ? "의 돌진 — 화살표 길에서 벗어나세요. 보스가 벽이나 적에 부딪히면 내구도가 1 줄어듭니다." : "의 대각선 돌진 — 붉은 선 밖으로 이동하세요. 지나간 칸은 막힙니다.")
+        ? activeBoss.bossName + (activeBoss.enraged ? T(" RAGE — 두 예고선 밖으로 이동하세요.", " RAGE — move off both warning lines.")
+          : activeBoss.gimmick === "charge" ? T("의 돌진 — 화살표 길에서 벗어나세요. 보스가 벽이나 적에 부딪히면 내구도가 1 줄어듭니다.", "’s charge — get out of the arrow’s path. Hitting a wall or an enemy costs the boss 1 durability.")
+          : T("의 대각선 돌진 — 붉은 선 밖으로 이동하세요. 지나간 칸은 막힙니다.", "’s diagonal charge — move off the red line. The tiles it crosses are blocked."))
         : activeBoss?.bossPhase === "vulnerable"
-          ? activeBoss.bossName + " 코어 노출! " + (activeBoss.openTurns === 1 ? "이번 턴이 마지막 기회입니다." : (activeBoss.openTurns ?? (activeBoss.gimmick === "blood" ? BLOOD_OPEN_TURNS : BOSS_OPEN_TURNS)) + "턴 안에 보스를 밟으세요.") + " " + BOSS_CHAIN + "연속 처치 뒤에 때리면 피해가 2입니다."
+          ? vulnerableHint(activeBoss)
       : S.riskBeats
-        ? "위험 계약 " + S.riskBeats + "턴 남음 — 특성 적 등장 확률 ×2 · 계약 중 등장한 적 XP ×2 · 점수 ×1.5"
-        : "빛나는 칸을 한 번 선택하세요 — 적을 밟으면 XP를 얻습니다."));
+        ? T("위험 계약 " + S.riskBeats + "턴 남음 — 특성 적 등장 확률 ×2 · 계약 중 등장한 적 XP ×2 · 점수 ×1.5",
+            "Risky Contract, " + units(S.riskBeats, "turn") + " left — trait enemy chance ×2 · new enemies give XP ×2 · Score ×1.5")
+        : T("빛나는 칸을 한 번 선택하세요 — 적을 밟으면 XP를 얻습니다.", "Pick a glowing tile — land on an enemy to earn XP.")));
   }
   function offerRisk() {
     S.phase = "risk";
     ui.risk.classList.remove("hidden");
-    ui.hint.textContent = "위험 계약을 수락하거나 거절하세요.";
+    ui.hint.textContent = T("위험 계약을 수락하거나 거절하세요.", "Accept or skip the Risky Contract.");
   }
   function resolveRisk(accept) {
     if (coopSession && !coopExecuting) { coopSession.request({type:"risk",index:accept}); return; }
@@ -2449,10 +2465,10 @@
     ui.risk.classList.add("hidden");
     if (accept) {
       S.riskBeats = 10;
-      ui.hint.textContent = "위험 계약 체결 — 특성 적 등장 확률 ×2 · 계약 중 등장한 적 XP ×2 · 점수 ×1.5!";
+      ui.hint.textContent = T("위험 계약 체결 — 특성 적 등장 확률 ×2 · 계약 중 등장한 적 XP ×2 · 점수 ×1.5!", "Risky Contract accepted — trait enemy chance ×2 · new enemies give XP ×2 · Score ×1.5!");
       sfx("capture", 4);
     } else {
-      ui.hint.textContent = "계약을 거절했습니다. 안전한 전투를 계속합니다.";
+      ui.hint.textContent = T("계약을 거절했습니다. 안전한 전투를 계속합니다.", "You skipped the contract. Nothing changes.");
     }
     beginPlayerTurn();
   }
@@ -2546,7 +2562,7 @@
         gained += r.kills;
         earned += r.points;
       }
-      ui.hint.textContent = "웜홀을 통과했습니다.";
+      ui.hint.textContent = T("웜홀을 통과했습니다.", "You went through a wormhole.");
     }
     p.directKills += directKilled;
     if (movementContributors.length) credit(movementContributors[0], directKilled);
@@ -2641,15 +2657,15 @@
       moves();
       ui.hint.textContent =
         gained
-          ? "연속 수 ×" + S.chain + "! +" + scoreGain.toLocaleString() + "점 · 한 번 더 움직일 수 있습니다."
-          : "장갑 적을 타격했습니다! 마무리할 때까지 한 번 더 움직이세요.";
+          ? T("연속 수 ×" + S.chain + "! +" + scoreGain.toLocaleString() + "점 · 한 번 더 움직일 수 있습니다.", "Chain ×" + S.chain + "! +" + scoreGain.toLocaleString() + " pts · You can move again.")
+          : T("장갑 적을 타격했습니다! 마무리할 때까지 한 번 더 움직이세요.", "Hit! The enemy survived, so move again to finish it.");
       return;
     }
     if (S.extendedMoves > 0) {
       S.extendedMoves--;
       S.flash = 1;
       moves();
-      ui.hint.textContent = "은 목걸이 — 처치 없이 한 번 더 움직입니다. (" + S.extendedMoves + "회 남음)";
+      ui.hint.textContent = T("은 목걸이 — 처치 없이 한 번 더 움직입니다. (" + S.extendedMoves + "회 남음)", "Silver Necklace — move again without a kill. (" + S.extendedMoves + " left)");
       return;
     }
     if (TraitSystem.escape(p.traits, S.wave, p.traitMemory, p.traitLevels, p.mastered)) {
@@ -2667,7 +2683,7 @@
     S.elapsed = 0;
     ui.phase.textContent = "ENEMY BEAT";
     ui.beat.textContent = "CHARGING";
-    ui.hint.textContent = "다음 박자에 모든 적이 동시에 움직입니다.";
+    ui.hint.textContent = T("다음 박자에 모든 적이 동시에 움직입니다.", "All enemies move at once on the next beat.");
   }
   // Co-op team play offers the two-player catalog (BALANCE.traitCatalog); solo keeps its own.
   function coopCatalog() {
@@ -2679,12 +2695,7 @@
   function setTraitReward(previous = []) {
     S.upgradeOptions = traitRewardPool(previous);
     S.upgradeMode = S.upgradeOptions.length ? "trait" : "bonus";
-    if (S.upgradeMode === "bonus") {
-      S.upgradeOptions = [{id: "scoreBonus", name: "점수 보너스", icon: "✧", desc: "모든 특성이 최대 레벨입니다. 점수 +1,000", points: 1000}];
-      ui.upgradeTitle.textContent = "모든 특성 강화 완료";
-    } else {
-      ui.upgradeTitle.textContent = S.player.traits.length < TraitSystem.SLOT_LIMIT ? "특성을 선택하세요" : "강화할 특성을 선택하세요";
-    }
+    if (S.upgradeMode === "bonus") S.upgradeOptions = [{id: "scoreBonus", icon: "✧", points: 1000}];
     ui.upgradeEyebrow.textContent = "LEVEL UP";
   }
   function canRerollTraits() {
@@ -2713,31 +2724,19 @@
       S.upgradeMode = "piece";
       S.upgradeOptions = [pieces[Math.floor(Math.random() * pieces.length)]];
       ui.upgradeEyebrow.textContent = "PROMOTION";
-      ui.upgradeTitle.textContent = "새 말로 승급합니다";
     } else if (milestone) {
       S.upgradeMode = "fork";
-      const full = p.traits.length >= TraitSystem.SLOT_LIMIT;
-      const capped = full && p.traits.every((id) => (p.traitLevels[id] || 1) >= TraitSystem.MAX_LEVEL);
-      S.upgradeOptions = [
-        {kind: "piece", icon: "♛", name: "말 바꾸기", desc: "현재 말이 무작위 기물로 바뀝니다"},
-        {kind: "trait", icon: "✦", name: capped ? "점수 보너스" : full ? "특성 강화" : "특성 획득",
-          desc: capped ? "점수 +1,000" : full ? "보유 특성 하나의 레벨을 올립니다" : "새 특성 하나를 선택합니다"},
-      ];
+      S.upgradeOptions = [{kind: "piece", icon: "♛"}, {kind: "trait", icon: "✦"}];
       ui.upgradeEyebrow.textContent = "LEVEL " + (p.rank + 1);
-      ui.upgradeTitle.textContent = "이번에는 무엇을 고를까요?";
     } else setTraitReward();
     // Co-op: a fallen ally can be revived instead of taking this reward. The
     // first promotion is never offered, so nobody stays a pawn forever.
     const fallen = p.rank > 0 && coopSession?.fallenAlly();
     if (fallen && !fallen.wait) {
-      S.upgradeHeld = {mode: S.upgradeMode, options: S.upgradeOptions, eyebrow: ui.upgradeEyebrow.textContent, title: ui.upgradeTitle.textContent};
+      S.upgradeHeld = {mode: S.upgradeMode, options: S.upgradeOptions, eyebrow: ui.upgradeEyebrow.textContent};
       S.upgradeMode = "revive";
-      S.upgradeOptions = [
-        {kind: "revive", icon: "♙", name: fallen.label + " 부활", desc: "이번 보상 대신 동료가 내 옆에서 돌아옵니다"},
-        {kind: "reward", icon: "✦", name: "내 보상 받기", desc: "동료는 그대로 두고 이번 보상을 받습니다"},
-      ];
+      S.upgradeOptions = [{kind: "revive", icon: "♙"}, {kind: "reward", icon: "✦"}];
       ui.upgradeEyebrow.textContent = "ALLY DOWN";
-      ui.upgradeTitle.textContent = fallen.label + (fallen.slot ? "를" : "을") + " 살릴까요?";
     }
     S.phase = "upgrade";
     S.upgradeContinueTurn = continueTurn;
@@ -2745,11 +2744,37 @@
     S.upgradeLock = performance.now() + 550;
     renderChoices();
     ui.upgrade.classList.remove("hidden");
-    ui.hint.textContent = fallen?.wait ? fallen.label + " 부활까지 " + fallen.wait + "턴 · 레벨업 보상을 선택하세요." : "레벨업 보상을 선택하세요.";
+    ui.hint.textContent = fallen?.wait ? T(fallen.label + " 부활까지 " + fallen.wait + "턴 · 레벨업 보상을 선택하세요.", units(fallen.wait, "turn") + " until " + fallen.label + " can be revived · Choose a level-up reward.") : T("레벨업 보상을 선택하세요.", "Choose a level-up reward.");
+  }
+  // The reward screen's title and card text. The partner sees the same choice in co-op, so the text is
+  // made here from the choice itself, in the language of the player reading it.
+  function rewardTitle() {
+    const p = S.player, fallen = S.upgradeMode === "revive" && coopSession?.fallenAlly();
+    if (fallen) return T(fallen.label + (fallen.slot ? "를" : "을") + " 살릴까요?", "Revive " + fallen.label + "?");
+    if (S.upgradeMode === "piece") return p.rank === 0 ? T("새 말로 승급합니다", "You’re promoted") : T("새 말이 정해졌습니다", "Your new piece");
+    if (S.upgradeMode === "fork") return T("이번에는 무엇을 고를까요?", "What will you choose?");
+    if (S.upgradeMode === "bonus") return T("모든 특성 강화 완료", "All traits are maxed out");
+    return p.traits.length < TraitSystem.SLOT_LIMIT ? T("특성을 선택하세요", "Choose a trait") : T("강화할 특성을 선택하세요", "Choose a trait to upgrade");
+  }
+  function rewardCopy(option) {
+    const p = S.player, fallen = option.kind === "revive" && coopSession?.fallenAlly();
+    if (S.upgradeMode === "trait") return TraitSystem.atLevel(option.id, option.level);
+    if (fallen) return {name: T(fallen.label + " 부활", "Revive " + fallen.label), desc: T("이번 보상 대신 동료가 내 옆에서 돌아옵니다", "Your partner returns next to you instead of this reward")};
+    if (option.kind === "reward") return {name: T("내 보상 받기", "Take My Reward"), desc: T("동료는 그대로 두고 이번 보상을 받습니다", "Take this reward and leave your partner down")};
+    if (option.id === "scoreBonus") return {name: T("점수 보너스", "Score Bonus"), desc: T("모든 특성이 최대 레벨입니다. 점수 +1,000", "Every trait is at max level. Score +1,000")};
+    if (option.kind === "piece") return {name: T("말 바꾸기", "Change Piece"), desc: T("현재 말이 무작위 기물로 바뀝니다", "Become a random different piece")};
+    if (option.kind === "trait") {
+      const full = p.traits.length >= TraitSystem.SLOT_LIMIT;
+      if (full && p.traits.every((id) => (p.traitLevels[id] || 1) >= TraitSystem.MAX_LEVEL)) return {name: T("점수 보너스", "Score Bonus"), desc: T("점수 +1,000", "Score +1,000")};
+      return full ? {name: T("특성 강화", "Upgrade Trait"), desc: T("보유 특성 하나의 레벨을 올립니다", "Raise the level of a trait you hold")}
+        : {name: T("특성 획득", "New Trait"), desc: T("새 특성 하나를 선택합니다", "Choose one new trait")};
+    }
+    return {name: "", desc: ""};
   }
   function renderChoices() {
     const isTrait = S.upgradeMode === "trait";
     ui.upgradePanel.dataset.mode = S.upgradeMode;
+    ui.upgradeTitle.textContent = rewardTitle();
     S.upgradeDescriptionIndex = null;
     ui.upgradeDetail.classList.add("hidden");
     ui.choiceInfo.forEach((button) => {
@@ -2758,8 +2783,8 @@
     });
     ui.reroll.hidden = !isTrait;
     ui.reroll.disabled = !canRerollTraits();
-    ui.reroll.textContent = "리롤 · " + S.traitRerolls + " / 2";
-    ui.reroll.title = isTrait && !ui.reroll.disabled ? "새 후보로 변경" : "다른 후보가 없거나 리롤을 모두 사용했습니다";
+    ui.reroll.textContent = T("리롤", "Reroll") + " · " + S.traitRerolls + " / 2";
+    ui.reroll.title = isTrait && !ui.reroll.disabled ? T("새 후보로 변경", "Draw new traits") : T("다른 후보가 없거나 리롤을 모두 사용했습니다", "No rerolls or other traits left");
     ui.choices.forEach((button, index) => {
       const option = S.upgradeOptions[index];
       ui.choiceGroups[index].hidden = !option;
@@ -2768,18 +2793,17 @@
       if (S.upgradeMode === "piece") {
         icon = glyph[option];
         name = option.toUpperCase();
-        description = {knight: "L자 이동", bishop: "대각선 3칸 · 위로 1칸",
-          rook: "직선 3칸 이동", queen: "8방향 3칸 이동", king: "8방향 1칸 · XP ×1.5"}[option];
+        description = {knight: T("L자 이동", "Moves in an L"), bishop: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 tile up"),
+          rook: T("직선 3칸 이동", "3 tiles straight"), queen: T("8방향 3칸 이동", "3 tiles in any direction"), king: T("8방향 1칸 · XP ×1.5", "1 tile in any direction · XP ×1.5")}[option];
       } else {
         icon = option.icon;
-        name = option.name;
-        description = option.desc;
+        ({ name, desc: description } = rewardCopy(option));
       }
       let current = 0;
       if (isTrait && S.player.traits.includes(option.id)) {
         current = S.player.traitLevels[option.id] || 1;
-        description = "현재 Lv. " + current + " — " + TraitSystem.atLevel(option.id, current).desc +
-          "\n→ Lv. " + option.level + " — " + option.desc;
+        description = T("현재", "Now") + " Lv. " + current + " — " + TraitSystem.atLevel(option.id, current).desc +
+          "\n→ Lv. " + option.level + " — " + description;
       }
       // In co-op the options come from the partner's device, so their text never becomes HTML.
       if (isTrait) button.querySelector("b").innerHTML = traitIcon(option.id);
@@ -2795,11 +2819,12 @@
       const effectLine = button.querySelector(".choice-effect");
       effectLine.textContent = effect;
       effectLine.hidden = !effect;
-      button.setAttribute("aria-label", name + (isTrait ? " " + levelText + " · " + effect : "") + " 선택");
+      const choice = name + (isTrait ? " " + levelText + " · " + effect : "");
+      button.setAttribute("aria-label", T(choice + " 선택", "Choose " + choice));
       button.querySelector("span").textContent = isTrait ? levelText : description;
       button.querySelector("span").hidden = false;
       ui.choiceInfo[index].hidden = !isTrait;
-      ui.choiceInfo[index].setAttribute("aria-label", name + " 설명");
+      ui.choiceInfo[index].setAttribute("aria-label", name + T(" 설명", " details"));
       ui.choiceInfo[index].dataset.description = description;
     });
   }
@@ -2812,7 +2837,7 @@
     ui.choiceInfo.forEach((button, i) => button.setAttribute("aria-expanded", String(expanded && i === index)));
     if (expanded) {
       ui.upgradeDetail.dataset.level = String(S.upgradeOptions[index].level);
-      ui.upgradeDetailName.textContent = S.upgradeOptions[index].name;
+      ui.upgradeDetailName.textContent = rewardCopy(S.upgradeOptions[index]).name;
       ui.upgradeDetailCopy.textContent = ui.choiceInfo[index].dataset.description;
       // On a landscape phone the panel scrolls; bring the opened text into view.
       ui.upgradeDetail.scrollIntoView?.({ block: "nearest" });
@@ -2829,14 +2854,13 @@
       if (option.kind === "revive") {
         const ally = coopSession.reviveAlly();
         finishUpgrade();
-        ui.hint.textContent = ally.label + (ally.slot ? "가" : "이") + " 돌아왔습니다.";
+        ui.hint.textContent = T(ally.label + (ally.slot ? "가" : "이") + " 돌아왔습니다.", ally.label + " is back.");
         burst(ally.x, ally.y, "#f1ffff", 40);
         return;
       }
       S.upgradeMode = held.mode;
       S.upgradeOptions = held.options;
       ui.upgradeEyebrow.textContent = held.eyebrow;
-      ui.upgradeTitle.textContent = held.title;
       S.upgradeLock = performance.now() + 300;
       renderChoices();
       return;
@@ -2847,7 +2871,6 @@
         S.upgradeMode = "piece";
         S.upgradeOptions = [pool[Math.floor(Math.random() * pool.length)]];
         ui.upgradeEyebrow.textContent = "PROMOTION";
-        ui.upgradeTitle.textContent = "새 말이 정해졌습니다";
       } else setTraitReward();
       S.upgradeLock = performance.now() + 300;
       renderChoices();
@@ -2897,8 +2920,8 @@
     }
     ui.hint.textContent =
       S.upgradeMode === "piece"
-        ? p.piece.toUpperCase() + (continueTurn ? "으로 승진! 한 번 더 움직이세요." : "으로 승진했습니다.")
-        : "특성 보상 선택을 마쳤습니다.";
+        ? T(p.piece.toUpperCase() + (continueTurn ? "으로 승진! 한 번 더 움직이세요." : "으로 승진했습니다."), "Promoted to " + p.piece.toUpperCase() + (continueTurn ? "! Move again." : "."))
+        : T("특성 보상 선택을 마쳤습니다.", "Reward chosen.");
     burst(p.x, p.y, "#f45cf4", 34);
     sfx("upgrade");
   }
@@ -2908,7 +2931,7 @@
     S.death = 0.55;
     ui.phase.textContent = "CHECKMATE";
     ui.beat.textContent = "CAPTURED";
-    ui.hint.textContent = "당신의 말이 체스판에서 부서집니다.";
+    ui.hint.textContent = T("당신의 말이 체스판에서 부서집니다.", "Your piece shatters on the board.");
     deathBurst(S.player.x, S.player.y);
     sfx("death");
   }
@@ -2922,18 +2945,20 @@
     S.rewind = { index: S.rewindHistory.length - 1 };
     ui.phase.textContent = "LAST 5 MOVES";
     ui.beat.textContent = "REWIND";
-    ui.hint.textContent = "체크메이트까지의 전개를 되돌립니다.";
+    ui.hint.textContent = T("체크메이트까지의 전개를 되돌립니다.", "Look back at the moves that led to checkmate.");
     ui.rewindControls.classList.remove("hidden");
     ui.app.classList.add("rewinding");
     fitBoard();
     updateRewindControls();
   }
+  // "CHECKMATE · 폰에게 잡힘": the death reason in a label is a Korean record.
+  const sceneLabel = (snapshot) => snapshot.label.split(" · ").map(I18n.record).join(" · ");
   // One diamond per remembered beat; the last one is the checkmate.
   function updateRewindControls() {
     if (!S.rewind) return;
     let { index } = S.rewind,
       total = S.rewindHistory.length;
-    ui.rewindLabel.textContent = "장면 " + (index + 1) + " / " + total;
+    ui.rewindLabel.textContent = T("장면 ", "Scene ") + (index + 1) + " / " + total;
     ui.rewindPrev.disabled = index <= 0;
     ui.rewindNext.disabled = index >= total - 1;
     ui.rewindDots.replaceChildren(
@@ -2942,8 +2967,8 @@
         dot.className = "rewind-dot" + (i === total - 1 ? " fatal" : "");
         dot.setAttribute("role", "radio");
         dot.setAttribute("aria-checked", String(i === index));
-        dot.setAttribute("aria-label", "장면 " + (i + 1) + " · " + snapshot.label);
-        dot.title = snapshot.label;
+        dot.setAttribute("aria-label", T("장면 ", "Scene ") + (i + 1) + " · " + sceneLabel(snapshot));
+        dot.title = sceneLabel(snapshot);
         dot.addEventListener("click", () => moveRewind(i - S.rewind.index));
         return dot;
       }),
@@ -2963,12 +2988,12 @@
     let multiplier = scoreMultiplier();
     S.finalScore = Math.round(S.score * multiplier);
     // The score is the headline; one line below says how the run went.
-    ui.resultScore.textContent = S.finalScore.toLocaleString() + "점";
+    ui.resultScore.textContent = S.finalScore.toLocaleString() + T("점", " pts");
     ui.result.textContent = [
-      multiplier !== 1 && S.score.toLocaleString() + "점 × " + multiplier.toFixed(1),
-      S.wave + "턴",
-      S.kills + "개 처치",
-      S.deathReason || "적 기물에게 잡힘",
+      multiplier !== 1 && S.score.toLocaleString() + T("점", " pts") + " × " + multiplier.toFixed(1),
+      T(S.wave + "턴", units(S.wave, "turn")),
+      T(S.kills + "개 처치", units(S.kills, "kill")),
+      I18n.record(S.deathReason || "적 기물에게 잡힘"),
     ].filter(Boolean).join(" · ");
     ui.scoreSubmit.classList.add("hidden");
     ui.scoreName.value = localStorage.getItem("its-my-turn-ranking-name") || "";
@@ -3188,11 +3213,11 @@
       col = open ? "#53f0e4" : "#ff5577",
       unit = uiScale(),
       px = Math.max(13 * unit, s * 0.2),
-      status = open ? "공격 가능"
-        : e.bossPhase === "sealed" ? "봉인 " + e.seals + " · 적을 처치하세요"
-        : e.bossPhase === "sanctuary" ? "SAFE 칸으로 이동하세요"
-        : e.bossPhase === "recover" ? "회복 중"
-        : "붉은 줄을 피하세요",
+      status = open ? T("공격 가능", "Attack now")
+        : e.bossPhase === "sealed" ? T("봉인 " + e.seals + " · 적을 처치하세요", units(e.seals, "seal") + " · Kill enemies")
+        : e.bossPhase === "sanctuary" ? T("SAFE 칸으로 이동하세요", "Move to a SAFE tile")
+        : e.bossPhase === "recover" ? T("회복 중", "Recovering")
+        : T("붉은 줄을 피하세요", "Avoid the red lines"),
       area = openArea();
     g.save();
     g.textAlign = "center";
@@ -3259,11 +3284,11 @@
     const traits = EnemyTraits.traitsOf(enemy);
     if (!traits.length) return;
     closeHeldTrait();
-    ui.heldName.textContent = traits.map((id) => EnemyTraits.definitions[id].name).join(" · ") + " · 적 특성";
+    ui.heldName.textContent = traits.map((id) => EnemyTraits.definitions[id].name).join(" · ") + T(" · 적 특성", " · Enemy trait");
     ui.heldCopy.textContent = traits.map((id) => {
       const data = EnemyTraits.definitions[id];
       return (traits.length > 1 ? data.name + "\n" : "") + data.desc;
-    }).join("\n\n") + (traits.includes("split") ? "\n\n남은 분열: " + enemy.splitsLeft + "회" : "");
+    }).join("\n\n") + (traits.includes("split") ? "\n\n" + T("남은 분열: " + enemy.splitsLeft + "회", "Splits left: " + enemy.splitsLeft) : "");
     ui.heldDetails.dataset.level = "1";
     ui.heldDetails.classList.remove("hidden");
   }
@@ -3439,16 +3464,16 @@
     g.fillStyle = "#ff5577";
     g.fillRect(-3.5, -3.5, 7, 7);
     g.restore();
-    fit(snapshot.label, "700 {px}px 'Gowun Batang', serif", 18);
+    fit(sceneLabel(snapshot), "700 {px}px 'Gowun Batang', serif", 18);
     g.fillStyle = "#eff4ff";
-    g.fillText(snapshot.label, W / 2, top + 45);
+    g.fillText(sceneLabel(snapshot), W / 2, top + 45);
     // Legend: "━ 내 이동   ┄ 적 이동", each with its own line sample.
     g.font = "700 12px 'Gowun Batang', serif";
     let sample = 22,
       gapIn = 6,
       gapOut = 22,
-      mine = "내 이동",
-      theirs = "적 이동",
+      mine = T("내 이동", "My moves"),
+      theirs = T("적 이동", "Enemy moves"),
       total = sample * 2 + gapIn * 2 + gapOut + g.measureText(mine).width + g.measureText(theirs).width,
       x = W / 2 - total / 2,
       y = top + 72;
@@ -3957,7 +3982,7 @@
     const minute = Math.floor(S.elapsedPlaySeconds / 60);
     if (minute !== S.difficultyMinute) {
       S.difficultyMinute = minute;
-      $("#devTime").textContent = "+5분 (" + minute + "분)";
+      $("#devTime").textContent = T("+5분 (" + minute + "분)", "+5 min (" + minute + " min)");
     }
   }
   const COOP_ALLY_COLOR = "#5dff9a";
@@ -3989,7 +4014,7 @@
       g.font = "700 " + Math.max(11, s * 0.17) + "px 'Gowun Batang', serif";
       g.textAlign = "center";
       g.textBaseline = "bottom";
-      g.fillText(mine ? "내 추천" : "P" + (hint.slot + 1) + " 추천", q.x, q.y - s * 0.44);
+      g.fillText(mine ? T("내 추천", "My pick") : "P" + (hint.slot + 1) + T(" 추천", "’s pick"), q.x, q.y - s * 0.44);
     }
     g.restore();
   }
@@ -4176,35 +4201,36 @@
     }
     return null;
   }
-  const ENEMY_MOVES = { pawn: "8방향으로 1칸", king: "8방향으로 1칸", knight: "L자로 뛰어 이동", bishop: "대각선으로 최대 3칸", rook: "상하좌우 직선으로 최대 3칸", queen: "8방향 직선으로 최대 3칸" },
+  const ENEMY_MOVES = { pawn: T("8방향으로 1칸", "1 tile in any direction"), king: T("8방향으로 1칸", "1 tile in any direction"), knight: T("L자로 뛰어 이동", "jumps in an L"), bishop: T("대각선으로 최대 3칸", "up to 3 tiles diagonally"), rook: T("상하좌우 직선으로 최대 3칸", "up to 3 tiles up, down, left or right"), queen: T("8방향 직선으로 최대 3칸", "up to 3 tiles in any direction") },
     // Each boss's pattern in plain words, for the hover tooltip.
     BOSS_FIGHTS = {
-      charge: "화살표 방향으로 최대 5칸을 돌진합니다. 돌진 길에 서 있으면 잡힙니다. 벽이나 다른 적에 부딪히면 스스로 내구도 1을 잃습니다.",
-      void: "대각선 한 줄을 붉은 선으로 예고하고 돌진합니다. 그 줄 위에 서 있으면 잡힙니다. 지나간 칸은 6턴 동안 막힙니다.",
-      blood: "봉인된 동안에는 공격할 수 없습니다. 일반 적을 처치해 봉인을 풀면 3턴 동안 열리고, 매 턴 한 번씩 공격할 수 있습니다. 그 뒤 다시 봉인되며, 그때부터는 봉인 중에도 붉은 선으로 공격합니다.",
-      sanctuary: "심판을 예고합니다. SAFE 칸에 서 있지 않으면 잡힙니다. SAFE 칸은 심판마다 줄어듭니다. 금색 SAFE 칸에 서면 바로 공격할 수 있는 자리에 보스가 나타납니다.",
+      charge: T("화살표 방향으로 최대 5칸을 돌진합니다. 돌진 길에 서 있으면 잡힙니다. 벽이나 다른 적에 부딪히면 스스로 내구도 1을 잃습니다.", "Charges up to 5 tiles along the arrow and captures you if you’re in its path. It loses 1 durability if it hits a wall or another enemy."),
+      void: T("대각선 한 줄을 붉은 선으로 예고하고 돌진합니다. 그 줄 위에 서 있으면 잡힙니다. 지나간 칸은 6턴 동안 막힙니다.", "Marks a diagonal with a red line, then charges and captures you if you’re on it. The tiles it crosses stay blocked for 6 turns."),
+      blood: T("봉인된 동안에는 공격할 수 없습니다. 일반 적을 처치해 봉인을 풀면 3턴 동안 열리고, 매 턴 한 번씩 공격할 수 있습니다. 그 뒤 다시 봉인되며, 그때부터는 봉인 중에도 붉은 선으로 공격합니다.", "Can’t be attacked while sealed. Kill regular enemies to break the seals and it opens for 3 turns, taking one attack per turn. Then it seals again and starts attacking along red lines even while sealed."),
+      sanctuary: T("심판을 예고합니다. SAFE 칸에 서 있지 않으면 잡힙니다. SAFE 칸은 심판마다 줄어듭니다. 금색 SAFE 칸에 서면 바로 공격할 수 있는 자리에 보스가 나타납니다.", "Gives warning of a judgement that captures you unless you’re on a SAFE tile. There are fewer SAFE tiles each time. Stand on a gold one and the boss appears where you can attack it right away."),
     },
-    BOSS_PHASES = { sealed: "지금: 봉인 중", telegraph: "지금: 예고 중", sanctuary: "지금: 심판 예고 중", vulnerable: "지금: 공격 가능", recover: "지금: 회복 중" };
+    BOSS_PHASES = { sealed: T("지금: 봉인 중", "Now: sealed"), telegraph: T("지금: 예고 중", "Now: about to attack"), sanctuary: T("지금: 심판 예고 중", "Now: judgement is coming"), vulnerable: T("지금: 공격 가능", "Now: can be attacked"), recover: T("지금: 회복 중", "Now: recovering") };
   // What one enemy is: piece, HP, how it moves, its traits, and whether a guardian shields it.
   function enemyInfo(enemy, offscreen) {
     const traits = EnemyTraits.traitsOf(enemy),
       piece = PIECE_NAMES[enemy.type] || enemy.type,
       lines = [];
-    if (offscreen) lines.push("화면 밖에 있는 적입니다. 거리 " + dist(enemy, S.player) + "칸");
+    if (offscreen) lines.push(T("화면 밖에 있는 적입니다. 거리 " + dist(enemy, S.player) + "칸", "This enemy is off-screen, " + units(dist(enemy, S.player), "tile") + " away."));
     if (enemy.boss) {
-      lines.push("보스 · " + piece + " · 내구도 " + enemy.hp + "/" + enemy.maxHp);
-      if (enemy.bossType === "queen") lines.push("다른 네 보스의 공격을 차례로 씁니다.");
+      lines.push(T("보스 · " + piece + " · 내구도 ", "Boss · " + piece + " · Durability ") + enemy.hp + "/" + enemy.maxHp);
+      if (enemy.bossType === "queen") lines.push(T("다른 네 보스의 공격을 차례로 씁니다.", "Uses the other four bosses’ attacks in turn."));
       lines.push(BOSS_FIGHTS[enemy.gimmick] || "");
-      lines.push("내구도가 절반 이하가 되거나 " + BOSS_RAGE_TURNS + "턴이 지나면 RAGE 상태로 더 위험해집니다." + (enemy.enraged ? " (지금 RAGE)" : ""));
-      lines.push("청록색으로 빛날 때만 공격할 수 있습니다. 내구도는 1 줄고, " + BOSS_CHAIN + "연속 처치 뒤에 때리면 2 줄어듭니다. " + BOSS_EVERY + "턴 안에 처치하지 못하면 다음 보스로 바뀌고 보상은 없습니다.");
-      if (BOSS_PHASES[enemy.bossPhase]) lines.push(BOSS_PHASES[enemy.bossPhase] + (enemy.seals ? " · 남은 봉인 " + enemy.seals + "/" + (enemy.sealMax || 4) : ""));
+      lines.push(T("내구도가 절반 이하가 되거나 " + BOSS_RAGE_TURNS + "턴이 지나면 RAGE 상태로 더 위험해집니다.", "At half durability or after " + BOSS_RAGE_TURNS + " turns, it enters RAGE and becomes more dangerous.") + (enemy.enraged ? T(" (지금 RAGE)", " (In RAGE now)") : ""));
+      lines.push(T("청록색으로 빛날 때만 공격할 수 있습니다. 내구도는 1 줄고, " + BOSS_CHAIN + "연속 처치 뒤에 때리면 2 줄어듭니다. " + BOSS_EVERY + "턴 안에 처치하지 못하면 다음 보스로 바뀌고 보상은 없습니다.",
+        "You can attack it only while it glows cyan. A hit deals 1 damage, or 2 after a " + BOSS_CHAIN + "-kill streak. If you don’t kill it within " + BOSS_EVERY + " turns, the next boss replaces it and you get no reward."));
+      if (BOSS_PHASES[enemy.bossPhase]) lines.push(BOSS_PHASES[enemy.bossPhase] + (enemy.seals ? T(" · 남은 봉인 ", " · Seals left ") + enemy.seals + "/" + (enemy.sealMax || 4) : ""));
     } else {
-      lines.push("내구도 " + (enemy.hp || 1) + "/" + (enemy.maxHp || enemy.hp || 1) + " · 이동: " + (ENEMY_MOVES[enemy.type] || "1칸"));
-      if (traits.length) lines.push("특성: " + traits.map((id) => EnemyTraits.definitions[id].name).join(", "));
-      if (traits.includes("split")) lines.push("남은 분열: " + enemy.splitsLeft + "회");
-      if (EnemyTraits.isProtected(enemy, S.enemies)) lines.push("수호받는 중 — 옆의 수호 적이 특성 공격을 막습니다. 직접 공격은 가능합니다.");
+      lines.push(T("내구도 ", "Durability ") + (enemy.hp || 1) + "/" + (enemy.maxHp || enemy.hp || 1) + T(" · 이동: ", " · Moves: ") + (ENEMY_MOVES[enemy.type] || T("1칸", "1 tile")));
+      if (traits.length) lines.push(T("특성: ", traits.length === 1 ? "Trait: " : "Traits: ") + traits.map((id) => EnemyTraits.definitions[id].name).join(", "));
+      if (traits.includes("split")) lines.push(T("남은 분열: " + enemy.splitsLeft + "회", "Splits left: " + enemy.splitsLeft));
+      if (EnemyTraits.isProtected(enemy, S.enemies)) lines.push(T("수호받는 중 — 옆의 수호 적이 특성 공격을 막습니다. 직접 공격은 가능합니다.", "Guarded — a Guardian next to it blocks trait attacks. Direct attacks still work."));
     }
-    return { name: (offscreen ? "화면 밖 · " : "") + (enemy.boss ? enemy.bossName : "적 " + piece), copy: lines.join("\n"), color: enemy.boss ? "#ffd166" : "#ff8fa3" };
+    return { name: (offscreen ? T("화면 밖 · ", "Off-screen · ") : "") + (enemy.boss ? enemy.bossName : T("적 ", "Enemy ") + piece), copy: lines.join("\n"), color: enemy.boss ? "#ffd166" : "#ff8fa3" };
   }
   // Everything the mouse can point at on the board, most specific first:
   // a trait badge, an off-screen enemy marker, then the enemy, item, ember or terrain in that cell.
@@ -4212,9 +4238,9 @@
     const badge = traitBadgeAt(tx, ty);
     if (badge) {
       const data = EnemyTraits.definitions[badge.id];
-      let copy = data.desc + (badge.id === "split" ? "\n남은 분열: " + badge.enemy.splitsLeft + "회" : "");
-      if (EnemyTraits.isProtected(badge.enemy, S.enemies)) copy += "\n이 적은 지금 수호받는 중입니다.";
-      return { name: data.name + " · 적 특성", copy, color: data.color };
+      let copy = data.desc + (badge.id === "split" ? "\n" + T("남은 분열: " + badge.enemy.splitsLeft + "회", "Splits left: " + badge.enemy.splitsLeft) : "");
+      if (EnemyTraits.isProtected(badge.enemy, S.enemies)) copy += T("\n이 적은 지금 수호받는 중입니다.", "\nA Guardian is protecting this enemy.");
+      return { name: data.name + T(" · 적 특성", " · Enemy trait"), copy, color: data.color };
     }
     const edge = edgeEnemyTargets().find((target) => Math.hypot(target.x - tx, target.y - ty) <= 22 * uiScale());
     if (edge) return enemyInfo(edge.e, true);
@@ -4226,12 +4252,12 @@
     const item = S.items.find((i) => i.x === x && i.y === y);
     if (item) {
       const data = FIELD_ITEMS[item.type], desc = TUTORIAL_ITEMS.find(([type]) => type === item.type)?.[1] || "";
-      return { name: data.icon + " " + data.name + " · 아이템", copy: desc + "\n밟으면 적용됩니다. " + item.life + "턴 뒤 사라집니다.", color: data.color };
+      return { name: data.icon + " " + data.name + T(" · 아이템", " · Item"), copy: desc + "\n" + T("밟으면 적용됩니다. " + item.life + "턴 뒤 사라집니다.", "Step on it to use it. Disappears in " + units(item.life, "turn") + "."), color: data.color };
     }
     const ember = S.emberHazards.find((h) => h.x === x && h.y === y);
-    if (ember) return { name: "잔불", copy: "이 칸에서 턴을 끝내면 다음 적 턴에 폭발합니다.", color: EnemyTraits.definitions.ember?.color || "#ff9f43" };
+    if (ember) return { name: T("잔불", "Ember"), copy: T("이 칸에서 턴을 끝내면 다음 적 턴에 폭발합니다.", "Explodes on the next enemy turn. Don’t end your turn here."), color: EnemyTraits.definitions.ember?.color || "#ff9f43" };
     const tile = terrainAt(x, y), terrain = tile && TUTORIAL_TERRAIN.find(([, label]) => label.toLowerCase() === tile.type);
-    if (terrain) return { name: terrain[0] + " · 지형", copy: terrain[3], color: terrain[2] };
+    if (terrain) return { name: terrain[0] + T(" · 지형", " · Terrain"), copy: terrain[3], color: terrain[2] };
     return null;
   }
   // Mouse hover shows what is under the cursor. It is re-checked every frame
@@ -4344,7 +4370,7 @@
     let p = S.player,
       q = S.moves[0] || { x: p.x + 1, y: p.y };
     S.enemies.push({ x: q.x, y: q.y, type: "pawn", face: { x: 0, y: 1 }, hp: 1, maxHp: 1 });
-    ui.hint.textContent = "DEV: 인접한 폰을 생성했습니다.";
+    ui.hint.textContent = T("DEV: 인접한 폰을 생성했습니다.", "DEV: Spawned a pawn next to you.");
   }
   function devBeat() {
     // No beats once the player is down: during the rewind a beat would kill them again.
@@ -4358,12 +4384,12 @@
     // DEV speeds cycle ×1 → ×2 → ×4 → ×8 → ×16 → ×1.
     S.devSpeed = DEV_SPEEDS[(DEV_SPEEDS.indexOf(S.devSpeed) + 1) % DEV_SPEEDS.length] || 1;
     ui.devSpeed.textContent = "[4] SPEED ×" + S.devSpeed;
-    ui.hint.textContent = "DEV: 게임 속도 ×" + S.devSpeed;
+    ui.hint.textContent = T("DEV: 게임 속도 ×", "DEV: Game speed ×") + S.devSpeed;
   }
   function devBoss(kind = "rook") {
     if (!S.running || ["upgrade", "dead"].includes(S.phase)) return;
     if (boss()) {
-      ui.hint.textContent = "DEV: 이미 보스 몬스터가 보드에 있습니다.";
+      ui.hint.textContent = T("DEV: 이미 보스 몬스터가 보드에 있습니다.", "DEV: There is already a boss on the board.");
       return;
     }
     spawnBoss(kind);
@@ -4371,7 +4397,7 @@
     let summonedBoss = boss();
     if (summonedBoss?.bossPhase === "sanctuary") chooseSafeCells(summonedBoss);
     hud();
-    ui.hint.textContent = "DEV: " + BOSS_TYPES[kind].name + (summonedBoss?.bossPhase === "sanctuary" ? " — SAFE 칸으로 이동하세요." : "를 소환했습니다.");
+    ui.hint.textContent = "DEV: " + BOSS_TYPES[kind].name + (summonedBoss?.bossPhase === "sanctuary" ? T(" — SAFE 칸으로 이동하세요.", " — move to a SAFE tile.") : T("를 소환했습니다.", " spawned."));
   }
   // Enemies a pin from this cell would hold through the next enemy turn, for the
   // danger check. Only certain once the ally will not move again before it.
@@ -4441,7 +4467,7 @@
     S.autoPlay = !S.autoPlay;
     S.autoElapsed = 0;
     ui.devAuto.textContent = "[8] AUTO " + (S.autoPlay ? "ON" : "OFF");
-    ui.hint.textContent = S.autoPlay ? "DEV: 자동 플레이를 시작합니다." : "DEV: 자동 플레이를 멈췄습니다.";
+    ui.hint.textContent = S.autoPlay ? T("DEV: 자동 플레이를 시작합니다.", "DEV: Auto-play on.") : T("DEV: 자동 플레이를 멈췄습니다.", "DEV: Auto-play off.");
   }
   function toggleDevTools() {
     if (!S.dev) return;
@@ -4473,12 +4499,12 @@
     S.devReturnPhase = S.phase;
     S.phase = "devpick";
     let pieceInfo = {
-        pawn: "8방향 1칸",
-        knight: "L자 이동",
-        bishop: "대각선 3칸 · 위로 1칸",
-        rook: "직선 3칸 이동",
-        queen: "8방향 3칸",
-        king: "8방향 1칸 · XP ×1.5",
+        pawn: T("8방향 1칸", "1 tile in any direction"),
+        knight: T("L자 이동", "Moves in an L"),
+        bishop: T("대각선 3칸 · 위로 1칸", "3 tiles diagonally · 1 tile up"),
+        rook: T("직선 3칸 이동", "3 tiles straight"),
+        queen: T("8방향 3칸", "3 tiles in any direction"),
+        king: T("8방향 1칸 · XP ×1.5", "1 tile in any direction · XP ×1.5"),
       },
       options =
         kind === "piece"
@@ -4491,10 +4517,10 @@
                 id,
                 icon: glyph[data.piece || id],
                 name: data.name,
-                desc: id === "rook" ? "화살표 길로 돌진" : id === "bishop" ? "대각선 돌진, 지나간 칸 막힘" : id === "queen" ? "네 보스의 공격을 차례로 사용" : id === "bloodQueen" ? "일반 적 처치로 봉인 해제" : "SAFE 칸에 서야 생존",
+                desc: id === "rook" ? T("화살표 길로 돌진", "Charges along an arrow") : id === "bishop" ? T("대각선 돌진, 지나간 칸 막힘", "Charges diagonally and blocks the tiles it crosses") : id === "queen" ? T("네 보스의 공격을 차례로 사용", "Uses all four bosses’ attacks in turn") : id === "bloodQueen" ? T("일반 적 처치로 봉인 해제", "Kill regular enemies to break its seals") : T("SAFE 칸에 서야 생존", "Stand on a SAFE tile to survive"),
               }))
             : TRAITS;
-    ui.devPickTitle.textContent = kind === "enemy" ? "특성 적 소환" : kind === "piece" ? "기물을 즉시 변경" : kind === "boss" ? "소환할 보스를 선택하세요" : kind === "master" ? "달인 진화 테스트" : "특성 획득 / 강화";
+    ui.devPickTitle.textContent = kind === "enemy" ? T("특성 적 소환", "Spawn a trait enemy") : kind === "piece" ? T("기물을 즉시 변경", "Change piece now") : kind === "boss" ? T("소환할 보스를 선택하세요", "Choose a boss to spawn") : kind === "master" ? T("달인 진화 테스트", "Test Mastery") : T("특성 획득 / 강화", "Gain / upgrade a trait");
     ui.devPickOptions.innerHTML = "";
     options.forEach((o) => {
       let b = document.createElement("button"),
@@ -4504,8 +4530,8 @@
           : kind === "trait" && (owned ? level >= TraitSystem.MAX_LEVEL : S.player.traits.length >= TraitSystem.SLOT_LIMIT);
       b.disabled = unavailable;
       let icon = kind === "trait" || kind === "master" ? traitIcon(o.id) : o.icon;
-      const description = kind === "master" ? !owned ? "먼저 특성을 획득하세요" : S.player.mastered[o.id] ? "달인 진화 완료" : "Lv.5와 숙련 조건을 채워 진화합니다"
-        : kind === "trait" ? unavailable ? owned ? "최대 Lv. 5" : "슬롯이 가득 찼습니다"
+      const description = kind === "master" ? !owned ? T("먼저 특성을 획득하세요", "Gain this trait first") : S.player.mastered[o.id] ? T("달인 진화 완료", "Mastered") : T("Lv.5와 숙련 조건을 채워 진화합니다", "Raises it to Lv. 5 and masters it")
+        : kind === "trait" ? unavailable ? owned ? T("최대 Lv. 5", "Max Lv. 5") : T("슬롯이 가득 찼습니다", "All slots are full")
         : (owned ? "Lv. " + level + " → " + (level + 1) + " · " : "Lv. 1 · ") + TraitSystem.atLevel(o.id, owned ? level + 1 : 1).desc : o.desc;
       b.innerHTML = "<b>" + icon + "</b><strong>" + (o.name || o.id.toUpperCase()) + "</strong><span>" + description + "</span>";
       b.addEventListener("click", () => {
@@ -4513,12 +4539,12 @@
         let p = S.player;
         if (kind === "piece") {
           p.piece = o.id;
-          ui.hint.textContent = "DEV: " + o.id.toUpperCase() + "로 변경했습니다.";
+          ui.hint.textContent = T("DEV: " + o.id.toUpperCase() + "로 변경했습니다.", "DEV: Changed to " + o.id.toUpperCase() + ".");
         } else if (kind === "enemy") {
           const cell = S.moves.find((cell) => !S.enemies.some((enemy) => enemy.x === cell.x && enemy.y === cell.y) && !terrainAt(cell.x, cell.y));
           if (!cell) return;
           S.enemies.push({x: cell.x, y: cell.y, type: "pawn", hp: 1, maxHp: 1, face: {x: 0, y: 1}, trait: o.enemyTraits[0], enemyTraits: [...o.enemyTraits], splitsLeft: o.enemyTraits.includes("split") ? 2 : 0});
-          ui.hint.textContent = "DEV: " + o.name + " 적을 소환했습니다.";
+          ui.hint.textContent = T("DEV: " + o.name + " 적을 소환했습니다.", "DEV: Spawned an enemy with " + o.name + ".");
         } else if (kind === "boss") {
           devBoss(o.id);
         } else if (kind === "master") {
@@ -4553,7 +4579,7 @@
   async function unlockDevPassword() {
     let password = ui.devPasswordInput.value;
     if (!password) {
-      ui.devPasswordStatus.textContent = "비밀번호를 입력하세요.";
+      ui.devPasswordStatus.textContent = T("비밀번호를 입력하세요.", "Enter the password.");
       return;
     }
     try {
@@ -4561,7 +4587,7 @@
         digest = await crypto.subtle.digest("SHA-256", bytes),
         hash = [...new Uint8Array(digest)].map((n) => n.toString(16).padStart(2, "0")).join("");
       if (hash !== DEV_PASSWORD_HASH) {
-        ui.devPasswordStatus.textContent = "비밀번호가 맞지 않습니다.";
+        ui.devPasswordStatus.textContent = T("비밀번호가 맞지 않습니다.", "Wrong password.");
         ui.devPasswordInput.select();
         return;
       }
@@ -4571,7 +4597,7 @@
       else ui.devToggle.checked = true;
       closeDevPassword();
     } catch (_) {
-      ui.devPasswordStatus.textContent = "인증을 처리할 수 없습니다. 다시 시도하세요.";
+      ui.devPasswordStatus.textContent = T("인증을 처리할 수 없습니다. 다시 시도하세요.", "Couldn’t check the password. Please try again.");
     }
   }
   c.addEventListener("pointerdown", pointerDown);
@@ -4724,7 +4750,8 @@
   $("#devTime").addEventListener("click", () => {
     if (!S.running || !["player", "enemy"].includes(S.phase)) return;
     S.elapsedPlaySeconds += 300;
-    $("#devTime").textContent = "+5분 (" + Math.floor(S.elapsedPlaySeconds / 60) + "분)";
+    const minute = Math.floor(S.elapsedPlaySeconds / 60);
+    $("#devTime").textContent = T("+5분 (" + minute + "분)", "+5 min (" + minute + " min)");
   });
   $("#devPickClose").addEventListener("click", closeDevPick);
   document.addEventListener("keydown", (e) => {
