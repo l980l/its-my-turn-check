@@ -434,7 +434,7 @@
   // Tapping the board moves focus into its frame: get the panel out of the way.
   addEventListener("blur",()=>{if(frames.includes(document.activeElement))openPanel(false);});
   // A frame does not know about notches, so tell its HUD how far to stay in.
-  function safeSides(){const style=getComputedStyle($(".stage"));for(const frame of frames)for(const side of ["left","right"])frame.contentDocument?.documentElement.style.setProperty("--safe-"+side,style.getPropertyValue("scroll-padding-"+side));}
+  function safeSides(){const style=getComputedStyle($(".stage"));for(const frame of frames)for(const side of ["left","right"])frame.contentDocument?.documentElement?.style.setProperty("--safe-"+side,style.getPropertyValue("scroll-padding-"+side));}
   addEventListener("resize",safeSides);Promise.all(enginesReady).then(safeSides);
   // The picker covers the room panel, so it repeats the room code with its own COPY.
   function copyRoomCode(button){
