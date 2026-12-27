@@ -76,13 +76,13 @@ export function safeMove(t, want = "near") {
   return t.ev(`(() => { const S = __S, G = __G, p = S.player, b = G.boss(), home = { x: p.x, y: p.y }; let best = null;
     const cells = S.moves.filter((m) => !S.enemies.some((e) => e.x === m.x && e.y === m.y) && !G.terrainAt(m.x, m.y) && !S.items.some((i) => i.x === m.x && i.y === m.y));
     for (const m of cells) {
-      if (b && b.bossPhase === "telegraph" && G.bossLineThreat(b, m)) continue;
-      if (b && b.bossPhase === "sanctuary" && !b.safeCells.some((c) => c.x === m.x && c.y === m.y)) continue;
+      if (b && G.bossHits(b, m)) continue;
       if (G.projectedEnemyCapture(m)) continue;
       let value = -Math.hypot(m.x - home.x, m.y - home.y) * .2;
       if (b) { const phase = b.bossPhase, d = Math.max(Math.abs(m.x - b.x), Math.abs(m.y - b.y)), dy = Math.abs(m.y - b.y);
         if (${JSON.stringify(want)} === "strike") { b.bossPhase = "vulnerable"; p.x = m.x; p.y = m.y; G.moves(); if (S.moves.some((q) => q.x === b.x && q.y === b.y)) value += 10; b.bossPhase = phase; p.x = home.x; p.y = home.y; G.moves(); value -= Math.max(0, 2 - d) + Math.max(0, dy - 3); }
-        else value += d >= 2 && d <= 3 ? 5 - dy * .3 : 0; }
+        else value += d >= 2 && d <= 3 ? 5 - dy * .3 : 0;
+        if (phase === "sanctuary" && b.anchors?.some((c) => c.x === m.x && c.y === m.y)) value += 20; }
       if (!best || value > best.value) best = { x: m.x, y: m.y, value };
     }
     return best; })()`);
@@ -92,13 +92,13 @@ export async function retreat(t, options = {}, want) {
   await pass(t, m.x, m.y, options);
 }
 // Dodge, wait for the core, strike, until the boss falls.
-export async function bossFight(t, limit = 12) {
+export async function bossFight(t, limit = 24) {
   let hits = 0, dodges = 0;
   for (let i = 0; i < limit; i++) {
     const b = await t.ev(`(() => { const b = __G.boss(); return b && { x: b.x, y: b.y, hp: b.hp, phase: b.bossPhase, rage: Boolean(b.rageAxis), open: __S.moves.some((m) => m.x === b.x && m.y === b.y) }; })()`);
     if (!b) { await alive(t); return { hits, dodges }; }
     if (b.phase === "vulnerable" && b.open) { hits++; await t.wait(250); await hit(t, b.x, b.y, { mark: b.hp === 1 ? "kill" : "hit" + hits, rest: 550 }); continue; }
-    if (b.phase === "sealed") { const m = await t.ev(BEST); if (!m) throw new Error("no pawn in reach"); await hit(t, m.x, m.y, { mark: "seal" + (i + 1), rest: 380 }); continue; }
+    if (b.phase === "sealed") { const m = await t.ev(BEST); if (!m) { await retreat(t, { rest: 250 }); continue; } await hit(t, m.x, m.y, { mark: "seal" + (i + 1), rest: 380 }); continue; }
     if (b.phase === "telegraph" || b.phase === "sanctuary") { dodges++; t.mark((b.rage ? "rage" : "telegraph") + dodges); await t.wait(650); await retreat(t, { mark: "dodge" + dodges, enemyMark: "open" + dodges, rest: 350 }, "strike"); continue; }
     await retreat(t, { rest: 250 });
   }

@@ -18,7 +18,7 @@
   {"bundle": "basic", "id": "ranking", "title": "랭킹", "show": "종합·기물별·2인 탭을 넘긴다"},
   {"bundle": "basic", "id": "codex", "title": "특성 도감", "show": "특성을 훑고 Lv.1~5를 넘긴다"},
   {"bundle": "basic", "id": "howto", "title": "HOW TO PLAY", "show": "설명 페이지를 넘긴다"},
-  {"bundle": "basic", "id": "settings", "title": "게임 설정", "show": "음량, 화면 밖 적 아이콘, 경로 점선, UI SIZE를 바꾼다"},
+  {"bundle": "basic", "id": "settings", "title": "게임 설정", "show": "배경음악, 음량, 화면 밖 적 아이콘, 경로 점선, UI SIZE를 바꾼다"},
   {"bundle": "basic", "id": "tooltip", "title": "마우스로 적 정보 보기", "show": "적·보스·아이템·지형 위에 올려 설명을 띄운다"},
   {"bundle": "basic", "id": "phone-portrait", "title": "세로 폰", "show": "세로 폰으로 실제 플레이 15초와 카드 선택"},
   {"bundle": "basic", "id": "phone-landscape", "title": "가로 폰", "show": "가로 폰으로 실제 플레이 15초"},

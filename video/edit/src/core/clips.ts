@@ -24,13 +24,15 @@ export function fromJson(shot: Shot, json: any): Clip {
 /** A stretch of a clip on the film's timeline. `from` is seconds in the clip; `at` and `dur` are film frames. */
 export type Take = { id: string; at: number; dur: number; from: number; rate: number };
 
-/** Shows the clip up to its result: speeds up a little first, then drops the opening if it is still too long. */
-export function endTake(clip: Clip, start: number, dur: number, maxRate = 1.3): Take {
-  const time = dur / FPS, rate = clamp(clip.seconds / time, 1, maxRate);
-  return { id: clip.id, at: start, dur, from: Math.max(0, clip.seconds - time * rate), rate };
-}
 // Marks that set a scene up rather than pay it off.
 const SETUP = /^(lv|telegraph|rage|open|offer|page|scroll|reach|enemy|my turn|cards|contract|ready|end)/i;
+/** Where a clip has made its point: `tail` seconds after its last hit. The rest is only the board settling down. */
+export const endOf = (clip: Clip, tail = 0.8) => Math.min(clip.seconds, (clip.marks.filter((m) => !SETUP.test(m.name)).at(-1)?.at ?? clip.seconds) + tail);
+/** Shows the clip up to its result: speeds up a little first, then drops the opening if it is still too long. */
+export function endTake(clip: Clip, start: number, dur: number, maxRate = 1.4, tail?: number): Take {
+  const time = dur / FPS, end = endOf(clip, tail), rate = clamp(end / time, 1, maxRate);
+  return { id: clip.id, at: start, dur, from: Math.max(0, end - time * rate), rate };
+}
 /** Seconds into the clip where the best moment happens. */
 export function moment(clip: Clip, pick?: RegExp | number): number {
   if (typeof pick === "number") return Math.min(pick, clip.seconds);

@@ -9,7 +9,7 @@ export function trailer(clips: Clips): Film {
   /** Quick cuts inside one scene, so the big name stays where the eye already is. */
   const burst = (cuts: [id: string, name: string, pick?: number][], each: number, options: { color?: string; flip?: boolean; align?: number; near?: number } = {}, layout: "deck" | "band" = "deck") => cuts.forEach(([id, name, pick], i) => f.hit(layout, id, each, { pick, title: name, step: i, steps: cuts.length, enter: i ? "cut" : "flash", color: C.cyan, ...options }));
 
-  f.chapter = "hook"; f.song("rush", 16);
+  f.chapter = "hook"; f.song("board", 16);
   words("체스 기물로 싸우는", 8, { piece: "knight" });
   words("턴제 생존 게임", 8, { piece: "rook", color: C.red, flip: true });
   f.hit("bleed", "turn-cycle", 8, { enter: "flash" });
@@ -26,20 +26,24 @@ export function trailer(clips: Clips): Film {
   words("특성 13종", 8, { color: C.gold, piece: "queen" });
   burst([["trait-shockwave", "충격파"], ["trait-crossCheck", "십자 타격"], ["trait-echoBlade", "잔향검"], ["trait-fork", "기사의 일격"], ["trait-echoMonarch", "부채날"], ["trait-astralCrown", "고리 타격"]], 4);
   burst([["syn-prismaticImpact", "무지개 충격"], ["syn-eclipse", "일식"]], 8, { color: "#d66efd", flip: true, near: 1 });
-  words("달인 13종", 8, { color: C.gold });
+  words("특성을 다 키우면", 4, { color: C.gold });
+  words("진화", 4, { color: C.gold, piece: "queen", flip: true });
   burst([["master-shockwave", "초신성"], ["master-diagonalBurst", "빛의 창"], ["master-fork", "기사의 심판"], ["master-crossCheck", "십자 심판"], ["master-echoMonarch", "폭풍의 칼날"], ["master-circuitSovereign", "교차 섬멸"]], 4, { color: C.gold });
   f.hit("bleed", "evolve", 8, { enter: "flash", pick: /^evolve/, near: 1.3 });
-  f.hit("bleed", "late-build", 24, { enter: "flash", pick: /^strike4/, align: 0.5 });
+  f.hit("bleed", "late-build", 16, { enter: "flash", pick: /^strike4/, align: 0.5 });
 
   // Who they are, one card each: name, piece, next.
   f.chapter = "boss"; f.song("boss", 8);
   words("30턴마다 보스", 8, { color: C.red, piece: "queen" });
   ([["IRON ROOK", "rook", "#ff4d6d"], ["BLOOD QUEEN", "queen", "#ff3b5c"], ["VOID BISHOP", "bishop", "#c084fc"], ["CHECKMATE BISHOP", "bishop", "#53f0e4"], ["CROWN QUEEN", "queen", "#ffd166"]] as const).forEach(([title, piece, color], i) => f.add("boss", 4, () => [], { title, piece, color, enter: "flash", flip: i % 2 === 1, step: i, steps: 5 }));
-  burst([["item-judgement", "아이템"], ["terrain-wormhole", "웜홀"], ["risk", "위험한 계약"]], 8, { color: C.pink });
+  // Wide pictures: a wormhole only reads when both of its ends are in view.
+  f.hit("band", "item-judgement", 8, { color: C.pink, title: "아이템", step: 0, steps: 3, enter: "slash" });
+  f.hit("band", "terrain-wormhole", 12, { color: C.pink, title: "웜홀", step: 1, steps: 3, pick: /^warp/, align: 0.45 });
+  f.hit("band", "risk", 8, { color: C.pink, title: "위험한 계약", step: 2, steps: 3, pick: /^accept/, align: 0.8 });
 
   f.chapter = "coop"; f.song("climb", 8);
   words("2인 모드", 8, { color: "#5dff9b", piece: "knight" });
-  f.hit("duo", "coop-play", 24, { color: "#5dff9b", enter: "slash", cues: [{ text: "같은 보드에서 번갈아 움직여요" }] });
+  f.hit("duo", "coop-play", 16, { color: "#5dff9b", enter: "slash", cues: [{ text: "같은 보드에서 번갈아 움직여요" }] });
   burst([["coop-master-tether", "사슬 번개", 1.6], ["coop-master-resonance", "공명 폭발", 1.8], ["coop-master-pincer", "포위 섬멸", 2.8]], 8, { color: "#5dff9b" }, "band");
 
   f.chapter = "finale";

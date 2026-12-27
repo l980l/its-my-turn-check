@@ -19,6 +19,8 @@ function boardOf(clip: Clip): Rect {
 }
 export function cropRect(clip: Clip, aspect: number, crop: "full" | "board", zoom = 1, look = { x: 0.5, y: 0.5 }): Rect {
   const r = crop === "board" ? boardOf(clip) : { x: 0, y: 0, w: clip.width, h: clip.height };
+  // A wide strip of the solo board can sit above the settings button instead of cutting it in half.
+  if (crop === "board" && clip.view === "close" && zoom === 1 && r.w / aspect <= 824) r.h = 824;
   const w = Math.min(r.w, r.h * aspect) / zoom, h = w / aspect;
   return { x: r.x + (r.w - w) * look.x, y: r.y + (r.h - h) * look.y, w, h };
 }

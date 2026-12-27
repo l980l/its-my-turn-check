@@ -69,7 +69,7 @@ npm run render -- Trailer --from 28 --to 36
 
 - `src/core/features.ts`, `src/core/trailer.ts`: 순서, 길이, 자막
 - `src/ui/layouts.tsx`: 화면 구성, 처치 순간 확대(`useCloser`, 1.3배)
-- `scripts/songs.mjs`: 음악 5곡의 멜로디, 화음, 악기. 고친 뒤 `npm run bgm -- --only rush`처럼 그 곡만 다시 만들 수 있어요
+- `scripts/songs.mjs`: 음악 5곡의 멜로디, 화음, 악기. 고친 뒤 `npm run bgm -- --only rush`처럼 그 곡만 다시 만들 수 있어요. 게임에서 고르는 곡(`assets/bgm`)까지 바꾸려면 `--game`을 붙여요
 - `f.song("rush", 12)`: 그 자리에서 곡을 바꿔요. 숫자는 몇 음표 뒤에 본격적으로 시작할지예요. 한 곡은 약 100초라 그보다 길게 쓰면 렌더가 멈추고 알려 줘요
 - `src/Film.tsx`: 전환, 음악과 효과음 크기
 

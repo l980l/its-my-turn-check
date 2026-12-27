@@ -17,11 +17,12 @@ const usePunch = (clip: Clip | undefined, take: Take | undefined, amount = 0.018
 
 // Marks that are not a hit or an effect going off.
 const CALM = /^(lv|telegraph|rage|open|dodge|seal|offer|accept|contract|page|scroll|reach|enemy|my turn|move|cards|levelup|detail|reroll|pick|ready|room|joined|start|end|size)/i;
-/** The camera closes in around every hit and backs off again. The player stands in the middle of the board, and the CHAIN line just above it stays in frame. */
+/** The camera closes in on a hit and stays there until the cut. It backs off, quickly, only when the next hit is far away. The player stands in the middle of the board, and the CHAIN line just above it stays in frame. */
 const useCloser = (clip: Clip, take: Take, zoom = 1.3) => {
   const f = useCurrentFrame() - take.at; if (zoom <= 1) return 1;
   const ease = (v: number) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
-  return 1 + (zoom - 1) * Math.max(0, ...takeMarks(clip, take).filter((m) => !CALM.test(m.name)).map((m) => ease((f - m.frame + 28) / 24) * (1 - ease((f - m.frame - 54) / 26))));
+  const hits = takeMarks(clip, take).filter((m) => !CALM.test(m.name));
+  return 1 + (zoom - 1) * Math.max(0, ...hits.map((m, i) => ease((f - m.frame + 18) / 16) * (hits[i + 1]?.frame - m.frame > 110 ? 1 - ease((f - m.frame - 32) / 10) : 1)));
 };
 const ON_BOARD = { x: 0.5, y: 0.2 }, IN_FULL = { x: 0.5, y: 0.8 };
 /** A view of the board alone that closes in on hits. */
@@ -58,7 +59,7 @@ const Cinema: React.FC<P> = ({ scene, clips }) => {
   const f = useCurrentFrame(), i = active(scene.takes, f), take = scene.takes[i], clip = clips[take.id], e = useIn(0, 18), punch = usePunch(clip, take), closer = useCloser(clip, take, scene.near ?? 1), w = 1632, h = 918;
   const jump = i ? Math.max(0, 1 - (f - take.at) / 8) : 0, caught = clip.id === "checkmate" ? takeMarks(clip, take).find((m) => /capt|shatter|dead/i.test(m.name))?.frame : undefined, shake = caught != null && f > caught ? Math.exp(-(f - caught) / 14) * 16 : 0;
   const marks = takeMarks(clip, take), find = (r?: string, or = 0) => (r ? marks.find((m) => new RegExp(r, "i").test(m.name))?.frame ?? or : or), ease = (v: number) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
-  const near = scene.push ? ease((f - take.at - find(scene.push.in) - 14) / 26) * (scene.push.out ? 1 - ease((f - take.at - find(scene.push.out, 1e6) - 8) / 20) : 1) : 0;
+  const near = scene.push ? ease((f - take.at - find(scene.push.in) - 8) / 16) * (scene.push.out ? 1 - ease((f - take.at - find(scene.push.out, 1e6) - 4) / 10) : 1) : 0;
   return <AbsoluteFill><Checker color={scene.color} />
     <Frame color={scene.color} w={w} h={h} style={{ left: 144 + Math.sin(f * 2.1) * shake, top: 22 + Math.cos(f * 2.7) * shake, transform: `scale(${mix(0.94, 1, e) + punch})` }}>
       <ClipView clip={clip} take={take} w={w} h={h} zoom={scene.near ? closer : 1 + near * ((scene.push?.zoom ?? 1) - 1)} look={scene.near ? IN_FULL : undefined} /><AbsoluteFill style={{ background: scene.color, opacity: jump * 0.5 }} />
@@ -154,11 +155,11 @@ const Grid: React.FC<P> = ({ scene, clips }) => {
 };
 // Quick cards: only the picture and the name change, so the eye stays in one place.
 const Deck: React.FC<P> = ({ scene, clips }) => {
-  const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], quick = scene.dur < 70, pop = usePop(0, quick ? 20 : 12), t = useIn(quick ? 0 : 3, quick ? 7 : 12), title = scene.title || "", s = scene.flip ? 1 : -1, punch = usePunch(clip, take, 0.03), tilt = s * (quick ? 1.6 : 3);
+  const f = useCurrentFrame(), take = scene.takes[0], clip = clips[take.id], quick = scene.dur < 100, spring = usePop(0, 12), t = useIn(quick ? 0 : 3, quick ? 7 : 12), pop = quick ? t : spring, title = scene.title || "", s = scene.flip ? 1 : -1, punch = usePunch(clip, take, 0.03), tilt = s * (quick ? 1.6 : 3);
   return <AbsoluteFill><Checker color={scene.color} angle={scene.flip ? 14 : -14} />
     <div style={{ position: "absolute", top: 60, left: scene.flip ? 900 : 60, width: 960, height: 960, perspective: 1800 }}>
       {[2, 1].map((k) => <div key={k} style={{ position: "absolute", inset: 0, transform: `translate(${-s * k * 26}px, ${k * 12}px) rotate(${tilt + s * k * 2.4}deg)`, background: "#12132e", boxShadow: `0 0 0 3px ${scene.color}${k === 1 ? "77" : "33"}` }} />)}
-      <Frame color={scene.color} w={960} h={960} style={{ transform: `translateX(${s * (1 - pop) * 700}px) rotateY(${s * (1 - pop) * 50}deg) rotate(${tilt}deg) scale(${1 + punch})` }}><Close clip={clip} take={take} w={960} h={960} base={1.08} zoom={scene.near} /></Frame>
+      <Frame color={scene.color} w={960} h={960} style={{ transform: `translateX(${s * (1 - pop) * (quick ? 300 : 700)}px) rotateY(${s * (1 - pop) * (quick ? 25 : 50)}deg) rotate(${tilt}deg) scale(${1 + punch})` }}><Close clip={clip} take={take} w={960} h={960} base={1.08} zoom={scene.near} /></Frame>
     </div>
     <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 60 : 1140, width: 730, display: "flex", flexDirection: "column", justifyContent: "center", gap: 30 }}>
       {scene.sub && <Text size={56} color="#c6cce6" style={{ opacity: t }}>{`${scene.sub} 달인`}</Text>}

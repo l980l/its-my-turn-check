@@ -1,7 +1,9 @@
 // Renders a film and levels its sound: npm run render -- Features|Trailer [--concurrency 2] [--from 30 --to 40] [--chapter boss] [--out file.mp4]
+// --sound: only the music or volumes changed, so the finished film keeps its picture and gets new sound.
 import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { renderMedia, selectComposition } from "@remotion/renderer";
+import { execFileSync } from "node:child_process";
 import { level, mux } from "./level.mjs";
 import { build, DIR, EDIT, filmed, options, plans, time } from "./lib.mjs";
 
@@ -15,7 +17,13 @@ const output = path.resolve(named.out || (whole ? path.join(DIR, `its-my-turn-ch
 mkdirSync(path.dirname(output), { recursive: true });
 const video = output.replace(/\.mp4$/, ".video.mp4"), sound = output.replace(/\.mp4$/, ".sound.wav"), serveUrl = await build(), composition = await selectComposition({ serveUrl, id, inputProps: filmed(clips), logLevel: "error" }), began = Date.now(); let shown = 0;
 if (composition.durationInFrames !== film.total) throw new Error("clips changed while starting: run it again");
-await renderMedia({ composition, serveUrl, inputProps: composition.props, codec: "h264", audioCodec: "pcm-16", separateAudioTo: sound, outputLocation: video, frameRange: [from, to - 1], concurrency: Number(named.concurrency || 2), crf: 16, timeoutInMilliseconds: 180000, x264Preset: "medium", imageFormat: "jpeg", jpegQuality: 94, colorSpace: "bt709", enforceAudioTrack: true, logLevel: "error",
+if (named.sound) {
+  const frames = Number(execFileSync("ffprobe", ["-v", "error", "-select_streams", "v", "-show_entries", "stream=nb_frames", "-of", "csv=p=0", output], { encoding: "utf8" }));
+  if (frames !== to - from) throw new Error(`the finished film has ${frames} frames, not ${to - from}: render it whole`);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", output, "-map", "0:v", "-c", "copy", video]);
+}
+const kind = named.sound ? { codec: "wav", audioCodec: "pcm-16", outputLocation: sound } : { codec: "h264", audioCodec: "pcm-16", separateAudioTo: sound, outputLocation: video, crf: 16, x264Preset: "medium", imageFormat: "jpeg", jpegQuality: 94, colorSpace: "bt709" };
+await renderMedia({ ...kind, composition, serveUrl, inputProps: composition.props, frameRange: [from, to - 1], concurrency: Number(named.concurrency || 2), timeoutInMilliseconds: 180000, enforceAudioTrack: true, logLevel: "error",
   onProgress: ({ renderedFrames }) => { if (Date.now() - shown > 15000) { shown = Date.now(); const s = (shown - began) / 1000; console.log(`${renderedFrames}/${to - from} 프레임 · ${(renderedFrames / s).toFixed(1)}fps`); } } });
 
 const audio = output.replace(/\.mp4$/, ".sound.m4a"), result = level(sound, audio);
