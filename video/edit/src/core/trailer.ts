@@ -32,10 +32,10 @@ export function trailer(clips: Clips): Film {
   f.hit("bleed", "evolve", 8, { enter: "flash", pick: /^evolve/, near: 1.3 });
   f.hit("bleed", "late-build", 16, { enter: "flash", pick: /^strike4/, align: 0.5 });
 
-  // Who they are, one card each: name, piece, next.
+  // Who they are, one card each: name, what it does, next.
   f.chapter = "boss"; f.song("boss", 8);
   words("30턴마다 보스", 8, { color: C.red, piece: "queen" });
-  ([["IRON ROOK", "rook", "#ff4d6d"], ["BLOOD QUEEN", "queen", "#ff3b5c"], ["VOID BISHOP", "bishop", "#c084fc"], ["CHECKMATE BISHOP", "bishop", "#53f0e4"], ["CROWN QUEEN", "queen", "#ffd166"]] as const).forEach(([title, piece, color], i) => f.add("boss", 4, () => [], { title, piece, color, enter: "flash", flip: i % 2 === 1, step: i, steps: 5 }));
+  ([["IRON ROOK", "일직선으로 돌진해요", "rook", "#ff4d6d"], ["BLOOD QUEEN", "적을 잡아야 봉인이 풀려요", "queen", "#ff3b5c"], ["VOID BISHOP", "지나간 칸을 막아요", "bishop", "#c084fc"], ["CHECKMATE BISHOP", "SAFE 칸에서만 살아남아요", "bishop", "#53f0e4"], ["CROWN QUEEN", "앞선 네 보스의 공격을 다 써요", "queen", "#ffd166"]] as const).forEach(([title, sub, piece, color], i) => f.add("boss", 8, () => [], { title, sub, piece, color, enter: "flash", flip: i % 2 === 1, step: i, steps: 5 }));
   // Wide pictures: a wormhole only reads when both of its ends are in view.
   f.hit("band", "item-judgement", 8, { color: C.pink, title: "아이템", step: 0, steps: 3, enter: "slash" });
   f.hit("band", "terrain-wormhole", 12, { color: C.pink, title: "웜홀", step: 1, steps: 3, pick: /^warp/, align: 0.45 });

@@ -188,7 +188,7 @@ const Boss: React.FC<P> = ({ scene }) => {
     <Piece kind={scene.piece!} size={860} color={scene.color} style={{ position: "absolute", left: 960 + s * 420 - 430, top: 110, transform: `scale(${mix(1.7, 1, e)})`, opacity: clamp(f / 5, 0, 1) }} />
     <Burst x={960 + s * 420} y={820} color={scene.color} start={6} />
     <div style={{ position: "absolute", top: 0, bottom: 0, left: scene.flip ? 960 : 90, width: 900, display: "flex", flexDirection: "column", justifyContent: "center", gap: 40, opacity: t, transform: `translateX(${-s * (1 - t) * 200}px)` }}>
-      <Text size={fit(title, 880, 190)} glow={scene.color}>{title}</Text><Pips step={scene.step} steps={scene.steps} color={scene.color} />
+      <Text size={fit(title, 880, 190)} glow={scene.color}>{title}</Text>{scene.sub && <Text size={58}>{scene.sub}</Text>}<Pips step={scene.step} steps={scene.steps} color={scene.color} />
     </div>
   </AbsoluteFill>;
 };

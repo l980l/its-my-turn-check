@@ -58,7 +58,7 @@ class Element {
       get: (target, key) => {
         if (key in target) return target[key];
         if (key === "measureText") return (text) => ({ width: String(text).length * (parseFloat(/(\d+(?:\.\d+)?)px/.exec(target.font)?.[1]) || 10) * 0.6 });
-        if (key === "fillText") return (text, x, y) => texts.push({ text: String(text), x, y, font: target.font });
+        if (key === "fillText") return (text, x, y) => texts.push({ text: String(text), x, y, font: target.font, color: target.fillStyle });
         if (key === "createRadialGradient") return () => ({ addColorStop() {} });
         return () => {};
       },

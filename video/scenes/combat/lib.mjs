@@ -24,7 +24,7 @@ export const alive = (t) => check(t, `!["captured","dead","rewind","upgrade"].in
 const count = (t) => t.ev("__S.enemies.length");
 
 // Click a cell. `gone` is how many enemies must disappear.
-export async function hit(t, x, y, { mark, gone, rest = 420, time = 380 } = {}) {
+export async function hit(t, x, y, { mark, gone, rest = 260, time = 380 } = {}) {
   const before = await count(t);
   await check(t, `S.phase === "player" && S.moves.some((m) => m.x === ${x} && m.y === ${y})`, `cannot move to ${x},${y}`);
   await t.clickCell(x, y, { time }); if (mark) t.mark(mark);
@@ -33,7 +33,7 @@ export async function hit(t, x, y, { mark, gone, rest = 420, time = 380 } = {}) 
   await t.wait(rest);
 }
 // A move that ends the turn, then the enemy turn.
-export async function pass(t, x, y, { mark, enemyMark, rest = 450, time = 380 } = {}) {
+export async function pass(t, x, y, { mark, enemyMark, rest = 300, time = 380 } = {}) {
   const wave = await t.ev("__S.wave");
   await hit(t, x, y, { mark, rest: 0, time });
   await t.until(`__S.wave > ${wave} && __S.phase !== "enemy"`, 4000); if (enemyMark) t.mark(enemyMark);
@@ -65,7 +65,7 @@ const BEST = `(() => { const S = __S, G = __G, p = S.player, T = TraitSystem; le
     const r = T.resolve(p.traits, { from: { x: p.x, y: p.y }, to: { x: e.x, y: e.y }, directKill: true, directKills: p.directKills + 1, chain: S.chain + 1, wave: S.wave, enemies: rest, isWall: G.isWall }, JSON.parse(JSON.stringify(p.traitMemory || {})), p.traitLevels, p.mastered);
     const value = r.targets.length * 10 - Math.hypot(e.x - p.x, e.y - p.y) - Math.abs(e.y) * .1; if (!best || value > best.value) best = { x: e.x, y: e.y, value, targets: r.targets.length }; }
   return best; })()`;
-export async function sweep(t, n, { rest = 330, time = 300, mark = "strike" } = {}) {
+export async function sweep(t, n, { rest = 220, time = 300, mark = "strike" } = {}) {
   let done = 0;
   for (; done < n; done++) { const m = await t.ev(BEST); if (!m) break; await hit(t, m.x, m.y, { rest, time, mark: mark + (done + 1) }); }
   return done;
@@ -97,8 +97,8 @@ export async function bossFight(t, limit = 24) {
   for (let i = 0; i < limit; i++) {
     const b = await t.ev(`(() => { const b = __G.boss(); return b && { x: b.x, y: b.y, hp: b.hp, phase: b.bossPhase, rage: Boolean(b.rageAxis), open: __S.moves.some((m) => m.x === b.x && m.y === b.y) }; })()`);
     if (!b) { await alive(t); return { hits, dodges }; }
-    if (b.phase === "vulnerable" && b.open) { hits++; await t.wait(250); await hit(t, b.x, b.y, { mark: b.hp === 1 ? "kill" : "hit" + hits, rest: 550 }); continue; }
-    if (b.phase === "sealed") { const m = await t.ev(BEST); if (!m) { await retreat(t, { rest: 250 }); continue; } await hit(t, m.x, m.y, { mark: "seal" + (i + 1), rest: 380 }); continue; }
+    if (b.phase === "vulnerable" && b.open) { hits++; await t.wait(120); await hit(t, b.x, b.y, { mark: b.hp === 1 ? "kill" : "hit" + hits, rest: 550 }); continue; }
+    if (b.phase === "sealed") { const m = await t.ev(BEST); if (!m) { await retreat(t, { rest: 250 }); continue; } await hit(t, m.x, m.y, { mark: "seal" + (i + 1), rest: 240 }); continue; }
     if (b.phase === "telegraph" || b.phase === "sanctuary") { dodges++; t.mark((b.rage ? "rage" : "telegraph") + dodges); await t.wait(650); await retreat(t, { mark: "dodge" + dodges, enemyMark: "open" + dodges, rest: 350 }, "strike"); continue; }
     await retreat(t, { rest: 250 });
   }

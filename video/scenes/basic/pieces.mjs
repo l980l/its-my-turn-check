@@ -8,12 +8,12 @@ const intro = (piece, title, path, enemies) => ({
   async run(t) {
     await t.stage({ piece, level: 20, wave: 16, score: 8200, enemies: [...enemies, ...FAR] });
     await t.cursor(); await t.wait(600); await t.roll();
-    t.mark("reach"); await t.wait(1300);
+    t.mark("reach"); await t.wait(1000);
     for (const [x, y] of path) {
       const kills = await t.ev("__S.kills");
       await t.clickCell(x, y, { time: 480 });
       t.mark((await t.ev("__S.kills")) > kills ? "kill" : "move");
-      await t.wait(780);
+      await t.wait(420);
     }
     await t.wait(1100);
   },
@@ -30,7 +30,7 @@ export default [
     // Staged twice: the first time lets the menu fade out, the second starts the enemy turn afresh.
     await t.stage(board); await t.cursor(); await t.wait(700); await t.stage(board); await t.roll(); t.mark("enemy turn");
     for (const goal of [[-1, 3], [2, 0], [-2, -1]]) {
-      await myTurn(t); t.mark("my turn"); await t.wait(850);
+      await myTurn(t); t.mark("my turn"); await t.wait(450);
       const cell = await safeCell(t, goal); if (!cell) throw new Error("no safe cell");
       await t.clickCell(...cell, { time: 460 }); t.mark("move");
     }
@@ -40,7 +40,7 @@ export default [
     const path = [[2, -2], [2, 1], [-1, 1], [-3, -1], [-1, -3], [1, -1], [3, 1], [3, -2]], types = ["pawn", "knight", "pawn", "bishop", "pawn", "rook", "pawn", "queen"];
     await t.stage({ piece: "queen", level: 20, wave: 24, score: 15400, enemies: [...path.map(([x, y], i) => ({ x, y, type: types[i] })), { x: -6, y: 4 }, { x: 7, y: 4, type: "knight" }] });
     await t.cursor(); await t.wait(600); await t.roll(); await t.wait(700);
-    for (const [i, [x, y]] of path.entries()) { await t.clickCell(x, y, { time: Math.max(250, 400 - i * 22) }); t.mark("chain " + (await t.ev("__S.chain"))); await t.wait(Math.max(190, 400 - i * 32)); }
+    for (const [i, [x, y]] of path.entries()) { await t.clickCell(x, y, { time: Math.max(250, 400 - i * 22) }); t.mark("chain " + (await t.ev("__S.chain"))); await t.wait(Math.max(150, 280 - i * 20)); }
     await t.wait(1500);
   } },
   { id: "levelup", title: "레벨업과 특성 선택", view: "close", seed: 12, async run(t) {

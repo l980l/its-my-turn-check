@@ -427,6 +427,8 @@
     .tutorial-visual:has(.tutorial-shot) { flex-direction: column; padding: 0; border: 0; background: none; }
     .tutorial-shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
     .tutorial-shot-frame { width: 100%; margin: 0; }
+    .tutorial-durability { position: relative; height: 20px; margin-top: 6px; font: 700 14px monospace; }
+    .tutorial-durability span { position: absolute; top: 0; transform: translateX(-50%); }
     .tutorial-boss-card { margin: 0; padding: 0 0 8px; font-size: 12px; }
     .tutorial-boss-card .tutorial-shot { border: 0; }
     /* Short screens scroll the panel; the buttons stick to its bottom so they
@@ -1221,7 +1223,7 @@
         </div>
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.40</b> · 2026.12.27</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.21.41</b> · 2026.12.27</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
@@ -1392,6 +1394,6 @@
       .coop-replay .hud { display:none !important; }
     </style>
     <script src="coop-runtime.js?v=v0.21.38"></script>
-    <script src="game.js?v=v0.21.40"></script>
+    <script src="game.js?v=v0.21.41"></script>
   </body>
 </html>
