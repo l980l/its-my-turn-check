@@ -208,7 +208,8 @@
     COMBO_COLORS = ["#ff4d6d", "#ff9f43", "#ffd166", "#6ee7b7", "#53f0e4", "#758bff", "#d66efd"],
     // Every enemy is red; a number on the piece says how many hits are left. Cyan means a move and
     // green the co-op partner, so an enemy never wears those colours.
-    ENEMY_COLOR = "#ff4d6d",
+    // An enemy's colour is its remaining hits: red takes one, orange two, violet seven.
+    hpColor = (hp = 1) => COMBO_COLORS[Math.max(0, Math.min(6, hp - 1))],
     CELL_LIGHT = "#181b3b",
     CELL_DARK = "#0c0e22",
     DISPLAY_FONT = "'Bungee', 'Gowun Batang', sans-serif",
@@ -589,8 +590,9 @@
     },
     {
       title: "적 내구도",
-      copy: "적은 모두 붉은색이고, 옆의 숫자는 남은 내구도입니다. 숫자가 없으면 한 번, 3이면 세 번 공격해야 쓰러집니다.\n\n쓰러뜨리지 못해도 공격했다면 턴은 이어집니다.",
-      visual: tutorialShot("durability", 600, 170, "내구도 숫자가 붙은 적 일곱"),
+      copy: "적의 색은 남은 내구도입니다. 빨강은 한 번, 주황은 두 번, 보라는 일곱 번 공격해야 쓰러집니다.\n\n쓰러뜨리지 못해도 공격했다면 턴은 이어집니다.",
+      visual: '<figure class="tutorial-shot-frame">' + tutorialShot("durability", 600, 170, "내구도 1부터 7까지 색이 다른 적 일곱") +
+        '<figcaption class="tutorial-durability">' + COMBO_COLORS.map((color, i) => '<span style="color:' + color + ';left:' + (50 + (i - 3) * 76 / 6).toFixed(2) + '%">' + (i + 1) + '</span>').join("") + '</figcaption></figure>',
     },
     {
       title: "적 이동 거리",
@@ -3153,7 +3155,7 @@
     let q = pos(x, y),
       s = size(),
       // In co-op your own piece glows white; the ally is drawn by drawCoopAlly with a green rim.
-      col = bossPiece ? (bossPhase === "vulnerable" ? "#53f0e4" : "#ff5577") : enemy ? ENEMY_COLOR : coopSession ? "#f1ffff" : "#53f0e4";
+      col = bossPiece ? (bossPhase === "vulnerable" ? "#53f0e4" : "#ff5577") : enemy ? hpColor(hp) : coopSession ? "#f1ffff" : "#53f0e4";
     g.save();
     // The glow scales with the cell; a wide one blurs a small piece's outline.
     g.shadowBlur = s * (bossPiece ? 0.4 : enemy ? 0.16 : 0.4);
@@ -3172,20 +3174,6 @@
       g.strokeStyle = col;
       g.lineWidth = 2;
       g.strokeRect(q.x - s * 0.46, q.y - s * 0.46, s * 0.92, s * 0.92);
-    } else if (enemy && hp > 1) {
-      // Hits left, on a dark plate so it reads over any cell.
-      const px = Math.max(10, s * 0.22), at = { x: q.x - s * 0.33, y: q.y + s * 0.3 };
-      g.shadowBlur = 0;
-      g.fillStyle = "#1a0712";
-      g.strokeStyle = ENEMY_COLOR;
-      g.lineWidth = Math.max(1, s * 0.022);
-      g.beginPath();
-      g.arc(at.x, at.y, px * 0.66, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-      g.fillStyle = "#fff0f3";
-      g.font = "400 " + px + "px " + DISPLAY_FONT;
-      g.fillText(String(hp), at.x, at.y + px * 0.04);
     }
     g.restore();
   }
@@ -3855,7 +3843,7 @@
       g.translate(-target.x, -target.y);
       let e = target.e,
         pulse = target.danger ? 0.62 + Math.sin(performance.now() / 95) * 0.38 : 1,
-        color = target.danger ? "#ff315d" : e.boss ? "#ffd166" : ENEMY_COLOR,
+        color = target.danger ? "#ff315d" : e.boss ? "#ffd166" : hpColor(e.hp || 1),
         icon = enemyGlyph[e.type];
       g.save();
       g.globalAlpha = pulse;

@@ -106,4 +106,13 @@ const status = pen.texts.find((t) => t.text.startsWith("봉인 4"));
 assert.ok(status, "the boss's status is drawn");
 assert.ok(status.y <= height - 8, "inside the screen: " + status.y);
 
+// An enemy's colour is its remaining hits, with no number beside it.
+S = fresh({}, [1, 2, 7].map((hp, i) => ({ ...guardian(i - 1, -2), type: "rook", enemyTraits: [], hp, maxHp: 7 })));
+S.camera = { x: 0, y: 0 };
+pen.texts.length = 0;
+game.draw();
+const rooks = pen.texts.filter((t) => t.text.startsWith("♜"));
+assert.deepEqual(rooks.map((t) => t.color), ["#ff4d6d", "#ff9f43", "#d66efd"], "one, two and seven hits left");
+assert.ok(!pen.texts.some((t) => ["1", "2", "7"].includes(t.text)), "no hit count on the board");
+
 console.log("touch board tests passed: badge cells attack, hold reads, edge arrows look first, cells stay 34px or larger");
