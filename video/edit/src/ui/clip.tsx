@@ -3,7 +3,7 @@ import { Audio, Freeze, OffthreadVideo, Sequence, staticFile, useCurrentFrame } 
 import type { Clip, Take } from "../core/clips.ts";
 import { clamp, FPS } from "../core/time.ts";
 import { C } from "../core/film.ts";
-import { BODY, Piece } from "./style.tsx";
+import { BODY, Piece, useLang } from "./style.tsx";
 
 const url = (clip: Clip, file: string) => staticFile(`clips/${clip.bundle}/${file}`);
 type Rect = { x: number; y: number; w: number; h: number };
@@ -25,12 +25,12 @@ export function cropRect(clip: Clip, aspect: number, crop: "full" | "board", zoo
   return { x: r.x + (r.w - w) * look.x, y: r.y + (r.h - h) * look.y, w, h };
 }
 const Stand: React.FC<{ clip: Clip; w: number; h: number; file: number }> = ({ clip, w, h, file }) => {
-  const f = useCurrentFrame(), s = Math.min(w, h), cell = s / 7, piece = ["queen", "rook", "bishop", "knight", "king", "pawn"][[...clip.id].reduce((a, c) => a + c.charCodeAt(0), file) % 6];
+  const f = useCurrentFrame(), en = useLang() === "en", s = Math.min(w, h), cell = s / 7, piece = ["queen", "rook", "bishop", "knight", "king", "pawn"][[...clip.id].reduce((a, c) => a + c.charCodeAt(0), file) % 6];
   return <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: `radial-gradient(circle, #1d1942, ${C.bg})` }}>
     <div style={{ position: "absolute", inset: 0, backgroundImage: "conic-gradient(#ffffff0d 25%, transparent 0 50%, #ffffff0d 0 75%, transparent 0)", backgroundSize: `${cell * 2}px ${cell * 2}px`, backgroundPosition: `${f * 0.4}px 0` }} />
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: s * 0.03 }}>
       <Piece kind={piece} size={s * 0.34} color="#ffffff55" glow={false} />
-      <div style={{ fontFamily: BODY, fontSize: clamp(s * 0.05, 16, 40), color: "#ffffff88", textAlign: "center" }}>촬영 대기<br />{clip.id}</div>
+      <div style={{ fontFamily: BODY, fontSize: clamp(s * 0.05, 16, 40), color: "#ffffff88", textAlign: "center" }}>{en ? "Not filmed yet" : "촬영 대기"}<br />{clip.id}</div>
     </div>
   </div>;
 };

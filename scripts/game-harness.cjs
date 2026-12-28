@@ -105,6 +105,7 @@ function createGameHarness(options = {}) {
   const seededMath = Object.create(Math);
   seededMath.random = random;
   const context = {
+    I18n: require("../i18n.js"),
     TraitSystem,
     EnemyTraits: require("../enemy-traits.js"),
     EnemyTraitIcons: require("../enemy-trait-icons.js"),

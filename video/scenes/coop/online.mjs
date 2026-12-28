@@ -4,15 +4,18 @@ const scene = (id, title, seed, run) => ({ id, title, seed, page: "online", view
 const F = "#coopFrame0", game = `document.querySelector("${F}").contentWindow`;
 const TRAITS = { tether: 2, rally: 1, guard: 1 };
 const calm = (n) => `(f=>f.phase==="planning"&&f.current===${n})(window.__session.flow())`;
-const say = async (t, page, text) => { if (await page.ev("document.querySelector('#roomPanel').hidden")) { await page.click("#menuButton", { time: 260 }); await t.wait(120); } await page.click("#chatInput", { time: 260 }); await page.type(text, 55); await t.wait(120); await page.click("#chatForm button", { time: 260 }); t.mark("chat"); await t.wait(260); };
+// English says the same in more letters, so it is typed faster and both languages take the same time.
+const say = async (t, page, ko, en) => { const text = t.T(ko, en); if (await page.ev("document.querySelector('#roomPanel').hidden")) { await page.click("#menuButton", { time: 260 }); await t.wait(120); } await page.click("#chatInput", { time: 260 }); await page.type(text, 55 * ko.length / text.length); await t.wait(120); await page.click("#chatForm button", { time: 260 }); t.mark("chat"); await t.wait(260); };
 const choice = (i) => `.upgrade-choice[data-choice="${i}"]`;
 export default [
   scene("coop-lobby", "방 만들기와 초대 코드", 61, async (t, a, b) => {
     await a.cursor(); await b.cursor(); await t.wait(300); await t.roll(); await t.wait(700);
     await a.click("#hostButton", { time: 500 }); await a.until("/^[A-Z0-9]{6}$/.test(document.querySelector('#roomCode').textContent)&&!document.querySelector('#pickScreen').hidden"); t.mark("room"); await t.wait(900);
     const code = await a.ev("document.querySelector('#roomCode').textContent");
+    // The partner's line changes once somebody has joined.
+    const partner = "document.querySelector('#pickPlayers li:nth-child(2)').textContent", empty = await a.ev(partner);
     await b.click("#openJoinButton", { time: 500 }); await t.wait(300); await b.click("#roomInput", { time: 300 }); await b.type(code, 130); await t.wait(250); await b.click("#joinButton", { time: 350 });
-    await b.until("!document.querySelector('#pickScreen').hidden"); await a.until("!document.querySelector('#pickPlayers').textContent.includes('참가 대기')"); t.mark("joined"); await t.wait(1600);
+    await b.until("!document.querySelector('#pickScreen').hidden"); await a.until(`${partner} !== ${JSON.stringify(empty)}`); t.mark("joined"); await t.wait(1600);
   }),
   scene("coop-pick", "기물 고르고 준비", 62, async (t, a, b) => {
     await a.cursor(); await b.cursor(); await join(t, a, b); await t.roll(); await t.wait(700);
@@ -61,8 +64,8 @@ export default [
   scene("coop-chat", "채팅", 67, async (t, a, b) => {
     await online(t, a, b, { p1: { piece: "queen", x: -2, y: 0 }, p2: { piece: "knight", x: 2, y: 1 }, traits: TRAITS, enemies: [...pawns([-2, -3], [3, -1], [5, 2]), ...at("rook", 1, [-5, 2])] });
     await t.roll(); await t.wait(400);
-    await say(t, a, "왼쪽 룩은 내가 막을게"); await say(t, b, "좋아, 난 오른쪽!"); await say(t, a, "연결선 켜질 만큼만 붙자"); await say(t, b, "4칸 안이지? 알겠어 ㅎㅎ");
-    await play(t, a, 0, -2, -3, { mark: "kill" }); await say(t, b, "나이스!!"); await t.wait(1100); await same(a, b);
+    await say(t, a, "왼쪽 룩은 내가 막을게", "I’ll take the rook on the left"); await say(t, b, "좋아, 난 오른쪽!", "OK, I’ll go right!"); await say(t, a, "연결선 켜질 만큼만 붙자", "Stay close enough for Tether"); await say(t, b, "4칸 안이지? 알겠어 ㅎㅎ", "Within 4 tiles, right? Got it");
+    await play(t, a, 0, -2, -3, { mark: "kill" }); await say(t, b, "나이스!!", "Nice!!"); await t.wait(1100); await same(a, b);
   }),
   scene("coop-revive", "동료 부활", 68, async (t, a, b) => {
     await online(t, a, b, { p1: { piece: "queen", x: -2, y: 1 }, p2: { piece: "king", x: 2, y: 0 }, level: 4, xp: 17, traits: { tether: 1, rally: 1 }, enemies: [...at("queen", 1, [5, 1]), ...pawns([-6, -3], [-6, 3])] });

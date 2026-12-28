@@ -8,13 +8,14 @@
     <link rel="preload" as="font" href="assets/fonts/Bungee-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="font" href="assets/fonts/GowunBatang-Regular.ttf" type="font/ttf" crossorigin />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" type="image/webp" />
-    <link rel="stylesheet" href="coop.css?v=v0.21.39" />
+    <link rel="stylesheet" href="coop.css?v=v0.22.0" />
     <script src="ui-scale.js?v=v0.21.37"></script>
+    <script src="i18n.js?v=v0.22.0"></script>
   </head>
   <body>
     <main id="coopApp" data-screen="lobby">
       <header>
-        <a href="index.html" class="back">← 메인으로</a>
+        <a href="index.html" class="back" data-en="← Main Menu">← 메인으로</a>
         <div class="mode-label"><strong>CO-OP ALPHA</strong></div>
       </header>
       <section id="lobby" class="screen">
@@ -28,114 +29,114 @@
           <p id="lobbyStatus" class="status" role="status" aria-live="polite"></p>
         </div>
         <button id="devButton" class="ghost lobby-dev" type="button">DEV</button>
-        <p class="build-version">BUILD <b>v0.21.41</b> · CO-OP ALPHA</p>
+        <p class="build-version">BUILD <b>v0.22.0</b> · CO-OP ALPHA</p>
       </section>
       <dialog id="joinDialog" class="coop-dialog" aria-labelledby="joinTitle">
-        <button id="joinClose" class="dialog-close" type="button" aria-label="초대 코드 입력 닫기">×</button>
+        <button id="joinClose" class="dialog-close" type="button" aria-label="초대 코드 입력 닫기" data-en-label="Close invite code">×</button>
         <h2 id="joinTitle">JOIN ROOM</h2>
         <form id="joinForm" class="join-fields" novalidate>
-          <label for="roomInput">초대 코드</label>
+          <label for="roomInput" data-en="Invite code">초대 코드</label>
           <input id="roomInput" maxlength="6" placeholder="ABC234" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="joinStatus" />
           <p id="joinStatus" class="status" role="status" aria-live="polite"></p>
           <button id="joinButton" class="menu-action alt" type="submit">JOIN ROOM</button>
         </form>
       </dialog>
       <dialog id="helpDialog" class="coop-dialog" aria-labelledby="helpTitle">
-        <button id="helpClose" class="dialog-close" type="button" aria-label="간단 설명 닫기" autofocus>×</button>
+        <button id="helpClose" class="dialog-close" type="button" aria-label="간단 설명 닫기" data-en-label="Close how to play" autofocus>×</button>
         <h2 id="helpTitle">HOW TO PLAY</h2>
         <ol class="help-steps">
-          <li>방을 만들고 친구에게 6자리 초대 코드를 보내세요.</li>
-          <li>친구는 JOIN ROOM에서 코드를 입력하면 됩니다.</li>
-          <li>방에서 각자 시작 기물을 고르고 준비하세요. 고른 기물로 끝까지 싸웁니다.</li>
-          <li>몬스터가 움직이면 매번 P1, P2 순서로 수를 고릅니다. 동료 차례에는 동료가 갈 수 있는 칸을 눌러 이동을 추천할 수 있어요.</li>
-          <li>공격하거나 추가 행동을 얻은 사람은 다시 움직입니다. 둘 다 끝나야 몬스터 턴입니다.</li>
-          <li>위험한 계약은 둘이 함께 정합니다. 둘 다 수락해야 계약이 걸립니다.</li>
+          <li data-en="Create a room and send the 6-character invite code to a friend.">방을 만들고 친구에게 6자리 초대 코드를 보내세요.</li>
+          <li data-en="Your friend enters it under JOIN ROOM.">친구는 JOIN ROOM에서 코드를 입력하면 됩니다.</li>
+          <li data-en="Each of you picks a starting piece and readies up. You keep that piece for the whole run.">방에서 각자 시작 기물을 고르고 준비하세요. 고른 기물로 끝까지 싸웁니다.</li>
+          <li data-en="After every enemy move, P1 goes first, then P2. On your partner’s turn, tap one of their tiles to suggest a move.">몬스터가 움직이면 매번 P1, P2 순서로 수를 고릅니다. 동료 차례에는 동료가 갈 수 있는 칸을 눌러 이동을 추천할 수 있어요.</li>
+          <li data-en="Attack or earn an extra action and you move again. Enemies move once you are both done.">공격하거나 추가 행동을 얻은 사람은 다시 움직입니다. 둘 다 끝나야 몬스터 턴입니다.</li>
+          <li data-en="A Risky Contract is a team decision. It only starts if you both accept.">위험한 계약은 둘이 함께 정합니다. 둘 다 수락해야 계약이 걸립니다.</li>
         </ol>
-        <p class="help-note">2인 협동 알파 · 팀 점수는 메인 화면 랭킹의 2인 탭에 기록됩니다.</p>
-        <p id="helpDev" class="help-note" hidden>DEV를 누르면 접속 없이 로컬 2인 테스트가 시작됩니다. 하단 도구에서 두 기물의 자동 플레이를 함께 제어할 수 있습니다.</p>
+        <p class="help-note" data-en="2-player co-op alpha · Team scores go to the 2P tab of the ranking on the main menu.">2인 협동 알파 · 팀 점수는 메인 화면 랭킹의 2인 탭에 기록됩니다.</p>
+        <p id="helpDev" class="help-note" data-en="DEV starts a local 2-player test with no connection. The tools at the bottom control auto play for both pieces." hidden>DEV를 누르면 접속 없이 로컬 2인 테스트가 시작됩니다. 하단 도구에서 두 기물의 자동 플레이를 함께 제어할 수 있습니다.</p>
       </dialog>
       <dialog id="deathDialog" class="solo-panel" aria-labelledby="deathTitle">
         <h2 id="deathTitle">CHECKMATE</h2>
         <p id="deathReason"></p>
-        <p>동료가 생존해 있어 게임은 계속됩니다.</p>
+        <p data-en="Your partner is still in the game.">동료가 생존해 있어 게임은 계속됩니다.</p>
         <div class="result-actions">
-          <button id="deathReview" class="secondary-button" type="button">사망 직전 10수 보기</button>
-          <button id="deathSpectate" class="primary-button" type="button">동료 관전</button>
+          <button id="deathReview" class="secondary-button" type="button" data-en="Watch Last 10 Moves">사망 직전 10수 보기</button>
+          <button id="deathSpectate" class="primary-button" type="button" data-en="Watch Partner">동료 관전</button>
         </div>
       </dialog>
       <dialog id="replayDialog" class="replay-dialog" aria-labelledby="replayTitle">
-        <h2 id="replayTitle">사망 직전 10수</h2>
+        <h2 id="replayTitle" data-en="Last 10 moves">사망 직전 10수</h2>
         <p id="replayReason"></p>
-        <iframe id="replayFrame" title="사망 직전 전개 복기" src="about:blank"></iframe>
+        <iframe id="replayFrame" title="사망 직전 전개 복기" data-en-title="Replay of the last moves" src="about:blank"></iframe>
         <div class="replay-actions">
-          <button id="replayPrev" class="ghost" type="button">◀ 이전</button>
+          <button id="replayPrev" class="ghost" type="button" data-en="◀ Back">◀ 이전</button>
           <span id="replayLabel" aria-live="polite"></span>
-          <button id="replayNext" class="ghost" type="button">이후 ▶</button>
-          <button id="replayClose" class="ghost" type="button">돌아가기</button>
+          <button id="replayNext" class="ghost" type="button" data-en="Next ▶">이후 ▶</button>
+          <button id="replayClose" class="ghost" type="button" data-en="Close">돌아가기</button>
         </div>
       </dialog>
       <section id="gameScreen" class="screen hidden">
         <div class="stage">
         <div id="boardViews" class="board-views">
-          <iframe id="coopFrame0" src="index.html?coop=1" title="플레이어 1 게임 시점"></iframe>
-          <iframe id="coopFrame1" src="index.html?coop=1" title="플레이어 2 게임 시점"></iframe>
+          <iframe id="coopFrame0" src="index.html?coop=1" title="플레이어 1 게임 시점" data-en-title="Player 1 view"></iframe>
+          <iframe id="coopFrame1" src="index.html?coop=1" title="플레이어 2 게임 시점" data-en-title="Player 2 view"></iframe>
         </div>
         <div class="turn-line">
-          <small id="phaseText">WAITING</small><progress id="timerText" max="100" value="0" aria-label="이동 선택 차례"></progress>
-          <div id="actionHint" class="action-hint">방 참가자를 기다리는 중입니다.</div>
+          <small id="phaseText">WAITING</small><progress id="timerText" max="100" value="0" aria-label="이동 선택 차례" data-en-label="Time to choose a move"></progress>
+          <div id="actionHint" class="action-hint" data-en="Waiting for players to join.">방 참가자를 기다리는 중입니다.</div>
         </div>
-        <ol class="chat-log" id="chatLog" aria-label="채팅" aria-live="polite"></ol>
-        <button id="cameraButton" class="corner corner-left" type="button" disabled>동료 보기</button>
-        <button id="menuButton" class="corner corner-right" type="button" aria-label="채팅과 방 메뉴" aria-expanded="false" aria-controls="roomPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><i></i></button>
-        <div id="roomPanel" class="room-panel" role="group" aria-label="채팅과 방 메뉴" hidden>
+        <ol class="chat-log" id="chatLog" aria-label="채팅" data-en-label="Chat" aria-live="polite"></ol>
+        <button id="cameraButton" class="corner corner-left" type="button" data-en="Partner view" disabled>동료 보기</button>
+        <button id="menuButton" class="corner corner-right" type="button" aria-label="채팅과 방 메뉴" data-en-label="Chat and room menu" aria-expanded="false" aria-controls="roomPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><i></i></button>
+        <div id="roomPanel" class="room-panel" role="group" aria-label="채팅과 방 메뉴" data-en-label="Chat and room menu" hidden>
           <div class="chat" id="chat">
             <p class="chat-note" id="chatNote" role="status"></p>
             <form class="chat-form" id="chatForm" autocomplete="off">
-              <input id="chatInput" maxlength="60" placeholder="동료에게 메시지 (60자)" aria-label="채팅 메시지" enterkeyhint="send" />
-              <button class="ghost" type="submit">보내기</button>
+              <input id="chatInput" maxlength="60" placeholder="동료에게 메시지 (60자)" data-en-placeholder="Message (up to 60)" aria-label="채팅 메시지" data-en-label="Chat message" enterkeyhint="send" />
+              <button class="ghost" type="submit" data-en="Send">보내기</button>
             </form>
           </div>
-          <div class="room-row"><small>초대 코드</small><b id="roomCode">------</b><button id="copyButton" class="copy ghost" type="button">COPY</button><div id="netStatus" class="net-status" role="status" aria-label="연결 상태" hidden><i></i><span>측정 중</span></div></div>
+          <div class="room-row"><small data-en="Invite code">초대 코드</small><b id="roomCode">------</b><button id="copyButton" class="copy ghost" type="button">COPY</button><div id="netStatus" class="net-status" role="status" aria-label="연결 상태" data-en-label="Connection" hidden><i></i><span data-en="Checking">측정 중</span></div></div>
           <div class="room-row room-buttons">
-            <button id="reviewDeathButton" class="ghost" type="button" hidden>사망 직전 10수</button>
-            <button id="autoButton" class="ghost" type="button" aria-pressed="false" aria-label="내 기물 자동 플레이">AUTO OFF</button>
-            <button id="leaveButton" class="ghost" type="button">나가기</button>
+            <button id="reviewDeathButton" class="ghost" type="button" data-en="Last 10 Moves" hidden>사망 직전 10수</button>
+            <button id="autoButton" class="ghost" type="button" aria-pressed="false" aria-label="내 기물 자동 플레이" data-en-label="Auto play for my piece">AUTO OFF</button>
+            <button id="leaveButton" class="ghost" type="button" data-en="Leave">나가기</button>
           </div>
         </div>
         <div id="pickScreen" class="pick-screen" hidden>
           <div class="solo-panel pick-panel" role="dialog" aria-labelledby="pickTitle">
-            <h2 id="pickTitle">기물 선택</h2>
-            <div class="pick-room"><small>초대 코드</small><b id="pickRoomCode">------</b><button id="pickCopy" class="copy" type="button">COPY</button></div>
-            <p>고른 기물로 끝까지 싸웁니다. 팀 점수에는 두 기물 배율의 평균이 곱해집니다.</p>
-            <div id="pickList" class="pick-list" role="group" aria-label="시작 기물"></div>
+            <h2 id="pickTitle" data-en="Choose Your Piece">기물 선택</h2>
+            <div class="pick-room"><small data-en="Invite code">초대 코드</small><b id="pickRoomCode">------</b><button id="pickCopy" class="copy" type="button">COPY</button></div>
+            <p data-en="You keep this piece for the whole run. The team score is multiplied by the average of both multipliers.">고른 기물로 끝까지 싸웁니다. 팀 점수에는 두 기물 배율의 평균이 곱해집니다.</p>
+            <div id="pickList" class="pick-list" role="group" aria-label="시작 기물" data-en-label="Starting piece"></div>
             <ul id="pickPlayers" class="pick-players" aria-live="polite"></ul>
             <p id="pickStatus" class="pick-status" role="status"></p>
-            <div class="result-actions"><button id="pickLeave" class="secondary-button" type="button">나가기</button><button id="pickReady" class="primary-button" type="button" disabled>준비</button></div>
+            <div class="result-actions"><button id="pickLeave" class="secondary-button" type="button" data-en="Leave">나가기</button><button id="pickReady" class="primary-button" type="button" data-en="Ready" disabled>준비</button></div>
           </div>
         </div>
         </div>
-        <aside id="devTools" class="dev-tools" aria-label="로컬 코옵 개발 도구" hidden>
-          <div class="dev-heading"><strong>LOCAL DEV</strong><button id="devToolsToggle" class="ghost" type="button" aria-expanded="true" aria-controls="devControls">도구 숨기기</button></div>
+        <aside id="devTools" class="dev-tools" aria-label="로컬 코옵 개발 도구" data-en-label="Local co-op developer tools" hidden>
+          <div class="dev-heading"><strong>LOCAL DEV</strong><button id="devToolsToggle" class="ghost" type="button" aria-expanded="true" aria-controls="devControls" data-en="Hide Tools">도구 숨기기</button></div>
           <div id="devControls" class="dev-controls">
             <button id="devAutoBoth" type="button" aria-pressed="true">AUTO BOTH ON</button>
             <button id="devAuto0" type="button" aria-pressed="true">P1 AUTO ON</button>
             <button id="devAuto1" type="button" aria-pressed="true">P2 AUTO ON</button>
-            <button id="devPause" type="button" aria-pressed="false">일시정지</button>
-            <button id="devStep" type="button">다음 단계</button>
+            <button id="devPause" type="button" aria-pressed="false" data-en="Pause">일시정지</button>
+            <button id="devStep" type="button" data-en="Next Step">다음 단계</button>
             <button id="devSpeed" type="button">SPEED ×1</button>
-            <button id="devPlayer" type="button">조작 P1</button>
-            <button id="devPiece" type="button">기물 나이트</button>
+            <button id="devPlayer" type="button" data-en="Control P1">조작 P1</button>
+            <button id="devPiece" type="button" data-en="Piece KNIGHT">기물 나이트</button>
             <button id="devXp" type="button">+ XP</button>
-            <label class="dev-hp">특성<select id="devTraitSelect" aria-label="개발용 특성 선택"></select></label>
-            <button id="devTrait" type="button">특성 획득/강화</button>
-            <button id="devMaster" type="button">달인 진화</button>
-            <label class="dev-hp">보스<select id="devBossSelect"><option value="rook">아이언 룩</option><option value="bloodQueen">블러드 퀸</option><option value="bishop">비숍</option><option value="checkmateBishop">체크메이트 비숍</option><option value="queen">퀸</option></select></label>
-            <button id="devBoss" type="button">보스 소환</button>
-            <label class="dev-hp">적 내구도<select id="devEnemyHp"><option value="1">1</option><option value="2">2</option><option value="7">7</option></select></label>
+            <label class="dev-hp"><span data-en="Trait">특성</span><select id="devTraitSelect" aria-label="개발용 특성 선택" data-en-label="Trait to add"></select></label>
+            <button id="devTrait" type="button" data-en="Add/Level Trait">특성 획득/강화</button>
+            <button id="devMaster" type="button" data-en="Master Trait">달인 진화</button>
+            <label class="dev-hp"><span data-en="Boss">보스</span><select id="devBossSelect"><option value="rook" data-en="Iron Rook">아이언 룩</option><option value="bloodQueen" data-en="Blood Queen">블러드 퀸</option><option value="bishop" data-en="Void Bishop">비숍</option><option value="checkmateBishop" data-en="Checkmate Bishop">체크메이트 비숍</option><option value="queen" data-en="Crown Queen">퀸</option></select></label>
+            <button id="devBoss" type="button" data-en="Summon Boss">보스 소환</button>
+            <label class="dev-hp"><span data-en="Enemy durability">적 내구도</span><select id="devEnemyHp"><option value="1">1</option><option value="2">2</option><option value="7">7</option></select></label>
             <button id="devSpawnpawn" type="button">+ PAWN</button>
             <button id="devSpawnrook" type="button">+ ROOK</button>
-            <button id="devClear" type="button">적 지우기</button>
-            <button id="devRestart" type="button">다시 시작</button>
+            <button id="devClear" type="button" data-en="Clear Enemies">적 지우기</button>
+            <button id="devRestart" type="button" data-en="Restart">다시 시작</button>
           </div>
         </aside>
       </section>
@@ -143,31 +144,32 @@
         <div class="solo-panel">
           <p class="eyebrow">CHECKMATE</p>
           <div role="status">
-            <h2 id="endScore" class="end-score">0점</h2>
+            <h2 id="endScore" class="end-score" data-en="0 pts">0점</h2>
             <p id="endText"></p>
           </div>
           <p id="endDeaths"></p>
           <div class="end-reviews">
-            <button id="endReview0" class="secondary-button" type="button" disabled>P1 사망 직전 10수</button>
-            <button id="endReview1" class="secondary-button" type="button" disabled>P2 사망 직전 10수</button>
+            <button id="endReview0" class="secondary-button" type="button" data-en="P1 Last 10 Moves" disabled>P1 사망 직전 10수</button>
+            <button id="endReview1" class="secondary-button" type="button" data-en="P2 Last 10 Moves" disabled>P2 사망 직전 10수</button>
           </div>
           <form id="rankForm" class="rank-form" hidden>
-            <label for="rankName">내 이름</label>
+            <label for="rankName" data-en="Your name">내 이름</label>
             <input id="rankName" maxlength="18" autocomplete="nickname" required>
-            <button id="rankSubmit" class="primary-button" type="submit">2인 랭킹 등록</button>
+            <button id="rankSubmit" class="primary-button" type="submit" data-en="Submit Score">2인 랭킹 등록</button>
             <p id="rankStatus" role="status"></p>
           </form>
           <div class="result-actions">
-            <a class="secondary-button" href="index.html">메인 화면</a>
-            <button id="devRestartEnd" class="secondary-button" type="button" hidden>로컬 테스트 다시 시작</button>
-            <button id="backToLobby" class="primary-button" type="button">새 방으로 돌아가기</button>
+            <a class="secondary-button" href="index.html" data-en="Main Menu">메인 화면</a>
+            <button id="devRestartEnd" class="secondary-button" type="button" data-en="Restart Local Test" hidden>로컬 테스트 다시 시작</button>
+            <button id="backToLobby" class="primary-button" type="button" data-en="Back to Lobby">새 방으로 돌아가기</button>
           </div>
         </div>
       </section>
     </main>
+    <script>I18n.apply();</script>
     <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
-    <script src="coop-session.js?v=v0.21.23"></script>
+    <script src="coop-session.js?v=v0.22.0"></script>
     <script src="piece-art.js?v=v0.21.39"></script>
-    <script src="coop.js?v=v0.21.39"></script>
+    <script src="coop.js?v=v0.22.0"></script>
   </body>
 </html>

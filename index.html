@@ -12,6 +12,7 @@
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" media="(max-width: 560px)" type="image/webp" />
     <link rel="stylesheet" href="style.css?v=v0.21.39" />
     <script src="ui-scale.js?v=v0.21.37"></script>
+    <script src="i18n.js?v=v0.22.0"></script>
     <!-- Kept local so the Android build is fully playable without a network connection. -->
     <style>
       @font-face { font-family: "Bungee"; src: url("assets/fonts/Bungee-Regular.ttf") format("truetype"); font-display: swap; }
@@ -728,6 +729,10 @@
     #startScreen .mode-toggles[hidden] { display: none; }
     #startScreen .start-pre.active { background: #123137cc; box-shadow: 0 0 18px #53f0e455; }
     .pre-mode-panel { max-width: 720px; }
+    /* The longer English copy keeps its full height, so the picture below never covers its last lines. */
+    html[lang="en"] .tutorial-copy { flex-shrink: 0; }
+    /* English lines are longer: wrap them into even halves instead of leaving one word behind. */
+    html[lang="en"] :is(.result-text, .risk-cost, .risk-reward, .piece-select-note, .trait-codex-note, .piece-choice-move) { text-wrap: balance; }
     .piece-select-panel { max-width: 760px; max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px); overflow-y: auto; }
     .piece-select-note { margin: 0 0 16px; color: #bfc5df; font-size: 13px; line-height: 1.5; text-align: center; }
     .piece-select-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -1163,40 +1168,40 @@
           ><strong id="beatText">READY</strong>
         </div>
         <div class="stats">
-          <span>SCORE <span class="score-value"><b id="score">0</b><small id="scoreMultiplier" class="score-multiplier" aria-label="점수 배율"></small></span></span
+          <span>SCORE <span class="score-value"><b id="score">0</b><small id="scoreMultiplier" class="score-multiplier" aria-label="점수 배율" data-en-label="Score multiplier"></small></span></span
           ><span>TURN <b id="hp">0</b></span
-          ><div class="held-traits" role="group" aria-label="장착 특성 6슬롯">
-            <button class="held-trait-slot" type="button" data-slot="0" aria-label="빈 특성 슬롯 1" disabled></button>
-            <button class="held-trait-slot" type="button" data-slot="1" aria-label="빈 특성 슬롯 2" disabled></button>
-            <button class="held-trait-slot" type="button" data-slot="2" aria-label="빈 특성 슬롯 3" disabled></button>
-            <button class="held-trait-slot" type="button" data-slot="3" aria-label="빈 특성 슬롯 4" disabled></button>
-            <button class="held-trait-slot" type="button" data-slot="4" aria-label="빈 특성 슬롯 5" disabled></button>
-            <button class="held-trait-slot" type="button" data-slot="5" aria-label="빈 특성 슬롯 6" disabled></button>
+          ><div class="held-traits" role="group" aria-label="장착 특성 6슬롯" data-en-label="Held traits, 6 slots">
+            <button class="held-trait-slot" type="button" data-slot="0" aria-label="빈 특성 슬롯 1" data-en-label="Empty trait slot 1" disabled></button>
+            <button class="held-trait-slot" type="button" data-slot="1" aria-label="빈 특성 슬롯 2" data-en-label="Empty trait slot 2" disabled></button>
+            <button class="held-trait-slot" type="button" data-slot="2" aria-label="빈 특성 슬롯 3" data-en-label="Empty trait slot 3" disabled></button>
+            <button class="held-trait-slot" type="button" data-slot="3" aria-label="빈 특성 슬롯 4" data-en-label="Empty trait slot 4" disabled></button>
+            <button class="held-trait-slot" type="button" data-slot="4" aria-label="빈 특성 슬롯 5" data-en-label="Empty trait slot 5" disabled></button>
+            <button class="held-trait-slot" type="button" data-slot="5" aria-label="빈 특성 슬롯 6" data-en-label="Empty trait slot 6" disabled></button>
           </div><div class="xp-progress">
-            <div class="xp-progress-label"><strong class="player-level" id="playerLevel">Lv. 1</strong><ul class="status-chips" id="statusChips" aria-label="진행 중인 효과" aria-live="polite"></ul><span class="xp-count">XP <b id="xp">0 / 3</b></span></div>
-            <div class="xp-track" id="xpProgress" role="progressbar" aria-label="다음 레벨까지 경험치" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><i id="xpProgressFill"></i></div>
+            <div class="xp-progress-label"><strong class="player-level" id="playerLevel">Lv. 1</strong><ul class="status-chips" id="statusChips" aria-label="진행 중인 효과" data-en-label="Active effects" aria-live="polite"></ul><span class="xp-count">XP <b id="xp">0 / 3</b></span></div>
+            <div class="xp-track" id="xpProgress" role="progressbar" aria-label="다음 레벨까지 경험치" data-en-label="XP to the next level" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><i id="xpProgressFill"></i></div>
           </div>
         </div>
-        <aside class="held-trait-detail hidden" id="heldTraitDetails" aria-label="장착 특성 설명">
+        <aside class="held-trait-detail hidden" id="heldTraitDetails" aria-label="장착 특성 설명" data-en-label="Held trait details">
           <strong id="heldTraitName"></strong><p id="heldTraitCopy"></p>
-          <button id="heldTraitClose" type="button" aria-label="특성 설명 닫기">×</button>
+          <button id="heldTraitClose" type="button" aria-label="특성 설명 닫기" data-en-label="Close trait details">×</button>
         </aside>
       </header>
       <div id="comboToast" aria-live="polite"></div>
-      <div class="hint" id="hint">
+      <div class="hint" id="hint" data-en="Pick a glowing tile right after the enemies move.">
         적 말이 움직인 직후, 빛나는 칸 하나를 선택하세요.
       </div>
       <div class="meter"><i id="meterFill"></i></div>
       <aside id="growthNotice" class="hidden" role="status" aria-live="polite"><small id="growthKind"></small><strong id="growthName"></strong><p id="growthCopy"></p></aside>
-      <div id="rewindControls" class="hidden" role="group" aria-label="사망 직전 장면 보기">
+      <div id="rewindControls" class="hidden" role="group" aria-label="사망 직전 장면 보기" data-en-label="Replay of your last moves">
         <div class="rewind-dock">
-          <button id="rewindPrev" class="rewind-step" aria-label="이전 장면"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
-          <div id="rewindDots" class="rewind-dots" role="radiogroup" aria-label="장면 선택"></div>
-          <button id="rewindNext" class="rewind-step" aria-label="다음 장면"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+          <button id="rewindPrev" class="rewind-step" aria-label="이전 장면" data-en-label="Previous scene"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+          <div id="rewindDots" class="rewind-dots" role="radiogroup" aria-label="장면 선택" data-en-label="Choose a scene"></div>
+          <button id="rewindNext" class="rewind-step" aria-label="다음 장면" data-en-label="Next scene"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
           <span class="rewind-divider" aria-hidden="true"></span>
-          <button id="rewindDone">결과 보기</button>
+          <button id="rewindDone" data-en="Results">결과 보기</button>
         </div>
-        <p class="rewind-caption"><span id="rewindLabel" aria-live="polite">장면 5 / 5</span><span class="rewind-keys"> · ← → 키로 이동</span></p>
+        <p class="rewind-caption"><span id="rewindLabel" aria-live="polite" data-en="Scene 5 / 5">장면 5 / 5</span><span class="rewind-keys" data-en=" · Use the ← → keys"> · ← → 키로 이동</span></p>
       </div>
       <div class="devbar hidden" id="devBar">
         <button id="devXp">[1] +XP</button
@@ -1206,30 +1211,31 @@
         ><button id="devPiece">[5] PIECE</button
         ><button id="devTrait">[6] TRAIT</button
         ><button id="devBoss">[7] BOSS</button>
-        <button id="devAuto">[8] AUTO OFF</button><button id="devMaster">[9] MASTER</button><button id="devEnemy">특성 적</button><button id="devTime">+5분 (0분)</button>
+        <button id="devAuto">[8] AUTO OFF</button><button id="devMaster">[9] MASTER</button><button id="devEnemy" data-en="TRAIT ENEMY">특성 적</button><button id="devTime" data-en="+5 min (0 min)">+5분 (0분)</button>
       </div>
       <div class="sound-control">
-        <button id="soundToggle" aria-label="게임 설정"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
-        <div id="soundPanel" class="sound-panel hidden" role="group" aria-label="게임 설정">
-          <strong>게임 설정</strong>
-          <div class="setting-row"><span>배경음악</span><select id="bgmSelect" aria-label="배경음악"><option value="">기본</option><option value="board">체스판</option><option value="rush">질주</option><option value="boss">보스전</option><option value="duo">둘이서</option><option value="climb">오르막</option></select></div>
-          <div class="sound-row"><span>음악</span><input id="bgmVolumeRange" aria-label="배경음악 음량" type="range" min="0" max="100" value="100" /><output id="bgmVolumeValue">100%</output></div>
-          <div class="sound-row"><span>효과음</span><input id="sfxVolumeRange" aria-label="효과음 음량" type="range" min="0" max="100" value="100" /><output id="sfxVolumeValue">100%</output></div>
-          <div class="setting-row"><span>화면 밖 적 표시</span><input id="offscreenIndicatorToggle" type="checkbox" checked aria-label="화면 밖 적 아이콘 표시" /></div>
-          <div class="setting-row"><span>적 이동 경로</span><input id="enemyTrailToggle" type="checkbox" checked aria-label="적 이동 경로 점선 표시" /></div>
-          <div class="setting-row"><span>화면 크기</span><select id="uiScaleSelect" aria-label="글씨와 화면 요소 크기"><option value="auto">AUTO</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div>
-          <button id="quitButton" class="hidden" type="button">메인 화면으로</button>
-          <div id="quitAsk" class="quit-ask hidden" role="alert"><p>지금 판을 끝낼까요? 점수는 기록되지 않습니다.</p><div><button id="quitCancel" type="button">계속하기</button><button id="quitConfirm" type="button">끝내기</button></div></div>
+        <button id="soundToggle" aria-label="게임 설정" data-en-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+        <div id="soundPanel" class="sound-panel hidden" role="group" aria-label="게임 설정" data-en-label="Settings">
+          <div data-en="&lt;strong&gt;Settings&lt;/strong&gt;"><strong>게임 설정</strong></div>
+          <div class="setting-row"><span>언어 · Language</span><select id="langSelect" aria-label="언어 · Language"><option value="ko">한국어</option><option value="en">English</option></select></div>
+          <div class="setting-row"><span data-en="Track">배경음악</span><select id="bgmSelect" aria-label="배경음악" data-en-label="Music track"><option value="" data-en="Default">기본</option><option value="board" data-en="Chessboard">체스판</option><option value="rush" data-en="Rush">질주</option><option value="boss" data-en="Boss fight">보스전</option><option value="duo" data-en="Duo">둘이서</option><option value="climb" data-en="Climb">오르막</option></select></div>
+          <div class="sound-row"><span data-en="Music">음악</span><input id="bgmVolumeRange" aria-label="배경음악 음량" data-en-label="Music volume" type="range" min="0" max="100" value="100" /><output id="bgmVolumeValue">100%</output></div>
+          <div class="sound-row"><span data-en="Effects">효과음</span><input id="sfxVolumeRange" aria-label="효과음 음량" data-en-label="Effects volume" type="range" min="0" max="100" value="100" /><output id="sfxVolumeValue">100%</output></div>
+          <div class="setting-row"><span data-en="Off-screen enemies"><span>화면 밖 적 표시</span></span><input id="offscreenIndicatorToggle" type="checkbox" checked aria-label="화면 밖 적 아이콘 표시" data-en-label="Show icons for off-screen enemies" /></div>
+          <div class="setting-row"><span data-en="Enemy paths"><span>적 이동 경로</span></span><input id="enemyTrailToggle" type="checkbox" checked aria-label="적 이동 경로 점선 표시" data-en-label="Show enemy paths as dotted lines" /></div>
+          <div class="setting-row"><span data-en="Display size"><span>화면 크기</span></span><select id="uiScaleSelect" aria-label="글씨와 화면 요소 크기" data-en-label="Size of text and controls"><option value="auto">AUTO</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div>
+          <button id="quitButton" class="hidden" type="button" data-en="Main Menu">메인 화면으로</button>
+          <div id="quitAsk" class="quit-ask hidden" role="alert"><p data-en="End this run? Your score won’t be recorded.">지금 판을 끝낼까요? 점수는 기록되지 않습니다.</p><div><button id="quitCancel" type="button" data-en="Keep Playing">계속하기</button><button id="quitConfirm" type="button" data-en="End Run">끝내기</button></div></div>
         </div>
       </div>
       <section class="overlay" id="startScreen">
-        <p class="build-version" id="buildVersion">BUILD <b>v0.21.41</b> · 2026.12.27</p>
+        <p class="build-version" id="buildVersion">BUILD <b>v0.22.0</b> · 2026.12.28</p>
         <div class="mode-toggles" id="modeToggles" hidden>
           <label class="dev-toggle start-dev"
             ><input id="devToggle" type="checkbox" />DEV</label
           ><button class="dev-toggle start-pre" id="preModeButton" type="button"><span class="mode-toggle-check" aria-hidden="true"></span>PRE</button>
         </div>
-        <nav class="start-menu" aria-label="시작 메뉴">
+        <nav class="start-menu" aria-label="시작 메뉴" data-en-label="Main menu">
           <h1 class="start-title">IT'S MY TURN…<br />CHECK!</h1>
           <button class="start-button" id="startButton">PLAY</button>
           <button id="coopButton">CO-OP ALPHA</button>
@@ -1241,45 +1247,45 @@
       <section class="overlay hidden" id="preModeScreen">
         <div class="panel pre-mode-panel">
           <p class="eyebrow">PRE MODE · EXPERIMENTAL</p>
-          <h2>렌더러를 선택하세요</h2>
+          <h2 data-en="Choose a renderer">렌더러를 선택하세요</h2>
           <div class="pre-mode-options">
-            <button class="pre-mode-choice legacy" id="preLegacyButton"><strong>LEGACY PIECES</strong><span>기존 PRE 모드입니다.<br />유니코드 체스 말을 사용합니다.</span></button>
-            <button class="pre-mode-choice" id="preOptimizedButton"><strong>OPTIMIZED RENDERER</strong><span>SVG 스프라이트·정지 배경 캐시·유휴 프레임 절약을 적용합니다.<br />특히 iPhone용 실험 모드입니다.</span></button>
+            <button class="pre-mode-choice legacy" id="preLegacyButton"><strong>LEGACY PIECES</strong><span data-en="The original PRE mode.&lt;br /&gt;Uses Unicode chess pieces.">기존 PRE 모드입니다.<br />유니코드 체스 말을 사용합니다.</span></button>
+            <button class="pre-mode-choice" id="preOptimizedButton"><strong>OPTIMIZED RENDERER</strong><span data-en="SVG sprites, a cached still background and fewer idle frames.&lt;br /&gt;An experimental mode, mainly for iPhone.">SVG 스프라이트·정지 배경 캐시·유휴 프레임 절약을 적용합니다.<br />특히 iPhone용 실험 모드입니다.</span></button>
           </div>
-          <div class="leaderboard-actions"><button class="secondary-button" id="preModeClose">취소</button></div>
+          <div class="leaderboard-actions"><button class="secondary-button" id="preModeClose" data-en="Cancel">취소</button></div>
         </div>
       </section>
       <section class="overlay hidden" id="pieceSelectScreen">
         <div class="panel piece-select-panel">
-          <h2>기물 선택</h2>
-          <p class="piece-select-note">고른 기물로 끝까지 싸웁니다. 약한 기물일수록 최종 점수 배율이 높습니다.</p>
+          <h2 data-en="Choose Your Piece">기물 선택</h2>
+          <p class="piece-select-note" data-en="You play the whole run as this piece. Weaker pieces earn a higher score multiplier.">고른 기물로 끝까지 싸웁니다. 약한 기물일수록 최종 점수 배율이 높습니다.</p>
           <div class="piece-select-list" id="pieceSelectList"></div>
-          <div class="leaderboard-actions"><button class="secondary-button" id="pieceSelectClose">취소</button></div>
+          <div class="leaderboard-actions"><button class="secondary-button" id="pieceSelectClose" data-en="Cancel">취소</button></div>
         </div>
       </section>
       <section class="overlay hidden" id="tutorialScreen">
         <div class="panel tutorial-panel">
           <div class="tutorial-head">
             <p class="tutorial-step" id="tutorialStep">01 / 07</p>
-            <button class="tutorial-close" id="tutorialSkip" aria-label="닫기" title="닫기">×</button>
+            <button class="tutorial-close" id="tutorialSkip" aria-label="닫기" data-en-label="Close" title="닫기" data-en-title="Close">×</button>
           </div>
-          <h2 id="tutorialTitle">이동과 공격</h2>
+          <h2 id="tutorialTitle" data-en="Move and attack">이동과 공격</h2>
           <p class="tutorial-copy" id="tutorialCopy"></p>
           <div class="tutorial-visual" id="tutorialVisual"></div>
           <div class="tutorial-actions">
-            <button class="tutorial-skip" id="tutorialPrev">이전</button>
-            <button id="tutorialNext">다음</button>
+            <button class="tutorial-skip" id="tutorialPrev" data-en="Back">이전</button>
+            <button id="tutorialNext" data-en="Next">다음</button>
           </div>
         </div>
       </section>
-      <section class="overlay hidden" id="traitCodexScreen" aria-label="특성 도감">
+      <section class="overlay hidden" id="traitCodexScreen" aria-label="특성 도감" data-en-label="Trait Codex">
         <div class="panel trait-codex-panel">
           <div class="leaderboard-head">
             <h2>TRAIT CODEX</h2>
-            <button class="leaderboard-close" id="traitCodexClose" aria-label="닫기" title="닫기">×</button>
+            <button class="leaderboard-close" id="traitCodexClose" aria-label="닫기" data-en-label="Close" title="닫기" data-en-title="Close">×</button>
           </div>
-                    <p class="trait-codex-note">특성은 6개까지 획득하며, 모두 채우면 레벨업마다 보유 특성을 강화합니다. 최대 Lv. 5 · 리롤은 게임당 2회. 공격 효과는 직접 처치 후 일반 적에게만 적용됩니다.</p>
-          <div id="traitLevelFilter" class="trait-level-tabs" role="radiogroup" aria-label="특성 레벨별 효과">
+                    <p class="trait-codex-note" data-en="You can hold 6 traits. With all 6 slots full, each level-up upgrades a trait you hold. Max Lv. 5 · 2 rerolls per run. Attack effects trigger on a direct kill and hit regular enemies only.">특성은 6개까지 획득하며, 모두 채우면 레벨업마다 보유 특성을 강화합니다. 최대 Lv. 5 · 리롤은 게임당 2회. 공격 효과는 직접 처치 후 일반 적에게만 적용됩니다.</p>
+          <div id="traitLevelFilter" class="trait-level-tabs" role="radiogroup" aria-label="특성 레벨별 효과" data-en-label="Effects by trait level">
             <button type="button" role="radio" data-level="1" aria-checked="true">LV.1</button><button type="button" role="radio" data-level="2" aria-checked="false">LV.2</button><button type="button" role="radio" data-level="3" aria-checked="false">LV.3</button><button type="button" role="radio" data-level="4" aria-checked="false">LV.4</button><button type="button" role="radio" data-level="5" aria-checked="false">LV.5</button>
           </div>
           <div class="trait-codex-list" id="traitCodexList"></div>
@@ -1288,78 +1294,78 @@
       <section class="overlay hidden" id="upgradeScreen">
         <div class="panel upgrade">
           <p class="eyebrow" id="upgradeEyebrow">PROMOTION AVAILABLE</p>
-          <h2 id="upgradeTitle">어떤 말이 될까요?</h2>
+          <h2 id="upgradeTitle" data-en="What will you become?">어떤 말이 될까요?</h2>
           <p class="coop-reward-note" id="coopRewardNote" hidden></p>
           <div class="choices">
             <div class="upgrade-option">
-              <button class="upgrade-choice" data-choice="0"><b>♞</b><strong>KNIGHT</strong><span>L자 이동</span><small class="choice-effect" hidden></small></button>
-              <button class="upgrade-info" data-choice="0" type="button" aria-label="특성 설명" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
+              <button class="upgrade-choice" data-choice="0"><b>♞</b><strong>KNIGHT</strong><span data-en="Moves in an L">L자 이동</span><small class="choice-effect" hidden></small></button>
+              <button class="upgrade-info" data-choice="0" type="button" aria-label="특성 설명" data-en-label="Trait details" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
             </div>
             <div class="upgrade-option">
-              <button class="upgrade-choice" data-choice="1"><b>♜</b><strong>ROOK</strong><span>직선 3칸 이동</span><small class="choice-effect" hidden></small></button>
-              <button class="upgrade-info" data-choice="1" type="button" aria-label="특성 설명" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
+              <button class="upgrade-choice" data-choice="1"><b>♜</b><strong>ROOK</strong><span data-en="3 tiles straight">직선 3칸 이동</span><small class="choice-effect" hidden></small></button>
+              <button class="upgrade-info" data-choice="1" type="button" aria-label="특성 설명" data-en-label="Trait details" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
             </div>
             <div class="upgrade-option">
-              <button class="upgrade-choice" data-choice="2"><b>♝</b><strong>BISHOP</strong><span>대각선 3칸 이동</span><small class="choice-effect" hidden></small></button>
-              <button class="upgrade-info" data-choice="2" type="button" aria-label="특성 설명" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
+              <button class="upgrade-choice" data-choice="2"><b>♝</b><strong>BISHOP</strong><span data-en="3 tiles diagonally">대각선 3칸 이동</span><small class="choice-effect" hidden></small></button>
+              <button class="upgrade-info" data-choice="2" type="button" aria-label="특성 설명" data-en-label="Trait details" aria-expanded="false" aria-controls="upgradeDetail" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg></button>
             </div>
           </div>
           <div class="upgrade-detail hidden" id="upgradeDetail" aria-live="polite"><strong id="upgradeDetailName"></strong><p id="upgradeDetailCopy"></p></div>
-          <button id="traitReroll" type="button" hidden>리롤 · 2 / 2</button>
+          <button id="traitReroll" type="button" hidden data-en="Reroll · 2 / 2">리롤 · 2 / 2</button>
         </div>
       </section>
       <section class="overlay hidden" id="riskScreen" role="dialog" aria-modal="true" aria-labelledby="riskTitle" aria-describedby="riskCost riskReward">
         <div class="panel">
-          <h2 id="riskTitle">위험한 계약</h2>
-          <p class="risk-cost" id="riskCost">10턴간 특성 보유 적 등장 확률 ×2</p>
-          <p class="risk-reward" id="riskReward">해당 기간 등장한 적 처치 시 XP ×2 · 점수 ×1.5</p>
+          <h2 id="riskTitle" data-en="Risky Contract">위험한 계약</h2>
+          <p class="risk-cost" id="riskCost" data-en="Trait enemy chance ×2 for 10 turns">10턴간 특성 보유 적 등장 확률 ×2</p>
+          <p class="risk-reward" id="riskReward" data-en="Enemies that appear during the contract give XP ×2 · Score ×1.5">해당 기간 등장한 적 처치 시 XP ×2 · 점수 ×1.5</p>
           <p class="risk-votes" id="riskVotes" hidden></p>
           <div class="risk-options">
-            <button id="riskAccept">수락</button>
-            <button id="riskDecline">넘기기</button>
+            <button id="riskAccept" data-en="Accept">수락</button>
+            <button id="riskDecline" data-en="Skip">넘기기</button>
           </div>
         </div>
       </section>
       <section class="overlay hidden" id="devPickScreen">
         <div class="panel upgrade dev-pick">
           <p class="eyebrow">DEV MODE · DIRECT SELECT</p>
-          <h2 id="devPickTitle">기물을 선택하세요</h2>
+          <h2 id="devPickTitle" data-en="Choose a piece">기물을 선택하세요</h2>
           <div class="dev-options" id="devPickOptions"></div>
-          <button class="dev-close" id="devPickClose">닫기</button>
+          <button class="dev-close" id="devPickClose" data-en="Close">닫기</button>
         </div>
       </section>
       <section class="overlay hidden" id="devPasswordScreen">
         <div class="panel intro dev-password">
           <p class="eyebrow">DEV MODE · RESTRICTED</p>
-          <h2>개발자 인증</h2>
-          <p>테스트 도구를 사용하려면 비밀번호를 입력하세요.</p>
-          <input id="devPasswordInput" type="password" inputmode="numeric" autocomplete="off" maxlength="32" aria-label="개발자 모드 비밀번호" />
+          <h2 data-en="Developer Access">개발자 인증</h2>
+          <p data-en="Enter the password to use the test tools.">테스트 도구를 사용하려면 비밀번호를 입력하세요.</p>
+          <input id="devPasswordInput" type="password" inputmode="numeric" autocomplete="off" maxlength="32" aria-label="개발자 모드 비밀번호" data-en-label="Developer mode password" />
           <p class="dev-password-status" id="devPasswordStatus"></p>
           <div class="leaderboard-actions">
-            <button class="secondary-button" id="devPasswordCancel">취소</button>
-            <button id="devPasswordSubmit">인증</button>
+            <button class="secondary-button" id="devPasswordCancel" data-en="Cancel">취소</button>
+            <button id="devPasswordSubmit" data-en="Unlock">인증</button>
           </div>
         </div>
       </section>
       <section class="overlay hidden" id="gameOverScreen">
         <div class="panel intro">
           <p class="run-end">CHECKMATE</p>
-          <h2 class="result-score" id="resultScore">0점</h2>
+          <h2 class="result-score" id="resultScore" data-en="0 pts">0점</h2>
           <p class="result-text" id="resultText"></p>
-          <p class="score-rank muted" id="resultRank">현재 점수의 순위를 계산하는 중…</p>
-          <button class="secondary-button rank-retry hidden" id="rankRetry">순위 다시 불러오기</button>
+          <p class="score-rank muted" id="resultRank" data-en="Checking your rank…">현재 점수의 순위를 계산하는 중…</p>
+          <button class="secondary-button rank-retry hidden" id="rankRetry" data-en="Retry Rank Check">순위 다시 불러오기</button>
           <div class="score-submit hidden" id="scoreSubmit">
-            <h3 id="scoreSubmitTitle">TOP 10 달성!</h3>
-            <p id="scoreSubmitIntro">이 기록을 남기고 한 줄 소감을 적어주세요.</p>
-            <input id="scoreName" maxlength="16" placeholder="이름 또는 닉네임 (최대 16자)" autocomplete="nickname" />
-            <textarea id="scoreMessage" maxlength="120" placeholder="한 줄 소감 (선택, 최대 120자)"></textarea>
-            <button id="submitScoreButton">랭킹에 기록</button>
+            <h3 id="scoreSubmitTitle" data-en="You made the TOP 10!">TOP 10 달성!</h3>
+            <p id="scoreSubmitIntro" data-en="Save this score and leave a short message.">이 기록을 남기고 한 줄 소감을 적어주세요.</p>
+            <input id="scoreName" maxlength="16" placeholder="이름 또는 닉네임 (최대 16자)" data-en-placeholder="Name or nickname (up to 16 characters)" autocomplete="nickname" />
+            <textarea id="scoreMessage" maxlength="120" placeholder="한 줄 소감 (선택, 최대 120자)" data-en-placeholder="Short message (optional, up to 120 characters)"></textarea>
+            <button id="submitScoreButton" data-en="Submit Score">랭킹에 기록</button>
           </div>
           <p class="score-status" id="scoreStatus"></p>
           <div class="leaderboard-actions">
-            <button class="secondary-button" id="mainMenuButton">메인 화면</button>
+            <button class="secondary-button" id="mainMenuButton" data-en="Main Menu">메인 화면</button>
             <button class="secondary-button" id="gameOverRanking">GLOBAL RANKING</button>
-            <button id="restartButton">다시 도전</button>
+            <button id="restartButton" data-en="Try Again">다시 도전</button>
           </div>
         </div>
       </section>
@@ -1367,22 +1373,23 @@
         <div class="panel leaderboard-panel">
           <div class="leaderboard-head">
             <h2>GLOBAL RANKING</h2>
-            <button class="leaderboard-close" id="rankingClose" aria-label="닫기" title="닫기">×</button>
+            <button class="leaderboard-close" id="rankingClose" aria-label="닫기" data-en-label="Close" title="닫기" data-en-title="Close">×</button>
           </div>
-          <div class="leaderboard-tabs" id="rankingTabs" role="tablist" aria-label="랭킹 종류"></div>
+          <div class="leaderboard-tabs" id="rankingTabs" role="tablist" aria-label="랭킹 종류" data-en-label="Ranking boards"></div>
           <div class="leaderboard-sheet" role="tabpanel">
             <div class="leaderboard-list" id="leaderboardList"></div>
-            <div class="leaderboard-pagination" aria-label="랭킹 페이지 탐색">
-              <button class="secondary-button" id="rankingPrev" disabled>← 이전</button>
+            <div class="leaderboard-pagination" aria-label="랭킹 페이지 탐색" data-en-label="Ranking pages">
+              <button class="secondary-button" id="rankingPrev" disabled data-en="← Prev">← 이전</button>
               <span id="rankingPage">1 / 1</span>
-              <button class="secondary-button" id="rankingNext" disabled>다음 →</button>
+              <button class="secondary-button" id="rankingNext" disabled data-en="Next →">다음 →</button>
             </div>
           </div>
         </div>
       </section>
     </main>
-    <script src="traits.js?v=v0.21.33"></script>
-    <script src="enemy-traits.js?v=v0.15.2"></script>
+    <script>I18n.apply();</script>
+    <script src="traits.js?v=v0.22.0"></script>
+    <script src="enemy-traits.js?v=v0.22.0"></script>
     <script src="enemy-trait-icons.js?v=v0.21.39"></script>
     <script src="piece-art.js?v=v0.21.39"></script>
     <style>
@@ -1393,7 +1400,7 @@
       .coop-embedded .overlay { background:rgba(7,9,24,.6); }
       .coop-replay .hud { display:none !important; }
     </style>
-    <script src="coop-runtime.js?v=v0.21.38"></script>
-    <script src="game.js?v=v0.21.41"></script>
+    <script src="coop-runtime.js?v=v0.22.0"></script>
+    <script src="game.js?v=v0.22.0"></script>
   </body>
 </html>

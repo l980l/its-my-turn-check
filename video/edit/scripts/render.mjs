@@ -5,7 +5,7 @@ import path from "node:path";
 import { renderMedia, selectComposition } from "@remotion/renderer";
 import { execFileSync } from "node:child_process";
 import { level, mux } from "./level.mjs";
-import { build, DIR, EDIT, filmed, options, plans, time } from "./lib.mjs";
+import { build, DIR, EDIT, filmed, LANG, options, plans, time } from "./lib.mjs";
 
 const { named, rest: [id] } = options(), { films, clips, missing } = await plans(), film = films[id];
 if (!film) throw new Error("Features 또는 Trailer를 적어 주세요");
@@ -13,7 +13,8 @@ const chapter = film.scenes.filter((s) => s.chapter === named.chapter); if (name
 const from = chapter.length ? chapter[0].from : Math.round(Number(named.from || 0) * 60), to = Math.min(film.total, chapter.length ? chapter.at(-1).from + chapter.at(-1).dur : Math.round(Number(named.to || film.total / 60) * 60)), whole = from === 0 && to === film.total;
 const lost = missing.filter((m) => film.ids.includes(m.shot.id));
 if (lost.length) console.log(`빠진 클립 ${lost.length}개는 자리 표시로 나와요: ${lost.map((m) => m.shot.id).join(", ")}`);
-const output = path.resolve(named.out || (whole ? path.join(DIR, `its-my-turn-check-${id.toLowerCase()}.mp4`) : path.join(EDIT, `out/${id.toLowerCase()}-${from}-${to}.mp4`)));
+const name = id.toLowerCase() + (LANG === "en" ? "-en" : "");
+const output = path.resolve(named.out || (whole ? path.join(DIR, `its-my-turn-check-${name}.mp4`) : path.join(EDIT, `out/${name}-${from}-${to}.mp4`)));
 mkdirSync(path.dirname(output), { recursive: true });
 const video = output.replace(/\.mp4$/, ".video.mp4"), sound = output.replace(/\.mp4$/, ".sound.wav"), serveUrl = await build(), composition = await selectComposition({ serveUrl, id, inputProps: filmed(clips), logLevel: "error" }), began = Date.now(); let shown = 0;
 if (composition.durationInFrames !== film.total) throw new Error("clips changed while starting: run it again");

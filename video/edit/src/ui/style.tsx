@@ -1,17 +1,20 @@
-import React from "react";
+import React, { createContext, useContext } from "react";
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import bungee from "../../../../assets/fonts/Bungee-Regular.ttf";
 import gowun from "../../../../assets/fonts/GowunBatang-Regular.ttf";
+import type { Lang } from "../core/en.ts";
 import { C } from "../core/film.ts";
 import { OFFSETS, PIECES } from "./pieces.ts";
 
 export const DISPLAY = "'Film Bungee', 'Film Gowun', sans-serif", BODY = "'Film Gowun', serif";
 export const fontsReady = typeof document === "undefined" ? Promise.resolve() : Promise.all([["Film Bungee", bungee], ["Film Gowun", gowun]].map(async ([name, url]) => { const face = new FontFace(name, `url(${url})`); await face.load(); document.fonts.add(face); })).then(() => undefined);
 
-const latin = (t: string) => /^[\x20-\x7e’…−×]+$/.test(t);
-/** Gowun Batang has one thin weight, so large text gets a stroke to hold up over video. */
-export const Text: React.FC<{ size: number; color?: string; glow?: string; stroke?: number; style?: React.CSSProperties; children: string }> = ({ size, color = C.white, glow, stroke, style, children }) => {
-  const display = latin(children);
+export const Language = createContext<Lang>("ko"), useLang = () => useContext(Language);
+export const latin = (t: string) => /^[\n\x20-\x7e’…−×]+$/.test(t);
+/** Gowun Batang has one thin weight, so large text gets a stroke to hold up over video.
+ * Bungee has capitals only, so English sentences ask for the Korean face with `plain`. */
+export const Text: React.FC<{ size: number; color?: string; glow?: string; stroke?: number; plain?: boolean; style?: React.CSSProperties; children: string }> = ({ size, color = C.white, glow, stroke, plain, style, children }) => {
+  const display = latin(children) && !plain;
   return <div style={{ fontFamily: display ? DISPLAY : BODY, fontSize: size, lineHeight: display ? 1.02 : 1.22, color, letterSpacing: display ? 0 : "-0.02em", WebkitTextStroke: display ? undefined : `${stroke ?? size * 0.026}px ${color}`, paintOrder: "stroke fill", wordBreak: "keep-all", textShadow: glow ? `0 0 ${size * 0.35}px ${glow}` : undefined, ...style }}>{children}</div>;
 };
 export const useIn = (delay = 0, frames = 14) => { const f = useCurrentFrame(); return interpolate(f - delay, [0, frames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.16, 1, 0.3, 1) }); };

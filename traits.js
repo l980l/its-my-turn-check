@@ -4,36 +4,37 @@
   root.TraitSystem = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
+  const { T } = globalThis.I18n || require("./i18n.js");
 
   const SLOT_LIMIT = 6;
   const MAX_LEVEL = 5;
 
   const MASTERIES = Object.freeze({
-    shockwave: { name:"초신성", requiredXp:110, desc:"보조 타격이 강해지고 주변을 더 넓게 휩쓸어냅니다." },
-    diagonalBurst: { name:"빛의 창", requiredXp:110, desc:"대각선 파동이 강해지고 더 먼 칸까지 닿습니다." },
-    longStride: { name:"거인의 보폭", requiredXp:180, desc:"기본 사거리와 왕의 걸음이 한 단계 더 확장됩니다." },
-    royalStep: { name:"제왕의 행진", requiredXp:180, desc:"왕의 걸음과 기본 사거리가 한 단계 더 확장됩니다." },
-    magnet: { name:"극성 폭풍", requiredXp:110, desc:"약한 적을 끌어당기는 충격이 더 강해집니다." },
-    chainSpark: { name:"전장의 통찰", requiredXp:100, desc:"직접 처치 2회마다 XP 3을 얻습니다." },
-    echoBlade: { name:"메아리 칼날", requiredXp:110, desc:"전방 검격이 강해지고 더 먼 칸까지 닿습니다." },
-    fork: { name:"기사의 심판", requiredXp:110, desc:"나이트 착지점에 강한 연쇄 타격을 남깁니다." },
-    crossCheck: { name:"십자 심판", requiredXp:110, desc:"직선 판정이 강해지고 더 먼 칸까지 닿습니다." },
-    slipstream: { name:"무영보", requiredXp:48, desc:"탈출 재사용 대기시간이 2턴으로 줄어듭니다." },
-    astralCrown: { name:"궤도 폭격", requiredXp:110, desc:"외곽 고리가 3피해의 광역 타격으로 진화합니다." },
-    echoMonarch: { name:"폭풍의 칼날", requiredXp:110, desc:"전방 부채꼴이 강해지고 넓어집니다." },
-    circuitSovereign: { name:"교차 섬멸", requiredXp:110, desc:"교차 포크가 3피해의 광역 타격으로 진화합니다." },
+    shockwave: { name:T("초신성", "Supernova"), requiredXp:110, desc:T("보조 타격이 강해지고 주변을 더 넓게 휩쓸어냅니다.", "The strike hits harder and reaches further around you.") },
+    diagonalBurst: { name:T("빛의 창", "Spear of Light"), requiredXp:110, desc:T("대각선 파동이 강해지고 더 먼 칸까지 닿습니다.", "The diagonal burst hits harder and reaches further.") },
+    longStride: { name:T("거인의 보폭", "Giant’s Stride"), requiredXp:180, desc:T("기본 사거리가 한 칸 더 늘어납니다.", "Base range grows one more step.") },
+    royalStep: { name:T("제왕의 행진", "Emperor’s March"), requiredXp:180, desc:T("상하좌우 이동 거리가 한 칸 더 늘어납니다.", "Orthogonal range grows one more step.") },
+    magnet: { name:T("극성 폭풍", "Polar Storm"), requiredXp:110, desc:T("충격이 강해지고 더 넓은 범위의 약한 적을 더 많이 때립니다.", "The shock hits harder, reaches further and hits more weak enemies.") },
+    chainSpark: { name:T("전장의 통찰", "Battle Wisdom"), requiredXp:100, desc:T("직접 처치 2회마다 XP 3을 얻습니다.", "Gain 3 XP every 2 direct kills.") },
+    echoBlade: { name:T("메아리 칼날", "Resounding Edge"), requiredXp:110, desc:T("전방 검격이 강해지고 더 많은 적을 때립니다.", "The forward slash hits harder and hits more enemies.") },
+    fork: { name:T("기사의 심판", "Knight’s Judgement"), requiredXp:110, desc:T("나이트 착지점에 강한 연쇄 타격을 남깁니다.", "Strikes a knight’s move away hit harder and hit more enemies.") },
+    crossCheck: { name:T("십자 심판", "Cross Judgement"), requiredXp:110, desc:T("직선 판정이 강해지고 더 먼 칸까지 닿습니다.", "The cross strike hits harder and reaches further.") },
+    slipstream: { name:T("무영보", "Shadowless Step"), requiredXp:48, desc:T("탈출 재사용 대기시간이 2턴으로 줄어듭니다.", "The escape cooldown drops to 2 turns.") },
+    astralCrown: { name:T("궤도 폭격", "Orbital Strike"), requiredXp:110, desc:T("외곽 고리가 3피해의 광역 타격으로 진화합니다.", "The outer ring becomes a 3-damage area strike.") },
+    echoMonarch: { name:T("폭풍의 칼날", "Storm Blade"), requiredXp:110, desc:T("전방 부채꼴이 강해지고 넓어집니다.", "The forward fan hits harder and reaches further.") },
+    circuitSovereign: { name:T("교차 섬멸", "Annihilation"), requiredXp:110, desc:T("교차 포크가 3피해의 광역 타격으로 진화합니다.", "The crossfire becomes a 3-damage area strike.") },
     // Two-player traits master from Lv. 3: one shared six-slot set rarely reaches Lv. 5.
     // Their mastery XP counts what the trait itself did: kills for strikes,
     // held enemies for pin, saves for guard, uses for swaps.
-    tether: { name:"사슬 번개", level:3, requiredXp:40, desc:"연결선이 더 길어지고 더 많은 적에게 2피해를 줍니다." },
-    resonance: { name:"공명 폭발", level:3, requiredXp:40, desc:"동료 주변 파동이 넓어지고 2피해를 줍니다." },
-    pincer: { name:"포위 섬멸", level:3, requiredXp:40, desc:"협공 범위가 넓어지고 2피해를 줍니다." },
-    rally: { name:"전군 집결", level:3, requiredXp:60, desc:"더 먼 동료에게서도 힘을 얻고 사거리가 1 더 늘어납니다." },
-    join: { name:"순간 합류", level:3, requiredXp:6, desc:"합류 재사용 대기가 1턴으로 줄어듭니다." },
-    pin: { name:"결박", level:3, requiredXp:75, desc:"더 먼 거리에서 핀을 걸고, 줄 양옆에 붙은 적도 묶습니다." },
-    guard: { name:"불굴의 수호", level:3, requiredXp:2, desc:"더 먼 동료도 지키고 재사용 대기가 3턴으로 줄어듭니다." },
-    castling: { name:"왕의 교대", level:3, requiredXp:5, desc:"캐슬링 재사용 대기가 3턴으로 줄어듭니다." },
-    relay: { name:"질주 계주", level:3, requiredXp:30, desc:"동료의 강화 이동이 더 길고 강해집니다." },
+    tether: { name:T("사슬 번개", "Chain Lightning"), level:3, requiredXp:40, desc:T("연결선이 더 길어지고 더 많은 적에게 2피해를 줍니다.", "The tether grows longer and deals 2 damage to more enemies.") },
+    resonance: { name:T("공명 폭발", "Resonant Blast"), level:3, requiredXp:40, desc:T("동료 주변 파동이 넓어지고 2피해를 줍니다.", "The wave around your partner grows wider and deals 2 damage.") },
+    pincer: { name:T("포위 섬멸", "Total Encirclement"), level:3, requiredXp:40, desc:T("협공 범위가 넓어지고 2피해를 줍니다.", "The pincer area grows wider and deals 2 damage.") },
+    rally: { name:T("전군 집결", "Full Muster"), level:3, requiredXp:60, desc:T("더 먼 동료에게서도 힘을 얻고 사거리가 1 더 늘어납니다.", "Works with your partner further away and adds 1 more range.") },
+    join: { name:T("순간 합류", "Instant Join"), level:3, requiredXp:6, desc:T("합류 재사용 대기가 1턴으로 줄어듭니다.", "The Join cooldown drops to 1 turn.") },
+    pin: { name:T("결박", "Shackle"), level:3, requiredXp:75, desc:T("더 먼 거리에서 핀을 걸고, 줄 양옆에 붙은 적도 묶습니다.", "Pins from further away and also holds enemies right beside the line.") },
+    guard: { name:T("불굴의 수호", "Unbreakable Guard"), level:3, requiredXp:2, desc:T("더 먼 동료도 지키고 재사용 대기가 3턴으로 줄어듭니다.", "Protects from further away, and the cooldown drops to 3 turns.") },
+    castling: { name:T("왕의 교대", "King’s Exchange"), level:3, requiredXp:5, desc:T("캐슬링 재사용 대기가 3턴으로 줄어듭니다.", "The Castling cooldown drops to 3 turns.") },
+    relay: { name:T("질주 계주", "Sprint Relay"), level:3, requiredXp:30, desc:T("동료의 강화 이동이 더 길고 강해집니다.", "Your partner’s range boost gets stronger and lasts longer.") },
   });
   // What mastery does to each two-player rule.
   const COOP_MASTERY = Object.freeze({
@@ -48,50 +49,64 @@
     relay: (rule) => ({ ...rule, boost:rule.boost + 1, moves:rule.moves + 2 }),
   });
   const SYNERGIES = Object.freeze([
-    Object.freeze({ id:"prismaticImpact", name:"무지개 충격", recipe:Object.freeze(["shockwave", "diagonalBurst"]), desc:"긴 이동 뒤 십자 파동", color:"#d66efd", fx:"cross", rule:Object.freeze({ shape:"cross", range:2, maxTargets:3, cooldown:3, minDistance:2 }) }),
-    Object.freeze({ id:"forkedEcho", name:"갈라진 잔향", recipe:Object.freeze(["echoBlade", "fork"]), desc:"전방 부채꼴 잔향", color:"#67e8f9", fx:"echo", rule:Object.freeze({ shape:"fan", range:2, maxTargets:2, cooldown:2 }) }),
-    Object.freeze({ id:"arcCircuit", name:"연쇄 방전", recipe:Object.freeze(["magnet", "chainSpark"]), desc:"주변 연쇄 충격", color:"#facc15", fx:"magnet", rule:Object.freeze({ shape:"adjacent", range:2, maxTargets:2, cooldown:3 }) }),
-    Object.freeze({ id:"royalVector", name:"왕의 진군", recipe:Object.freeze(["longStride", "royalStep"]), desc:"기본 사거리 +1", color:"#86efac", movement:Object.freeze({ stride:1 }) }),
-    Object.freeze({ id:"eclipse", name:"일식", recipe:Object.freeze(["astralCrown", "echoMonarch"]), desc:"넓어진 외곽 고리", color:"#818cf8", fx:"shockwave", rule:Object.freeze({ shape:"ring", range:3, maxTargets:4, cooldown:4 }) }),
+    Object.freeze({ id:"prismaticImpact", name:T("무지개 충격", "Prismatic Impact"), recipe:Object.freeze(["shockwave", "diagonalBurst"]), desc:T("긴 이동 뒤 십자 파동", "Kills after a long move send out a cross-shaped wave"), color:"#d66efd", fx:"cross", rule:Object.freeze({ shape:"cross", range:2, maxTargets:3, cooldown:3, minDistance:2 }) }),
+    Object.freeze({ id:"forkedEcho", name:T("갈라진 잔향", "Forked Echo"), recipe:Object.freeze(["echoBlade", "fork"]), desc:T("전방 부채꼴 잔향", "Kills send an echo in a fan ahead"), color:"#67e8f9", fx:"echo", rule:Object.freeze({ shape:"fan", range:2, maxTargets:2, cooldown:2 }) }),
+    Object.freeze({ id:"arcCircuit", name:T("연쇄 방전", "Arc Circuit"), recipe:Object.freeze(["magnet", "chainSpark"]), desc:T("주변 연쇄 충격", "Kills chain a shock to nearby enemies"), color:"#facc15", fx:"magnet", rule:Object.freeze({ shape:"adjacent", range:2, maxTargets:2, cooldown:3 }) }),
+    Object.freeze({ id:"royalVector", name:T("왕의 진군", "Royal Advance"), recipe:Object.freeze(["longStride", "royalStep"]), desc:T("기본 사거리 +1", "Base range +1"), color:"#86efac", movement:Object.freeze({ stride:1 }) }),
+    Object.freeze({ id:"eclipse", name:T("일식", "Eclipse"), recipe:Object.freeze(["astralCrown", "echoMonarch"]), desc:T("넓어진 외곽 고리", "Kills hit a wider outer ring"), color:"#818cf8", fx:"shockwave", rule:Object.freeze({ shape:"ring", range:3, maxTargets:4, cooldown:4 }) }),
     // Two-player synergies have no solo rule; coopRule, coopStrikes and the co-op runtime apply them.
-    Object.freeze({ id:"chainPrison", name:"사슬 감옥", recipe:Object.freeze(["tether", "pin"]), desc:"핀 거리가 연결선 거리만큼 늘고, 직접 처치 시 핀에 묶인 적 최대 4기에게 2피해", color:"#fca5a5" }),
-    Object.freeze({ id:"encircle", name:"포위망", recipe:Object.freeze(["pincer", "resonance"]), desc:"직접 처치 시 나와 동료 양쪽에서 2칸 안에 있는 적 최대 4기에게 2피해", color:"#fb923c" }),
-    Object.freeze({ id:"warHorn", name:"진군 나팔", recipe:Object.freeze(["rally", "relay"]), desc:"집결 거리 2배 · 릴레이 사거리 +1", color:"#bef264" }),
-    Object.freeze({ id:"ironShift", name:"철벽 교대", recipe:Object.freeze(["guard", "castling"]), desc:"수호 거리 +2 · 수호가 발동하면 캐슬링을 바로 다시 쓸 수 있음", color:"#93c5fd" }),
-    Object.freeze({ id:"escortJoin", name:"호위 합류", recipe:Object.freeze(["join", "guard"]), desc:"합류 재사용 대기 −1 · 합류하면 수호를 바로 다시 쓸 수 있음", color:"#c4b5fd" }),
+    Object.freeze({ id:"chainPrison", name:T("사슬 감옥", "Chain Prison"), recipe:Object.freeze(["tether", "pin"]), desc:T("핀 거리가 연결선 거리만큼 늘고, 직접 처치 시 핀에 묶인 적 최대 4기에게 2피해", "Pin reaches as far as Tether, and direct kills deal 2 damage to up to 4 pinned enemies"), color:"#fca5a5" }),
+    Object.freeze({ id:"encircle", name:T("포위망", "Encirclement"), recipe:Object.freeze(["pincer", "resonance"]), desc:T("직접 처치 시 나와 동료 양쪽에서 2칸 안에 있는 적 최대 4기에게 2피해", "Direct kills deal 2 damage to up to 4 regular enemies within 2 tiles of both you and your partner"), color:"#fb923c" }),
+    Object.freeze({ id:"warHorn", name:T("진군 나팔", "War Horn"), recipe:Object.freeze(["rally", "relay"]), desc:T("집결 거리 2배 · 릴레이 사거리 +1", "Rally distance ×2 · Relay range +1"), color:"#bef264" }),
+    Object.freeze({ id:"ironShift", name:T("철벽 교대", "Iron Shift"), recipe:Object.freeze(["guard", "castling"]), desc:T("수호 거리 +2 · 수호가 발동하면 캐슬링을 바로 다시 쓸 수 있음", "Guard distance +2 · When Guard triggers, Castling is ready again"), color:"#93c5fd" }),
+    Object.freeze({ id:"escortJoin", name:T("호위 합류", "Escort"), recipe:Object.freeze(["join", "guard"]), desc:T("합류 재사용 대기 −1 · 합류하면 수호를 바로 다시 쓸 수 있음", "Join cooldown −1 turn · After you Join, Guard is ready again"), color:"#c4b5fd" }),
   ]);
 
   // Four utility traits and nine attack patterns. Sparse attack upgrades alternate
   // target capacity and reach; utility upgrades change XP cadence, escape cooldown, or movement.
   const DEFINITIONS = [
-    ["shockwave", "✦", "충격파", "attack", { shape:"adjacent", range:1, targets:1, minDistance:2, fx:"shockwave" }],
-    ["diagonalBurst", "✧", "대각 파동", "attack", { shape:"diagonal", range:[1,1,2,2,2], targets:[1,2,2,3,4], fx:"echo" }],
-    ["longStride", "↔", "큰 걸음", "movement", { stride:[1,1,2,2,2], royal:[0,1,1,2,3] }],
-    ["royalStep", "♚", "왕의 걸음", "movement", { stride:[0,1,1,2,2], royal:[1,1,2,2,3] }],
-    ["magnet", "✹", "자력 충격", "attack", { shape:"adjacent", range:1, targets:1, weakest:true, fx:"magnet" }],
-    ["chainSpark", "⚡", "연쇄의 깨달음", "xp", { every:[8,6,5,4,3], xp:1 }],
-    ["echoBlade", "➤", "잔향검", "attack", { shape:"forward", range:[2,2,3,3,4], targets:[1,2,2,3,3], fx:"echo" }],
-    ["fork", "♞", "기사의 일격", "attack", { shape:"fork", range:2, targets:1, fx:"fork" }],
-    ["crossCheck", "✚", "십자 타격", "attack", { shape:"cross", range:[1,1,2,2,2], targets:[1,2,2,3,4], fx:"cross" }],
-    ["slipstream", "〰", "바람걸음", "escape", { cooldown:[8,7,6,5,4] }],
-    ["astralCrown", "✺", "고리 타격", "attack", { shape:"ring", range:2, targets:1, minChain:3, cooldown:2, fx:"shockwave" }],
-    ["echoMonarch", "✺", "부채날", "attack", { shape:"fan", range:3, targets:1, cooldown:1, fx:"echo" }],
-    ["circuitSovereign", "✺", "교차 타격", "attack", { shape:"forkCross", range:2, targets:1, minChain:2, cooldown:1, fx:"fork" }],
+    ["shockwave", "✦", T("충격파", "Shockwave"), "attack", { shape:"adjacent", range:1, targets:1, minDistance:2, fx:"shockwave" }],
+    ["diagonalBurst", "✧", T("대각 파동", "Diagonal Burst"), "attack", { shape:"diagonal", range:[1,1,2,2,2], targets:[1,2,2,3,4], fx:"echo" }],
+    ["longStride", "↔", T("큰 걸음", "Long Stride"), "movement", { stride:[1,1,2,2,2], royal:[0,1,1,2,3] }],
+    ["royalStep", "♚", T("왕의 걸음", "Royal Step"), "movement", { stride:[0,1,1,2,2], royal:[1,1,2,2,3] }],
+    ["magnet", "✹", T("자력 충격", "Magnet Shock"), "attack", { shape:"adjacent", range:1, targets:1, weakest:true, fx:"magnet" }],
+    ["chainSpark", "⚡", T("연쇄의 깨달음", "Chain Insight"), "xp", { every:[8,6,5,4,3], xp:1 }],
+    ["echoBlade", "➤", T("잔향검", "Echo Blade"), "attack", { shape:"forward", range:[2,2,3,3,4], targets:[1,2,2,3,3], fx:"echo" }],
+    ["fork", "♞", T("기사의 일격", "Knight’s Strike"), "attack", { shape:"fork", range:2, targets:1, fx:"fork" }],
+    ["crossCheck", "✚", T("십자 타격", "Cross Strike"), "attack", { shape:"cross", range:[1,1,2,2,2], targets:[1,2,2,3,4], fx:"cross" }],
+    ["slipstream", "〰", T("바람걸음", "Slipstream"), "escape", { cooldown:[8,7,6,5,4] }],
+    ["astralCrown", "✺", T("고리 타격", "Ring Strike"), "attack", { shape:"ring", range:2, targets:1, minChain:3, cooldown:2, fx:"shockwave" }],
+    ["echoMonarch", "✺", T("부채날", "Fan Blade"), "attack", { shape:"fan", range:3, targets:1, cooldown:1, fx:"echo" }],
+    ["circuitSovereign", "✺", T("교차 타격", "Crossfire"), "attack", { shape:"forkCross", range:2, targets:1, minChain:2, cooldown:1, fx:"fork" }],
   ];
   // Two-player traits replace the solo catalog in co-op. Every one needs the ally:
   // its position, its turn, or its presence nearby. Values are per level.
   const COOP_DEFINITIONS = [
-    ["tether", "⟷", "연결선", "coop", { coop:"tether", reach:[5,6,7,8,9], targets:[2,2,3,3,4] }],
-    ["resonance", "◎", "공명 파동", "coop", { coop:"resonance", range:[1,2,2,2,3], targets:[2,2,3,4,5] }],
-    ["pincer", "⚔", "협공 일격", "coop", { coop:"pincer", reach:[4,4,5,5,6], range:[1,1,2,2,2], targets:[1,2,2,3,4] }],
-    ["rally", "⇶", "집결", "coop", { coop:"rally", reach:[4,5,6,8,10], bonus:[1,1,2,2,2] }],
-    ["join", "⤳", "합류", "coop", { coop:"join", cooldown:[6,5,4,3,2] }],
-    ["pin", "⊗", "핀", "coop", { coop:"pin", reach:[3,4,5,6,8] }],
-    ["guard", "⛨", "수호", "coop", { coop:"guard", reach:[2,2,3,3,4], cooldown:[12,10,9,8,6] }],
-    ["castling", "⇄", "캐슬링", "coop", { coop:"castling", cooldown:[10,9,8,7,6] }],
-    ["relay", "➶", "릴레이", "coop", { coop:"relay", boost:[1,1,2,2,2], moves:[1,2,2,3,4] }],
+    ["tether", "⟷", T("연결선", "Tether"), "coop", { coop:"tether", reach:[5,6,7,8,9], targets:[2,2,3,3,4] }],
+    ["resonance", "◎", T("공명 파동", "Resonance"), "coop", { coop:"resonance", range:[1,2,2,2,3], targets:[2,2,3,4,5] }],
+    ["pincer", "⚔", T("협공 일격", "Pincer"), "coop", { coop:"pincer", reach:[4,4,5,5,6], range:[1,1,2,2,2], targets:[1,2,2,3,4] }],
+    ["rally", "⇶", T("집결", "Rally"), "coop", { coop:"rally", reach:[4,5,6,8,10], bonus:[1,1,2,2,2] }],
+    ["join", "⤳", T("합류", "Join"), "coop", { coop:"join", cooldown:[6,5,4,3,2] }],
+    ["pin", "⊗", T("핀", "Pin"), "coop", { coop:"pin", reach:[3,4,5,6,8] }],
+    ["guard", "⛨", T("수호", "Guard"), "coop", { coop:"guard", reach:[2,2,3,3,4], cooldown:[12,10,9,8,6] }],
+    ["castling", "⇄", T("캐슬링", "Castling"), "coop", { coop:"castling", cooldown:[10,9,8,7,6] }],
+    ["relay", "➶", T("릴레이", "Relay"), "coop", { coop:"relay", boost:[1,1,2,2,2], moves:[1,2,2,3,4] }],
   ];
   const SHAPES = { adjacent:"주변", diagonal:"대각선", cross:"상하좌우", forward:"이동 방향 직선", fork:"나이트 위치", forkCross:"나이트 위치와 인접 상하좌우", ring:"바깥 고리", fan:"이동 방향 전방 부채꼴" };
+  // English: where the shape hits, as the end of a sentence. The knight shapes have one fixed distance, so they need no range.
+  const unit = (n, noun) => n === 1 ? noun : noun + "s";
+  const count = (n, noun) => `${n} ${unit(n, noun)}`;
+  const enemyCount = (n) => n === 1 ? "1 regular enemy" : `up to ${n} regular enemies`;
+  const SHAPES_EN = {
+    adjacent:(range) => `within ${count(range, "tile")}`,
+    diagonal:(range) => `within ${count(range, "tile")} diagonally`,
+    cross:(range) => `within ${count(range, "tile")} orthogonally`,
+    forward:(range) => `in a ${range}-tile line along your move direction`,
+    fork:() => "a knight’s move away",
+    forkCross:() => "a knight’s move away or orthogonally adjacent",
+    ring:(range) => `exactly ${count(range, "tile")} away`,
+    fan:(range) => `in a ${range}-tile fan facing your move direction`,
+  };
   function levelOf(id, levels) {
     const value = Number(levels && levels[id]);
     return Number.isInteger(value) && value >= 1 && value <= MAX_LEVEL ? value : 1;
@@ -132,52 +147,64 @@
     return Object.freeze(rule);
   }
   function describe(rule) {
-    if (rule.coop === "tether") return `직접 처치 시 동료가 ${rule.reach}칸 안에 있으면 나와 동료 사이 일직선 위의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`;
-    if (rule.coop === "resonance") return `직접 처치 시 동료 주변 ${rule.range}칸의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`;
-    if (rule.coop === "pincer") return `동료가 ${rule.reach}칸 안에 있을 때 직접 처치하면 내 주변 ${rule.range}칸의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`;
-    if (rule.coop === "rally") return `동료가 ${rule.reach}칸 안에 있으면 기본 사거리 +${rule.bonus} (나이트는 긴 L자 추가)`;
-    if (rule.coop === "join") return `이동 대신 동료 옆 빈칸으로 바로 이동 · 재사용 대기 ${rule.cooldown}턴`;
-    if (rule.coop === "pin") return `동료와 가로·세로·대각선으로 ${rule.reach}칸 안에 나란히 서면 그 사이${rule.width ? "와 양옆" : "에 끼인"} 일반 적은 적 턴에 움직이지 못함`;
-    if (rule.coop === "guard") return `동료가 ${rule.reach}칸 안에 있을 때 적에게 잡히면 동료가 그 적을 되잡고 살아남음 · 재사용 대기 ${rule.cooldown}턴`;
-    if (rule.coop === "castling") return `이동 대신 동료 칸을 눌러 동료와 자리를 바꿈 · 재사용 대기 ${rule.cooldown}턴`;
-    if (rule.coop === "relay") return `직접 처치 시 동료의 다음 이동 ${rule.moves}회 동안 사거리 +${rule.boost}`;
+    if (rule.coop === "tether") return T(`직접 처치 시 동료가 ${rule.reach}칸 안에 있으면 나와 동료 사이 일직선 위의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`,
+      `With your partner within ${count(rule.reach, "tile")}, direct kills deal ${rule.damage || 1} damage to ${enemyCount(rule.targets)} on the line between you`);
+    if (rule.coop === "resonance") return T(`직접 처치 시 동료 주변 ${rule.range}칸의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`,
+      `Direct kills deal ${rule.damage || 1} damage to ${enemyCount(rule.targets)} within ${count(rule.range, "tile")} of your partner`);
+    if (rule.coop === "pincer") return T(`동료가 ${rule.reach}칸 안에 있을 때 직접 처치하면 내 주변 ${rule.range}칸의 일반 적 최대 ${rule.targets}기에게 ${rule.damage || 1}피해`,
+      `With your partner within ${count(rule.reach, "tile")}, direct kills deal ${rule.damage || 1} damage to ${enemyCount(rule.targets)} within ${count(rule.range, "tile")} of you`);
+    if (rule.coop === "rally") return T(`동료가 ${rule.reach}칸 안에 있으면 기본 사거리 +${rule.bonus} (나이트는 긴 L자 추가)`,
+      `With your partner within ${count(rule.reach, "tile")}, base range +${rule.bonus} (knights gain a longer L move)`);
+    if (rule.coop === "join") return T(`이동 대신 동료 옆 빈칸으로 바로 이동 · 재사용 대기 ${rule.cooldown}턴`,
+      `Instead of moving, jump to an empty tile next to your partner · ${rule.cooldown}-turn cooldown`);
+    if (rule.coop === "pin") return T(`동료와 가로·세로·대각선으로 ${rule.reach}칸 안에 나란히 서면 그 사이${rule.width ? "와 양옆" : "에 끼인"} 일반 적은 적 턴에 움직이지 못함`,
+      `Line up with your partner within ${count(rule.reach, "tile")}, orthogonally or diagonally, and regular enemies between you${rule.width ? " or right beside the line" : ""} can’t move on the enemy turn`);
+    if (rule.coop === "guard") return T(`동료가 ${rule.reach}칸 안에 있을 때 적에게 잡히면 동료가 그 적을 되잡고 살아남음 · 재사용 대기 ${rule.cooldown}턴`,
+      `If you’re captured with your partner within ${count(rule.reach, "tile")}, your partner captures that enemy and you survive · ${rule.cooldown}-turn cooldown`);
+    if (rule.coop === "castling") return T(`이동 대신 동료 칸을 눌러 동료와 자리를 바꿈 · 재사용 대기 ${rule.cooldown}턴`,
+      `Instead of moving, select your partner’s tile to swap places · ${rule.cooldown}-turn cooldown`);
+    if (rule.coop === "relay") return T(`직접 처치 시 동료의 다음 이동 ${rule.moves}회 동안 사거리 +${rule.boost}`,
+      `After a direct kill, your partner gets +${rule.boost} range for their next ${rule.moves === 1 ? "move" : `${rule.moves} moves`}`);
     const parts = [];
-    if (rule.stride) parts.push(`기본 사거리 +${rule.stride} (나이트는 긴 L자 추가)`);
-    if (rule.royal) parts.push(`상하좌우 이동 거리 +${rule.royal}`);
+    if (rule.stride) parts.push(T(`기본 사거리 +${rule.stride} (나이트는 긴 L자 추가)`, `Base range +${rule.stride} (knights gain a longer L move)`));
+    if (rule.royal) parts.push(T(`상하좌우 이동 거리 +${rule.royal}`, `Orthogonal range +${rule.royal}`));
     if (rule.shape) {
       const condition = rule.minDistance ? `${rule.minDistance}칸 이상 이동해 ` : rule.maxDistance ? `${rule.maxDistance}칸 이동해 ` : "";
       const chain = rule.minChain ? `연속 처치 ${rule.minChain}회부터, ` : "";
-      parts.push(`${chain}${condition}직접 처치 시 ${SHAPES[rule.shape]} ${rule.range}칸의 ${rule.weakest ? "내구도가 낮은 " : ""}일반 적 최대 ${rule.maxTargets}기에게 ${rule.damage || 1}피해${rule.cooldown ? ` · 재사용 대기 ${rule.cooldown}턴` : ""}`);
+      parts.push(T(`${chain}${condition}직접 처치 시 ${SHAPES[rule.shape]} ${rule.range}칸의 ${rule.weakest ? "내구도가 낮은 " : ""}일반 적 최대 ${rule.maxTargets}기에게 ${rule.damage || 1}피해${rule.cooldown ? ` · 재사용 대기 ${rule.cooldown}턴` : ""}`,
+        `${rule.minChain > 1 ? `At a ${rule.minChain}-kill streak or higher, direct` : "Direct"} kills${rule.minDistance > 1 ? ` from ${rule.minDistance}+ tiles away` : ""} deal ${rule.damage || 1} damage to ${enemyCount(rule.maxTargets)} ${SHAPES_EN[rule.shape](rule.range)}${rule.weakest ? ", lowest durability first" : ""}${rule.cooldown ? ` · ${rule.cooldown}-turn cooldown` : ""}`));
     }
-    if (rule.xpEvery) parts.push(`직접 처치 ${rule.xpEvery}회마다 XP +${rule.xp}`);
-    if (rule.escape) parts.push(`직접 처치 후 비공격 이동을 1회 더 허용 · 전체 탈출 효과 공유 재사용 대기 ${rule.escape}턴`);
+    if (rule.xpEvery) parts.push(T(`직접 처치 ${rule.xpEvery}회마다 XP +${rule.xp}`, `+${rule.xp} XP every ${count(rule.xpEvery, "direct kill")}`));
+    if (rule.escape) parts.push(T(`직접 처치 후 비공격 이동을 1회 더 허용 · 전체 탈출 효과 공유 재사용 대기 ${rule.escape}턴`,
+      `After a direct kill, your next move without an attack doesn’t end your turn · ${rule.escape}-turn cooldown (shared by all escape effects)`));
     return parts.join(" / ");
   }
   // One line for a reward card, so three choices compare at a glance: what the trait does,
   // made from the same rule as desc. Counts, ranges and cooldowns stay in desc.
-  const SHAPE_BRIEFS = { adjacent:"주변", diagonal:"대각선", cross:"상하좌우", forward:"전방 직선", fork:"나이트 칸", forkCross:"나이트·십자", ring:"바깥 고리", fan:"전방 부채꼴" };
+  const SHAPE_BRIEFS = { adjacent:T("주변", "nearby enemies"), diagonal:T("대각선", "diagonal enemies"), cross:T("상하좌우", "up/down/left/right"), forward:T("전방 직선", "straight ahead"), fork:T("나이트 칸", "a knight’s move away"), forkCross:T("나이트·십자", "knight + cross tiles"), ring:T("바깥 고리", "an outer ring"), fan:T("전방 부채꼴", "a fan ahead") };
   const COOP_BRIEFS = {
-    tether:() => "처치 시 동료와 나 사이 타격",
-    resonance:() => "처치 시 동료 주변 타격",
-    pincer:() => "동료 근처에서 처치 시 주변 타격",
-    rally:(rule) => `동료 근처에서 기본 사거리\u00a0+${rule.bonus}`,
-    join:() => "동료 옆 빈칸으로 바로 이동",
-    pin:() => "동료와 사이에 낀 적 묶기",
-    guard:() => "잡혀도 동료가 되잡아 생존",
-    castling:() => "동료와 자리 바꾸기",
-    relay:(rule) => `처치 시 동료 사거리\u00a0+${rule.boost}`,
+    tether:() => T("처치 시 동료와 나 사이 타격", "Kills hit enemies between you two"),
+    resonance:() => T("처치 시 동료 주변 타격", "Kills hit enemies near your partner"),
+    pincer:() => T("동료 근처에서 처치 시 주변 타격", "Kills near your partner hit around you"),
+    rally:(rule) => T(`동료 근처에서 기본 사거리\u00a0+${rule.bonus}`, `Base range\u00a0+${rule.bonus} near your partner`),
+    join:() => T("동료 옆 빈칸으로 바로 이동", "Jump to a tile next to your partner"),
+    pin:() => T("동료와 사이에 낀 적 묶기", "Pin enemies between you two"),
+    guard:() => T("잡혀도 동료가 되잡아 생존", "If captured, your partner saves you"),
+    castling:() => T("동료와 자리 바꾸기", "Swap places with your partner"),
+    relay:(rule) => T(`처치 시 동료 사거리\u00a0+${rule.boost}`, `Kills give your partner +${rule.boost}\u00a0range`),
   };
   function brief(rule) {
     if (rule.coop) return COOP_BRIEFS[rule.coop](rule);
     const parts = [];
-    if (rule.stride) parts.push(`기본 사거리\u00a0+${rule.stride}`);
-    if (rule.royal) parts.push(`상하좌우 이동\u00a0+${rule.royal}`);
+    if (rule.stride) parts.push(T(`기본 사거리\u00a0+${rule.stride}`, `Base range\u00a0+${rule.stride}`));
+    if (rule.royal) parts.push(T(`상하좌우 이동\u00a0+${rule.royal}`, `Orthogonal range\u00a0+${rule.royal}`));
     if (rule.shape) {
       const when = rule.minChain ? `연속 처치 ${rule.minChain}회부터 ` : rule.minDistance ? `${rule.minDistance}칸 이상 이동해 처치 시 ` : rule.maxDistance ? `${rule.maxDistance}칸 이동해 처치 시 ` : "처치 시 ";
-      parts.push(`${when}${SHAPE_BRIEFS[rule.shape]} ${rule.weakest ? "약한 적 " : ""}타격`);
+      const whenEn = rule.minChain > 1 ? `${rule.minChain}+\u00a0kill streak: hit` : rule.minDistance > 1 ? `Kills from ${rule.minDistance}+\u00a0tiles hit` : "Kills also hit";
+      parts.push(T(`${when}${SHAPE_BRIEFS[rule.shape]} ${rule.weakest ? "약한 적 " : ""}타격`, `${whenEn} ${rule.weakest ? "weak " : ""}${SHAPE_BRIEFS[rule.shape]}`));
     }
-    if (rule.xpEvery) parts.push(`처치 ${rule.xpEvery}회마다 XP\u00a0+${rule.xp}`);
-    if (rule.escape) parts.push("처치 후 비공격 이동 1회\u00a0더");
+    if (rule.xpEvery) parts.push(T(`처치 ${rule.xpEvery}회마다 XP\u00a0+${rule.xp}`, `+${rule.xp}\u00a0XP every ${rule.xpEvery}\u00a0kills`));
+    if (rule.escape) parts.push(T("처치 후 비공격 이동 1회\u00a0더", "After a kill, moving won’t end your\u00a0turn"));
     return parts.join(" · ");
   }
   // What an upgrade changes, for the reward card ("최대 1 → 2기"). One phrase per rule value
@@ -185,21 +212,21 @@
   // No-break spaces keep "2 → 3" and "+1" on one line on narrow cards.
   const arrow = (a, b) => `${a}\u00a0→\u00a0${b}`;
   const CHANGES = {
-    maxTargets:(a, b) => `최대 ${arrow(a, b)}기`,
-    targets:(a, b) => `최대 ${arrow(a, b)}기`,
-    range:(a, b) => `범위 ${arrow(a, b)}칸`,
-    reach:(a, b) => `동료 거리 ${arrow(a, b)}칸`,
-    cooldown:(a, b) => `재사용 대기 ${arrow(a, b)}턴`,
-    escape:(a, b) => `재사용 대기 ${arrow(a, b)}턴`,
-    xpEvery:(a, b) => `처치 ${arrow(a, b)}회마다 XP`,
+    maxTargets:(a, b) => T(`최대 ${arrow(a, b)}기`, `Targets ${arrow(a, b)}`),
+    targets:(a, b) => T(`최대 ${arrow(a, b)}기`, `Targets ${arrow(a, b)}`),
+    range:(a, b) => T(`범위 ${arrow(a, b)}칸`, `Hit range ${arrow(a, b)}\u00a0${unit(b, "tile")}`),
+    reach:(a, b) => T(`동료 거리 ${arrow(a, b)}칸`, `Partner within ${arrow(a, b)}\u00a0${unit(b, "tile")}`),
+    cooldown:(a, b) => T(`재사용 대기 ${arrow(a, b)}턴`, `Cooldown ${arrow(a, b)}\u00a0${unit(b, "turn")}`),
+    escape:(a, b) => T(`재사용 대기 ${arrow(a, b)}턴`, `Cooldown ${arrow(a, b)}\u00a0${unit(b, "turn")}`),
+    xpEvery:(a, b) => T(`처치 ${arrow(a, b)}회마다 XP`, `XP every ${arrow(a, b)}\u00a0${unit(b, "kill")}`),
     xp:(a, b) => `XP +${arrow(a, "+" + b)}`,
-    damage:(a, b) => `피해 ${arrow(a, b)}`,
-    stride:(a, b) => a ? `기본 사거리 +${arrow(a, "+" + b)}` : `기본 사거리\u00a0+${b} 추가`,
-    royal:(a, b) => a ? `상하좌우 이동 +${arrow(a, "+" + b)}` : `상하좌우 이동\u00a0+${b} 추가`,
-    bonus:(a, b) => `사거리 +${arrow(a, "+" + b)}`,
-    boost:(a, b) => `동료 사거리 +${arrow(a, "+" + b)}`,
-    moves:(a, b) => `동료 이동 ${arrow(a, b)}회`,
-    width:() => "양옆 적도 묶음",
+    damage:(a, b) => T(`피해 ${arrow(a, b)}`, `Damage ${arrow(a, b)}`),
+    stride:(a, b) => a ? T(`기본 사거리 +${arrow(a, "+" + b)}`, `Base range +${arrow(a, "+" + b)}`) : T(`기본 사거리\u00a0+${b} 추가`, `Adds base range\u00a0+${b}`),
+    royal:(a, b) => a ? T(`상하좌우 이동 +${arrow(a, "+" + b)}`, `Orthogonal range +${arrow(a, "+" + b)}`) : T(`상하좌우 이동\u00a0+${b} 추가`, `Adds orthogonal range\u00a0+${b}`),
+    bonus:(a, b) => T(`사거리 +${arrow(a, "+" + b)}`, `Range +${arrow(a, "+" + b)}`),
+    boost:(a, b) => T(`동료 사거리 +${arrow(a, "+" + b)}`, `Partner range +${arrow(a, "+" + b)}`),
+    moves:(a, b) => T(`동료 이동 ${arrow(a, b)}회`, `Boosted moves ${arrow(a, b)}`),
+    width:() => T("양옆 적도 묶음", "Also pins beside the line"),
   };
   const define = ([id, icon, name, growth, base]) => {
     const rule = freezeRule(growth, base, 1, false, id);
@@ -214,7 +241,7 @@
     return Object.freeze({
       id:trait.id, icon:trait.icon, name:mastered ? mastery.name : trait.name,
       masterName:mastery.name, mastered, level, rule,
-      desc:mastered ? `달인 · ${mastery.desc}${rule.directDamage ? " / 직접 공격 2피해 (보스는 1피해)" : ""} / ${describe(rule)}` : describe(rule),
+      desc:mastered ? `${T("달인", "Mastered")} · ${mastery.desc}${rule.directDamage ? T(" / 직접 공격 2피해 (보스는 1피해)", " / Direct attacks deal 2 damage (1 to bosses)") : ""} / ${describe(rule)}` : describe(rule),
       brief:brief(rule),
     });
   }

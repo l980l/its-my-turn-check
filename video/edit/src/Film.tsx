@@ -2,14 +2,17 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import type { Clips } from "./core/clips.ts";
 import { C, type Film, type Scene } from "./core/film.ts";
+import { english, type Lang } from "./core/en.ts";
 import { features } from "./core/features.ts";
 import { trailer } from "./core/trailer.ts";
 import { clamp } from "./core/time.ts";
 import { ClipSound } from "./ui/clip.tsx";
 import { LAYOUTS } from "./ui/layouts.tsx";
+import { Language } from "./ui/style.tsx";
 
-export type FilmProps = { clips: Clips; music: boolean; filmed?: string[] };
-export const PLANS: Record<"features" | "trailer", (clips: Clips) => Film> = { features, trailer };
+export type FilmProps = { clips: Clips; music: boolean; filmed?: string[]; lang?: Lang };
+const CUTS = { features, trailer };
+export const planOf = (plan: keyof typeof CUTS, clips: Clips, lang?: Lang): Film => (lang === "en" ? english(CUTS[plan](clips)) : CUTS[plan](clips));
 const LEAD = 10, SPAN = 26;
 
 /** Covers the cut itself; both neighbours keep their full length. */
@@ -37,9 +40,9 @@ const bgmAt = (film: Film, f: number) => {
   return [0, 1].map((k) => (a[k] + (b[k] - a[k]) * t) * out);
 };
 
-export const FilmView: React.FC<FilmProps & { plan: keyof typeof PLANS }> = ({ plan, clips, music }) => {
-  const film = useMemo(() => PLANS[plan](clips), [plan, clips]);
-  return <AbsoluteFill style={{ background: C.bg }}>
+export const FilmView: React.FC<FilmProps & { plan: keyof typeof CUTS }> = ({ plan, clips, music, lang = "ko" }) => {
+  const film = useMemo(() => planOf(plan, clips, lang), [plan, clips, lang]);
+  return <Language.Provider value={lang}><AbsoluteFill style={{ background: C.bg }}>
     {film.scenes.map((scene) => { const View = LAYOUTS[scene.layout]; return <Sequence key={scene.key} name={`${scene.chapter} · ${scene.title || scene.takes[0]?.id || scene.layout}`} from={scene.from} durationInFrames={scene.dur}>
       <View scene={scene} clips={clips} />
       {scene.layout !== "wall" && scene.takes.map((take, i) => <ClipSound key={i} clip={clips[take.id]} take={take} volume={(LEVEL[scene.layout] ?? 0.9) * HEAD} />)}
@@ -47,5 +50,5 @@ export const FilmView: React.FC<FilmProps & { plan: keyof typeof PLANS }> = ({ p
     </Sequence>; })}
     {film.scenes.map((scene) => scene.enter !== "cut" && scene.from > 0 && <Sequence key={"t" + scene.key} name="전환" from={scene.from - LEAD} durationInFrames={SPAN}><Cover scene={scene} /></Sequence>)}
     {music && film.songs.map((song) => <Sequence key={song.from} name={`BGM · ${song.name}`} from={song.from} durationInFrames={song.dur} layout="none">{["", "-low"].map((kind, k) => <Audio key={kind} src={staticFile(`edit/${song.name}${kind}.wav`)} trimBefore={song.skip} volume={(f) => bgmAt(film, song.from + f)[k] * clamp((song.dur - f) / 6, 0, 1) * [0.5, 0.65][k] * HEAD} />)}</Sequence>)}
-  </AbsoluteFill>;
+  </AbsoluteFill></Language.Provider>;
 };

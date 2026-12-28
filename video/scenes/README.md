@@ -5,6 +5,7 @@
     node video/capture/record.mjs video/scenes/combat/traits.mjs                 # 파일 안의 장면 전부
     node video/capture/record.mjs --only trait-magnet video/scenes/combat/traits.mjs
     node video/capture/record.mjs --fps 10 --out <임시 폴더> ...                  # 빠른 확인용
+    node video/capture/record.mjs --lang en ...                                  # 영어판. 결과는 ~/Movies/its-my-turn-check/en/clips
 
 결과는 `~/Movies/its-my-turn-check/clips/<장면 폴더 이름>/`에 생겨요.
 `<id>.mp4`(무음 60fps), `<id>.sfx.wav`, `<id>.bgm.wav`, `<id>.json`(길이, 크기, 표시 시점).
@@ -32,6 +33,8 @@ export default [{
 
 `t` (online은 `a`, `b`): `ev(식)`, `stage(옵션)`, `cursor(켬)`, `move(대상, ms)`, `click(대상, {time, hold, frame})`, `clickCell(x, y)`, `type(글)`, `until(식, 최대ms)`.
 대상은 CSS 선택자, `{cell:[x,y], frame:"#coopFrame0"}`, `{x, y}` 중 하나예요. `t`에는 `wait`, `frame`, `roll`, `mark(이름)`, `still(이름)`도 있어요.
+
+입력하는 글은 `t.T("한국어", "English")`로 써요. 화면 글자는 언어마다 다르니, 기다림은 글자 대신 id나 게임 상태로 확인해요.
 
 페이지 안에서 `__S`(게임 상태)와 `__G`(game.js의 모든 함수)를 쓸 수 있어요. 2인은 `document.querySelector("#coopFrame0").contentWindow.__S`처럼 보드마다 따로 있어요.
 `__noSpawn = true`면 새 적과 아이템이 나오지 않아요. `__autoDelay`(초, 기본 0.28)와 `__autoPick`(기본 0.55)은 `__S.autoPlay = true`일 때 AUTO의 속도예요.
