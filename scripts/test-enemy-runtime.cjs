@@ -5,21 +5,21 @@
 // trait interactions cannot quietly diverge from their visual rules.
 const assert = require("node:assert/strict");
 const { createGameHarness } = require("./game-harness.cjs");
+const EnemyTraits = require("../src/rules/enemy-traits.js");
 
 const h = createGameHarness({ seed: 20261019 });
-const {
-  S,
-  damageEnemies,
-  enemyBeat,
-  beginPlayerTurn,
-  resolveRisk,
-  offerRisk,
-} = h.game;
+const { S, damageEnemies, enemyBeat, beginPlayerTurn, resolveRisk, offerRisk } = h.game;
 
 function enemy(x, y, trait = null, extra = {}) {
   return {
-    x, y, type: "pawn", face: { x: 0, y: 1 }, hp: 1, maxHp: 1,
-    trait, splitsLeft: trait === "split" ? 2 : 0,
+    x,
+    y,
+    type: "pawn",
+    face: { x: 0, y: 1 },
+    hp: 1,
+    maxHp: 1,
+    trait,
+    splitsLeft: trait === "split" ? 2 : 0,
     ...extra,
   };
 }
@@ -150,8 +150,15 @@ S.player.y = 0;
 const cramped = enemy(1, 1, "split", { splitsLeft: 2 });
 S.enemies = [cramped, enemy(2, 1), enemy(1, 2)];
 damageEnemies([cramped], 1, new Set(), 1, "direct");
-assert.ok(S.enemies.every((entry) => entry.x !== S.player.x || entry.y !== S.player.y), "split children never occupy the player square");
-assert.equal(new Set(S.enemies.map((entry) => `${entry.x},${entry.y}`)).size, S.enemies.length, "split children do not overlap occupied cells");
+assert.ok(
+  S.enemies.every((entry) => entry.x !== S.player.x || entry.y !== S.player.y),
+  "split children never occupy the player square",
+);
+assert.equal(
+  new Set(S.enemies.map((entry) => `${entry.x},${entry.y}`)).size,
+  S.enemies.length,
+  "split children do not overlap occupied cells",
+);
 
 // The dangerous contract changes trait density, not enemy durability. Existing
 // risk rewards (2 XP / 1.5x points) remain intact for the spawned-risk marker.
@@ -195,8 +202,12 @@ h.context.Math.random = originalRandom;
 fresh();
 S.wave = 4;
 S.elapsedPlaySeconds = 1800;
-assert.equal(h.context.EnemyTraits.spawnChance(S.elapsedPlaySeconds), 0.40, "thirty active minutes reaches the 40% normal-trait ceiling");
-assert.equal(h.context.EnemyTraits.spawnChance(S.elapsedPlaySeconds, true), 0.80, "the contract doubles the capped normal chance");
+assert.equal(
+  EnemyTraits.spawnChance(S.elapsedPlaySeconds),
+  0.4,
+  "thirty active minutes reaches the 40% normal-trait ceiling",
+);
+assert.equal(EnemyTraits.spawnChance(S.elapsedPlaySeconds, true), 0.8, "the contract doubles the capped normal chance");
 const spawnDraws = [0, 0, 0, 0, 0.96, 0, 0, 0];
 h.context.Math.random = () => spawnDraws.shift() ?? 0;
 h.game.spawn();
@@ -208,8 +219,8 @@ h.context.Math.random = originalRandom;
 // Multi-trait enemies apply each compatible rule. A guardian/healer protects
 // neighbours from collateral and also heals once per enemy turn.
 fresh();
-const guardianHealer = enemy(-1, 0, "guardian", { enemyTraits:["guardian", "healer"], hp:1, maxHp:2 });
-const protectedWounded = enemy(0, 0, null, { hp:1, maxHp:2 });
+const guardianHealer = enemy(-1, 0, "guardian", { enemyTraits: ["guardian", "healer"], hp: 1, maxHp: 2 });
+const protectedWounded = enemy(0, 0, null, { hp: 1, maxHp: 2 });
 S.enemies = [guardianHealer, protectedWounded];
 result = damageEnemies([protectedWounded], 1, new Set(), 1, "trait");
 assert.equal(result.hits, 0, "guardian remains active when combined with healer");
@@ -221,18 +232,18 @@ assert.equal(protectedWounded.hp, 2, "healer remains active when combined with g
 // Children inherit only their remaining split lineage, never every parent trait.
 fresh();
 S.wave = 8;
-const splitEmber = enemy(5, 5, "split", { enemyTraits:["split", "ember"], splitsLeft:2 });
+const splitEmber = enemy(5, 5, "split", { enemyTraits: ["split", "ember"], splitsLeft: 2 });
 S.enemies = [splitEmber];
 result = damageEnemies([splitEmber], 1, new Set(), 1, "direct");
 assert.equal(result.kills, 1);
-assert.deepEqual(JSON.parse(JSON.stringify(S.emberHazards)), [{x:5, y:5, detonateWave:9}]);
+assert.deepEqual(JSON.parse(JSON.stringify(S.emberHazards)), [{ x: 5, y: 5, detonateWave: 9 }]);
 assert.equal(S.enemies.length, 2);
 assert.ok(S.enemies.every((entry) => JSON.stringify(entry.enemyTraits) === JSON.stringify(["split"])));
 
 // Difficulty time accrues only over a consecutive active player/enemy interval.
 // Paused overlays and hidden documents establish a fresh baseline on return, so
 // none of their elapsed wall-clock time leaks into progression.
-fresh({ running:false, phase:"tutorial" });
+fresh({ running: false, phase: "tutorial" });
 S.elapsedPlaySeconds = 0;
 h.context.document.hidden = false;
 h.game.advanceDifficultyClock(h.now());
@@ -303,9 +314,17 @@ for (let turn = 0; turn < 10; turn++) {
 fresh();
 S.wave = 5;
 S.grace = 99;
-S.player.x = 3; S.player.y = 7;
-const stationaryBoss = enemy(3, 3, null, {boss: true, bossPhase: "sealed", gimmick: "blood", seals: 4, hp: 5, maxHp: 5});
-const jumpingEnemy = enemy(5, 2, null, {type: "knight"});
+S.player.x = 3;
+S.player.y = 7;
+const stationaryBoss = enemy(3, 3, null, {
+  boss: true,
+  bossPhase: "sealed",
+  gimmick: "blood",
+  seals: 4,
+  hp: 5,
+  maxHp: 5,
+});
+const jumpingEnemy = enemy(5, 2, null, { type: "knight" });
 S.enemies = [stationaryBoss, jumpingEnemy];
 enemyBeat();
 assert.notEqual(`${jumpingEnemy.x},${jumpingEnemy.y}`, "3,3", "knights cannot land on a stationary boss");

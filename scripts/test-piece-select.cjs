@@ -8,7 +8,10 @@ const h = createGameHarness({
     if (url.includes("/functions/v1/")) {
       const body = JSON.parse(options.body);
       if (body.action === "submit") submits.push(body);
-      return { ok: true, json: async () => (body.action === "start" ? { runId: "run-1", runToken: "token-1" } : { ok: true }) };
+      return {
+        ok: true,
+        json: async () => (body.action === "start" ? { runId: "run-1", runToken: "token-1" } : { ok: true }),
+      };
     }
     return { ok: true, text: async () => "[]" };
   },
@@ -19,7 +22,10 @@ const choice = (piece) => ui.pieceSelectList.children.find((button) => button.da
 
 (async () => {
   openPieceSelect();
-  assert.deepEqual(ui.pieceSelectList.children.map((button) => button.dataset.piece), ["queen", "rook", "bishop", "knight", "king"]);
+  assert.deepEqual(
+    ui.pieceSelectList.children.map((button) => button.dataset.piece),
+    ["queen", "rook", "bishop", "knight", "king"],
+  );
   assert.ok(choice("king").innerHTML.includes("점수 ×2.0"), "each card shows its multiplier");
   assert.ok(choice("queen").innerHTML.includes("점수 ×1.0"));
   choice("knight").handlers.click();
@@ -43,7 +49,10 @@ const choice = (piece) => ui.pieceSelectList.children.find((button) => button.da
   over();
   assert.equal(S.finalScore, 1502, "the final score is multiplied and rounded");
   assert.equal(ui.resultScore.textContent, "1,502점", "the headline shows the multiplied score");
-  assert.ok(ui.result.textContent.startsWith("1,001점 × 1.5 · "), "the line below shows the multiplication: " + ui.result.textContent);
+  assert.ok(
+    ui.result.textContent.startsWith("1,001점 × 1.5 · "),
+    `the line below shows the multiplication: ${ui.result.textContent}`,
+  );
   S.player.piece = "queen";
   ui.scoreName.value = "Gamma";
   await submitScore();
@@ -62,5 +71,7 @@ const choice = (piece) => ui.pieceSelectList.children.find((button) => button.da
   S.score = 1001;
   over();
   assert.equal(S.finalScore, 1001, "no multiplier without a chosen piece");
-  console.log("piece select tests passed: choice, HUD multiplier, no promotion or swap, multiplier, submission, pawn path kept");
+  console.log(
+    "piece select tests passed: choice, HUD multiplier, no promotion or swap, multiplier, submission, pawn path kept",
+  );
 })();

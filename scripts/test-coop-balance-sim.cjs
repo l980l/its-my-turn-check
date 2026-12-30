@@ -10,5 +10,10 @@ const { coop } = require("./simulate-coop-balance.cjs");
 
 const row = coop(20261026);
 assert.ok(row.contracts >= 1, `the run answers a risk contract (wave ${row.teamDeath}, ${row.contracts} contracts)`);
-assert.ok(row.capped ? row.teamDeath >= 45 : row.teamDeath < 45, `a capped run reached the cap (wave ${row.teamDeath})`);
-console.log(`co-op balance sim test passed: wave ${row.teamDeath}${row.capped ? " (cap)" : ""}, ${row.contracts} risk contracts answered by every survivor`);
+assert.ok(
+  row.capped ? row.teamDeath >= 45 : row.teamDeath < 45,
+  `a capped run reached the cap (wave ${row.teamDeath})`,
+);
+console.log(
+  `co-op balance sim test passed: wave ${row.teamDeath}${row.capped ? " (cap)" : ""}, ${row.contracts} risk contracts answered by every survivor`,
+);

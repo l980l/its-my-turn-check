@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const TraitSystem = require("../traits.js");
+const TraitSystem = require("../src/rules/traits.js");
 const { createGameHarness } = require("./game-harness.cjs");
 
 const { MAX_LEVEL, MASTERIES } = TraitSystem;
@@ -20,7 +20,10 @@ assert.equal(delayed.mastered.shockwave, true);
 assert.deepEqual(TraitSystem.checkMasteries(delayed), [], "a mastery cannot unlock twice");
 assert.equal(TraitSystem.atLevel("shockwave", MAX_LEVEL, false).mastered, false);
 assert.equal(TraitSystem.atLevel("shockwave", MAX_LEVEL, true).mastered, true);
-assert.ok(TraitSystem.atLevel("shockwave", MAX_LEVEL, true).rule.damage > TraitSystem.atLevel("shockwave", MAX_LEVEL, false).rule.damage);
+assert.ok(
+  TraitSystem.atLevel("shockwave", MAX_LEVEL, true).rule.damage >
+    TraitSystem.atLevel("shockwave", MAX_LEVEL, false).rule.damage,
+);
 
 const beforeLevel = {
   traits: ["chainSpark"],
@@ -40,17 +43,31 @@ const capped = {
   mastered: {},
 };
 assert.equal(capped.traits.length, TraitSystem.SLOT_LIMIT);
-assert.deepEqual(TraitSystem.offer(99, () => 0.5, capped.traits, capped.traitLevels), [], "mastery never grants a sixth level or a seventh slot");
+assert.deepEqual(
+  TraitSystem.offer(() => 0.5, capped.traits, capped.traitLevels),
+  [],
+  "mastery never grants a sixth level or a seventh slot",
+);
 TraitSystem.creditMastery(capped, Object.fromEntries(capped.traits.map((id) => [id, MASTERIES[id].requiredXp])));
 assert.equal(capped.traits.length, TraitSystem.SLOT_LIMIT);
 assert.ok(capped.traits.every((id) => capped.traitLevels[id] === MAX_LEVEL && capped.mastered[id]));
 
-assert.deepEqual(TraitSystem.activeSynergies(["shockwave", "diagonalBurst"]).map((entry) => entry.id), ["prismaticImpact"]);
-assert.deepEqual(TraitSystem.activeSynergies(["shockwave"]).map((entry) => entry.id), []);
-assert.equal(TraitSystem.movement(["longStride", "royalStep"], { longStride: 4, royalStep: 5 }).stride, 3, "the owned-pair synergy adds its bounded movement bonus");
+assert.deepEqual(
+  TraitSystem.activeSynergies(["shockwave", "diagonalBurst"]).map((entry) => entry.id),
+  ["prismaticImpact"],
+);
+assert.deepEqual(
+  TraitSystem.activeSynergies(["shockwave"]).map((entry) => entry.id),
+  [],
+);
+assert.equal(
+  TraitSystem.movement(["longStride", "royalStep"], { longStride: 4, royalStep: 5 }).stride,
+  3,
+  "the owned-pair synergy adds its bounded movement bonus",
+);
 
 const h = createGameHarness({ withHeldUi: true });
-const { S, ui, playerMove, updateHiddenGrowth, hud, hiddenTraitFx, openUpgrade, chooseUpgrade } = h.game;
+const { S, playerMove, updateHiddenGrowth, hud, hiddenTraitFx, openUpgrade, chooseUpgrade } = h.game;
 function setup(traits, levels = {}, enemies = []) {
   h.reset();
   Object.assign(S.player, { traits, traitLevels: levels, rank: 50 });
@@ -81,7 +98,11 @@ assert.equal(S.player.traitXp.diagonalBurst, 1, "each secondary kill credits its
 
 setup(["longStride"], { longStride: 4 }, [{ x: 3, y: 0 }]);
 playerMove({ x: 3, y: 0 });
-assert.equal(S.player.traitXp.longStride, 1, "a kill reached only through movement assistance credits its movement trait");
+assert.equal(
+  S.player.traitXp.longStride,
+  1,
+  "a kill reached only through movement assistance credits its movement trait",
+);
 S.phase = "player";
 playerMove({ x: 4, y: 0 });
 assert.equal(S.player.traitXp.longStride, 1, "ordinary follow-up movement grants no mastery XP");
@@ -91,9 +112,7 @@ setup(["royalStep"], { royalStep: 5 }, [{ x: 1, y: 0, hp: 2, maxHp: 2 }]);
 S.player.mastered.royalStep = true;
 playerMove({ x: 1, y: 0 });
 assert.equal(S.enemies.length, 0, "Royal mastery deals two direct damage to ordinary enemies");
-setup(["royalStep"], { royalStep: 5 }, [
-  { x: 1, y: 0, hp: 5, maxHp: 5, boss: true, bossPhase: "vulnerable" },
-]);
+setup(["royalStep"], { royalStep: 5 }, [{ x: 1, y: 0, hp: 5, maxHp: 5, boss: true, bossPhase: "vulnerable" }]);
 S.player.mastered.royalStep = true;
 playerMove({ x: 1, y: 0 });
 assert.equal(S.enemies[0].hp, 4, "mastered direct damage still removes only one boss durability");
@@ -121,12 +140,24 @@ assert.equal(S.player.mastered.shockwave, true, "the Lv. 5 upgrade immediately c
 
 setup(["slipstream"], { slipstream: 5 }, [{ x: 1, y: 0 }]);
 playerMove({ x: 1, y: 0 });
-assert.equal(S.player.masteryEscapeReady, false, "a capture only arms Slipstream's internal escape; it does not earn mastery credit yet");
+assert.equal(
+  S.player.masteryEscapeReady,
+  false,
+  "a capture only arms Slipstream's internal escape; it does not earn mastery credit yet",
+);
 playerMove({ x: 2, y: 0 });
-assert.equal(S.player.masteryEscapeReady, true, "the non-attacking escape move arms exactly the next move for attribution");
+assert.equal(
+  S.player.masteryEscapeReady,
+  true,
+  "the non-attacking escape move arms exactly the next move for attribution",
+);
 S.enemies = [{ type: "pawn", hp: 1, maxHp: 1, x: 3, y: 0 }];
 playerMove({ x: 3, y: 0 });
-assert.equal(S.player.traitXp.slipstream, 1, "only a direct kill on the immediately following escape move credits Slipstream");
+assert.equal(
+  S.player.traitXp.slipstream,
+  1,
+  "only a direct kill on the immediately following escape move credits Slipstream",
+);
 assert.equal(S.player.masteryEscapeReady, false);
 
 // Discovery is per run: the same owned pair emits once, and HUD refreshes do
@@ -165,4 +196,6 @@ assert.deepEqual(Object.keys(S.player.mastered), []);
 assert.equal(S.player.masteryEscapeReady, false);
 assert.deepEqual(Array.from(S.discoveredSynergies), []);
 
-console.log("hidden growth runtime tests passed: attribution, gated mastery, one-time synergies, bounded feedback and reset");
+console.log(
+  "hidden growth runtime tests passed: attribution, gated mastery, one-time synergies, bounded feedback and reset",
+);

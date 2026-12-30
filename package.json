@@ -3,6 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "check": "npm run lint && npm run format:check && npm run stamp:check && npm test",
+    "test": "node scripts/run-tests.mjs",
+    "test:browser": "node scripts/run-tests.mjs --browser",
+    "lint": "eslint .",
+    "format": "prettier --write . && npm run stamp",
+    "format:check": "prettier --check .",
+    "stamp": "node scripts/stamp-pages.mjs",
+    "stamp:check": "node scripts/stamp-pages.mjs --check",
     "serve:test": "node scripts/serve-static.mjs 8010 .",
     "test:traits": "node scripts/test-traits.cjs && node scripts/test-hidden-traits.cjs && node scripts/test-hidden-runtime.cjs && node scripts/test-trait-combat.cjs && node scripts/test-trait-progression.cjs && node scripts/test-upgrade-description.cjs && node scripts/test-held-traits.cjs",
     "test:enemies": "node scripts/test-enemy-traits.cjs && node scripts/test-enemy-trait-icons.cjs && node scripts/test-enemy-runtime.cjs",
@@ -21,6 +29,11 @@
     "@capacitor/core": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@eslint/js": "^10.0.1",
+    "acorn": "^8.19.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
   }
 }

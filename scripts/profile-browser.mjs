@@ -7,14 +7,45 @@
 // Add --disable-gpu to Chrome to see the cost of painting itself on the processor.
 // --profile also lists the functions that took the most script time.
 import { setTimeout as wait } from "node:timers/promises";
-const args = process.argv.slice(2), opt = (name, fallback) => { const i = args.indexOf("--" + name); return i < 0 ? fallback : args[i + 1]; };
-const base = args[0]?.startsWith("http") ? args[0] : "http://localhost:8010", port = opt("port", "9225"), seconds = Number(opt("seconds", 3)), only = opt("only")?.split(",");
-const BOOT = "  reset();\n  requestAnimationFrame(tick);";
+import { COUNT_DRAWS, exposeModules } from "./expose-modules.mjs";
+const args = process.argv.slice(2);
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`);
+  return i < 0 ? fallback : args[i + 1];
+};
+const base = args[0]?.startsWith("http") ? args[0] : "http://localhost:8010";
+const port = opt("port", "9225");
+const seconds = Number(opt("seconds", 3));
+const only = opt("only")?.split(",");
+const EXPOSE = exposeModules(
+  "__perf",
+  { S: "core/state.js#state", moves: "rules/movement.js#refreshMoves", openUpgrade: "rules/rewards.js#openUpgrade" },
+  `window.__draws = 0; ${COUNT_DRAWS("window.__draws")}`,
+);
 
 class Socket {
-  constructor(url) { this.ws = new WebSocket(url); this.id = 0; this.waiting = new Map(); this.on = {}; this.ready = new Promise((r) => (this.ws.onopen = r));
-    this.ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { const p = this.waiting.get(m.id); this.waiting.delete(m.id); m.error ? p.reject(Error(m.error.message)) : p.resolve(m.result); } else this.on[m.method]?.(m.params); }; }
-  send(method, params = {}) { return new Promise((resolve, reject) => { const id = ++this.id; this.waiting.set(id, { resolve, reject }); this.ws.send(JSON.stringify({ id, method, params })); }); }
+  constructor(url) {
+    this.ws = new WebSocket(url);
+    this.id = 0;
+    this.waiting = new Map();
+    this.on = {};
+    this.ready = new Promise((r) => (this.ws.onopen = r));
+    this.ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.id) {
+        const p = this.waiting.get(m.id);
+        this.waiting.delete(m.id);
+        m.error ? p.reject(Error(m.error.message)) : p.resolve(m.result);
+      } else this.on[m.method]?.(m.params);
+    };
+  }
+  send(method, params = {}) {
+    return new Promise((resolve, reject) => {
+      const id = ++this.id;
+      this.waiting.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
 }
 
 const VIEWS = { desktop: [1440, 900, 2, false], phone: [390, 844, 3, true] };
@@ -33,39 +64,83 @@ const SCENES = {
   reward: `${HELP}S.enemies=enemies(30);moves();window.__perf.openUpgrade();`,
 };
 
-const browser = new Socket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl); await browser.ready;
-const cpu = async () => (await browser.send("SystemInfo.getProcessInfo")).processInfo.filter((p) => ["renderer", "GPU"].includes(p.type)).reduce((sum, p) => ({ ...sum, [p.type]: (sum[p.type] || 0) + p.cpuTime * 1000 }), {});
+const browser = new Socket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
+await browser.ready;
+const cpu = async () =>
+  (await browser.send("SystemInfo.getProcessInfo")).processInfo
+    .filter((p) => ["renderer", "GPU"].includes(p.type))
+    .reduce((sum, p) => ({ ...sum, [p.type]: (sum[p.type] || 0) + p.cpuTime * 1000 }), {});
 const rows = [];
 for (const [view, [width, height, dpr, mobile]] of Object.entries(VIEWS)) {
-  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", newWindow: true }), page = new Socket(`ws://127.0.0.1:${port}/devtools/page/${targetId}`); await page.ready;
-  const ev = async (expression) => { const r = await page.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-  page.on["Fetch.requestPaused"] = async ({ requestId }) => {
-    const r = await page.send("Fetch.getResponseBody", { requestId }), source = Buffer.from(r.body, r.base64Encoded ? "base64" : "utf8").toString();
-    const body = source.replace(BOOT, `  reset();\n  { const real = draw; draw = () => { window.__draws++; real(); }; }\n  window.__draws = 0; window.__perf = { S, moves, openUpgrade };\n  requestAnimationFrame(tick);`);
-    page.send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript" }], body: Buffer.from(body).toString("base64") });
+  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank", newWindow: true });
+  const page = new Socket(`ws://127.0.0.1:${port}/devtools/page/${targetId}`);
+  await page.ready;
+  const ev = async (expression) => {
+    const r = await page.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
   };
-  await page.send("Runtime.enable"); await page.send("Page.enable"); await page.send("Network.enable");
+  await page.send("Runtime.enable");
+  await page.send("Page.enable");
+  await page.send("Network.enable");
   await page.send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dpr, mobile });
   await page.send("Network.setBlockedURLs", { urls: ["*supabase.co*", "*cdn.jsdelivr.net*"] });
-  await page.send("Fetch.enable", { patterns: [{ urlPattern: "*game.js*", requestStage: "Response" }] });
-  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: "localStorage.setItem('its-my-turn-tutorial-seen','1')" });
-  await page.send("Page.navigate", { url: base + "/index.html" });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: EXPOSE });
+  await page.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: "localStorage.setItem('its-my-turn-tutorial-seen','1')",
+  });
+  await page.send("Page.navigate", { url: `${base}/index.html` });
   for (let n = 0; n < 200 && !(await ev("Boolean(window.__perf)")); n++) await wait(50);
   await wait(1000);
   for (const [scene, setup] of Object.entries(SCENES)) {
     if (only && !only.includes(scene)) continue;
-    if (scene !== "menu" && !(await ev("window.__perf.S.running"))) { await ev("document.querySelector('#startButton').click()"); await wait(200); await ev("document.querySelector('.piece-choice[data-piece=queen]').click()"); await wait(300); }
-    await ev(`(()=>{${setup}})()`); await wait(700);
-    if (args.includes("--profile")) { await page.send("Profiler.enable"); await page.send("Profiler.start"); }
-    const before = await cpu(), started = performance.now(), drawn = await ev("window.__draws"); await wait(seconds * 1000);
-    const after = await cpu(), took = (performance.now() - started) / 1000, draws = (await ev("window.__draws")) - drawn;
-    const row = { view, scene, "cpu ms/s": Math.round((after.renderer - before.renderer + after.GPU - before.GPU) / took), "page ms/s": Math.round((after.renderer - before.renderer) / took), "gpu process ms/s": Math.round((after.GPU - before.GPU) / took), "draws/s": Math.round(draws / took) };
+    if (scene !== "menu" && !(await ev("window.__perf.S.running"))) {
+      await ev("document.querySelector('#startButton').click()");
+      await wait(200);
+      await ev("document.querySelector('.piece-choice[data-piece=queen]').click()");
+      await wait(300);
+    }
+    await ev(`(()=>{${setup}})()`);
+    await wait(700);
+    if (args.includes("--profile")) {
+      await page.send("Profiler.enable");
+      await page.send("Profiler.start");
+    }
+    const before = await cpu();
+    const started = performance.now();
+    const drawn = await ev("window.__draws");
+    await wait(seconds * 1000);
+    const after = await cpu();
+    const took = (performance.now() - started) / 1000;
+    const draws = (await ev("window.__draws")) - drawn;
+    const row = {
+      view,
+      scene,
+      "cpu ms/s": Math.round((after.renderer - before.renderer + after.GPU - before.GPU) / took),
+      "page ms/s": Math.round((after.renderer - before.renderer) / took),
+      "gpu process ms/s": Math.round((after.GPU - before.GPU) / took),
+      "draws/s": Math.round(draws / took),
+    };
     rows.push(row);
     if (args.includes("--profile")) {
-      const { profile } = await page.send("Profiler.stop"), self = new Map(), byId = new Map(profile.nodes.map((n) => [n.id, n.callFrame.functionName || "(anonymous)"]));
-      profile.samples.forEach((id, i) => self.set(byId.get(id), (self.get(byId.get(id)) || 0) + profile.timeDeltas[i] / 1000));
-      console.log(view, scene, [...self].filter(([name]) => !["(idle)", "(program)"].includes(name)).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([name, ms]) => `${name} ${(ms / took).toFixed(1)}`).join(" · "), "(script ms/s)");
+      const { profile } = await page.send("Profiler.stop");
+      const self = new Map();
+      const byId = new Map(profile.nodes.map((n) => [n.id, n.callFrame.functionName || "(anonymous)"]));
+      profile.samples.forEach((id, i) =>
+        self.set(byId.get(id), (self.get(byId.get(id)) || 0) + profile.timeDeltas[i] / 1000),
+      );
+      console.log(
+        view,
+        scene,
+        [...self]
+          .filter(([name]) => !["(idle)", "(program)"].includes(name))
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 9)
+          .map(([name, ms]) => `${name} ${(ms / took).toFixed(1)}`)
+          .join(" · "),
+        "(script ms/s)",
+      );
     }
   }
   await browser.send("Target.closeTarget", { targetId });

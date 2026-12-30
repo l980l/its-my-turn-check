@@ -71,7 +71,7 @@ npm run test:coop-session
 npm run balance:coop
 ```
 
-화면 동작은 `scripts/test-*-browser.mjs`로 확인합니다. `npm run serve:test`(포트 8010)와 CDP 포트 9225의 headless Chrome을 띄운 뒤 `node scripts/test-coop-dev-browser.mjs http://127.0.0.1:8010`처럼 실행합니다. 브라우저 테스트에는 python `http.server` 대신 이 서버를 씁니다. python 서버는 동시 연결이 몰리면 가끔 연결을 끊는데, `game.js`가 끊긴 판은 게임 코드 없이 열려 테스트가 무작위로 실패했습니다.
+화면 동작은 `scripts/test-*-browser.mjs`로 확인합니다. CDP 포트 9225의 headless Chrome을 `--mute-audio`로 띄운 뒤 `npm run test:browser`를 실행하면 서버를 켜고 전부 돌립니다. 하나만 돌릴 때는 `npm run serve:test`(포트 8010)를 켜고 `node scripts/test-coop-dev-browser.mjs http://127.0.0.1:8010`처럼 실행합니다. python `http.server`는 동시 연결이 몰리면 가끔 연결을 끊어 테스트가 무작위로 실패하므로 쓰지 않습니다.
 
 ## 난이도 흐름
 
@@ -170,7 +170,7 @@ npm run balance:coop
 
 ## 로컬 실행
 
-별도 빌드 과정이나 의존성이 없습니다. 정적 서버로 실행하세요.
+게임은 별도 빌드 과정이나 의존성이 없습니다. ES 모듈을 쓰므로 파일을 직접 열지 말고 정적 서버로 실행하세요.
 
 ```sh
 npx serve .
@@ -178,9 +178,19 @@ npx serve .
 
 그 뒤 표시된 로컬 주소를 브라우저에서 열면 됩니다.
 
+## 코드 구조와 규칙
+
+설계 규칙, 폴더 구조, 코딩 컨벤션은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있습니다. 코드를 고친 뒤에는 다음을 실행합니다.
+
+```sh
+npm install       # 처음 한 번: ESLint와 Prettier
+npm run format    # 형식을 맞추고, 두 페이지에 적힌 파일 버전을 새로 씁니다
+npm run check     # 린트, 형식, 파일 버전, 노드 테스트
+```
+
 ## 기술
 
-- Vanilla HTML / CSS / JavaScript
+- Vanilla HTML / CSS / JavaScript (ES 모듈)
 - Canvas 2D
 - GitHub Pages
 - Capacitor Android 앱 (`android/`, 빌드 절차는 `ANDROID_RELEASE.md`)

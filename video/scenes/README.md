@@ -36,7 +36,7 @@ export default [{
 
 입력하는 글은 `t.T("한국어", "English")`로 써요. 화면 글자는 언어마다 다르니, 기다림은 글자 대신 id나 게임 상태로 확인해요.
 
-페이지 안에서 `__S`(게임 상태)와 `__G`(game.js의 모든 함수)를 쓸 수 있어요. 2인은 `document.querySelector("#coopFrame0").contentWindow.__S`처럼 보드마다 따로 있어요.
+페이지 안에서 `__S`(게임 상태)와 `__G`(게임 함수. 이름과 모듈은 `video/capture/server.mjs`의 `GAME`에 있어요)를 쓸 수 있어요. 2인은 `document.querySelector("#coopFrame0").contentWindow.__S`처럼 보드마다 따로 있어요.
 `__noSpawn = true`면 새 적과 아이템이 나오지 않아요. `__autoDelay`(초, 기본 0.28)와 `__autoPick`(기본 0.55)은 `__S.autoPlay = true`일 때 AUTO의 속도예요.
 
 `stage` 옵션(1인): `piece`, `player:{x,y}`, `level`, `xp`, `traits:{id:레벨}`, `mastered:[id]`, `enemies:[{x,y,type,hp,maxHp,traits:["guardian"|"ember"|"healer"|"split"]}]`, `items:[{x,y,type}]`, `terrain:[{x,y,type,pair}]`, `boss:"rook"` 또는 `{kind,x,y,hp,bossAxis}`, `wave`, `score`, `grace`, `riskBeats`, `elapsedPlaySeconds`, `noSpawn`(기본 true), `phase:"enemy"`(적 턴부터), `quiet:false`(시너지 알림 표시), `fresh:false`(지금 판을 유지하고 일부만 바꿈).

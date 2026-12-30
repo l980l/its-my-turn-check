@@ -7,7 +7,8 @@
   // Layout the UI was designed for. A co-op board fills the window like a solo one; in the local
   // two-board test each is about half a window wide.
   const embedded = /[?&]coop=1\b/.test(root.location ? root.location.search : "");
-  const WHOLE = { w: 1440, h: 900 }, HALF = { w: 900, h: 640 };
+  const WHOLE = { w: 1440, h: 900 };
+  const HALF = { w: 900, h: 640 };
   function split() {
     try {
       return embedded && Boolean(root.parent.document.querySelector("#boardViews.split"));
@@ -29,7 +30,8 @@
   // Auto: grow with the window so a 1440×900 layout keeps its proportions.
   // Manual: never so large that the zoomed layout is smaller than 1280×760 (800×560 embedded).
   function compute(mode, w, h) {
-    const half = split(), BASE = half ? HALF : WHOLE;
+    const half = split();
+    const BASE = half ? HALF : WHOLE;
     const fit = Math.min(w / BASE.w, h / BASE.h);
     let scale;
     if (mode === "auto") scale = Math.max(1, Math.min(MAX, fit));

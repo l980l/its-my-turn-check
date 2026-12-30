@@ -1,4 +1,4 @@
-// Rebuilds the game's own synth sounds from the recorded calls. Mirrors tone(), noise() and audioReady() in game.js.
+// Rebuilds the game's own synth sounds from the recorded calls. Mirrors tone(), noise() and audioReady() in src/audio/engine.js.
 export async function renderAudio(ev, sounds, seconds, gain = 5) {
   const base64 = await ev(`(async(list,seconds,level)=>{
     const rate=48000,ctx=new OfflineAudioContext(2,Math.ceil(seconds*rate)||1,rate),bus=ctx.createGain(),limiter=ctx.createDynamicsCompressor();

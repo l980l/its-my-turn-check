@@ -1,0 +1,11 @@
+# Generated, downloaded or kept as written.
+dist/
+android/
+docs/
+.omc/
+*.md
+*.json
+*.yml
+supabase/migrations/
+video/edit/out/
+scripts/*-fun.cjs

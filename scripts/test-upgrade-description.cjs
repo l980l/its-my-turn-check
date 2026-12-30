@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { createGameHarness } = require("./game-harness.cjs");
-const TraitSystem = require("../traits.js");
+const TraitSystem = require("../src/rules/traits.js");
 
 const h = createGameHarness({ withUpgradeUi: true });
 h.reset();
@@ -63,7 +63,11 @@ assert.match(ui.upgradeDetailCopy.textContent, /현재 Lv\. 1/);
 assert.match(ui.upgradeDetailCopy.textContent, /→ Lv\. 2/);
 const upgraded = S.upgradeOptions[0].id;
 ui.choices[0].handlers.click();
-assert.equal(S.player.traitLevels[upgraded], 2, "a full build levels the owned trait rather than adding a hidden material");
+assert.equal(
+  S.player.traitLevels[upgraded],
+  2,
+  "a full build levels the owned trait rather than adding a hidden material",
+);
 assert.equal(S.player.traits.length, TraitSystem.SLOT_LIMIT);
 
 // Rerolls share a two-use quota, avoid the shown set where candidates permit it, and respect locks.
@@ -79,7 +83,11 @@ const firstSet = new Set(S.upgradeOptions.map((option) => option.id));
 assert.equal(ui.reroll.hidden, false);
 ui.reroll.handlers.click();
 assert.equal(S.traitRerolls, 1);
-assert.equal(S.upgradeOptions.filter((option) => firstSet.has(option.id)).length, 0, "reroll avoids the immediately previous candidates when the pool permits it");
+assert.equal(
+  S.upgradeOptions.filter((option) => firstSet.has(option.id)).length,
+  0,
+  "reroll avoids the immediately previous candidates when the pool permits it",
+);
 ui.reroll.handlers.click();
 assert.equal(S.traitRerolls, 1, "reroll lock prevents rapid double spending");
 h.advance(300);
@@ -103,4 +111,6 @@ h.game.chooseUpgrade(0);
 assert.equal(S.score, 1042);
 assert.equal(S.phase, "player");
 
-console.log("upgrade description tests passed: acquisition, level-up copy, shared rerolls, locks, fixed-slot growth and max-level score reward");
+console.log(
+  "upgrade description tests passed: acquisition, level-up copy, shared rerolls, locks, fixed-slot growth and max-level score reward",
+);
