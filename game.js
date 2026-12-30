@@ -68,7 +68,6 @@
       pieceSelect: $("#pieceSelectScreen"),
       pieceSelectList: $("#pieceSelectList"),
       preLegacyButton: $("#preLegacyButton"),
-      preOptimizedButton: $("#preOptimizedButton"),
       preModeClose: $("#preModeClose"),
       devPassword: $("#devPasswordScreen"),
       devPasswordInput: $("#devPasswordInput"),
@@ -144,12 +143,11 @@
     },
     preSvgImages = new Map(),
     pieceSprites = new Map(),
-    gridCache = { key: "", canvas: null },
+    backdrop = { last: "", key: "", canvas: null },
     S = {
       running: false,
       dev: false,
       pre: false,
-      optimized: false,
       lastDraw: 0,
       devSpeed: 1,
       autoPlay: false,
@@ -202,6 +200,8 @@
     boardBottom = 0,
     // Set by fitBoard on every resize, so size() does not ask matchMedia for each cell it draws.
     landscapePhone = false,
+    portraitPhone = false,
+    cameraResting = false,
     boardInset = { top: 0, bottom: 0, side: 0 };
   const DEV_PASSWORD_HASH = "c4876de490dcf38b74d6c0d4f120cf01126c3d6a3a49b93ec81caae38ea1497e";
   let devUnlocked = sessionStorage.getItem("its-my-turn-dev-unlocked") === "1",
@@ -731,7 +731,6 @@
     applyStartPiece();
     S.dev = ui.devToggle.checked && devUnlocked;
     S.pre = preMode === "legacy";
-    S.optimized = preMode === "optimized";
     S.lastDraw = 0;
     // DEV tools start hidden even in DEV mode; ⚙ ×5 (or D) shows them.
     ui.devBar.classList.add("hidden");
@@ -753,7 +752,6 @@
     preMode = mode;
     let labels = {
       legacy: "PRE MODE · LEGACY PIECES",
-      optimized: "PRE MODE · OPTIMIZED RENDERER",
     };
     ui.preModeButton.lastChild.textContent = "PRE";
     ui.preModeButton.title = labels[mode];
@@ -1094,6 +1092,7 @@
     c.width = W * D;
     c.height = H * D;
     g.setTransform(D, 0, 0, D, 0, 0);
+    S.lastDraw = 0; // resizing cleared the board: draw it in this very frame
   }
   // The board starts just below the HUD, so no cell, piece or edge marker is drawn
   // (or tapped) under it, and the player is centred in the space that is left.
@@ -1107,6 +1106,7 @@
     // A view this short (a co-op DEV split on a phone) would keep almost no board, so its HUD floats over the board as before.
     if (top > app.height * 0.4) top = 0;
     landscapePhone = matchMedia(LANDSCAPE_PHONE).matches;
+    portraitPhone = matchMedia("(max-width:560px)").matches;
     const meter = ui.meterTrack.getBoundingClientRect(),
       bottom = top && meter.height && landscapePhone ? Math.max(0, Math.round(app.bottom - meter.top + 6)) : 0;
     if (top !== boardTop || bottom !== boardBottom) {
@@ -1116,7 +1116,7 @@
       c.style.setProperty("--board-bottom", bottom + "px");
     }
     // The parts of the board that chips and corner buttons cover: moves there count as off-screen.
-    const portrait = matchMedia("(max-width:560px)").matches,
+    const portrait = portraitPhone,
       chips = portrait && ui.statusChips.children.length ? ui.statusChips.getBoundingClientRect() : null;
     boardInset.top = chips?.height ? Math.max(0, chips.top + chips.height - app.top - top) : 0;
     boardInset.bottom = landscapePhone ? 0 : portrait ? 62 : coopSession ? 66 : 38;
@@ -3012,7 +3012,7 @@
       reach = S.moveReach;
     // Persist the scale selected for the current move set through the move
     // animation; it is refreshed only when the next move set is generated.
-    if (!(landscapePhone || matchMedia("(max-width:560px)").matches) || !reach) return base;
+    if (!(landscapePhone || portraitPhone) || !reach) return base;
     // Shrink the board so the moves fit, but never below a cell a finger can hit and an eye can
     // read. Moves that still fall outside are reached through the edge arrows (peekToward).
     // Portrait: with the board below the HUD, 56px a side keeps the outer moves clear of the chip row and the ⚙.
@@ -3025,13 +3025,6 @@
   function pos(x, y) {
     let s = size();
     return { x: W / 2 + (x - S.camera.x) * s, y: H / 2 + (y - S.camera.y) * s };
-  }
-  function cell(x, y, s) {
-    let q = pos(x, y);
-    g.fillStyle = (x + y) & 1 ? CELL_LIGHT : CELL_DARK;
-    g.fillRect(q.x - s / 2, q.y - s / 2, s, s);
-    g.strokeStyle = "#8f9bff12";
-    g.strokeRect(q.x - s / 2, q.y - s / 2, s, s);
   }
   // The tutorial reuses this drawer on its own canvas, so the context, centre
   // and cell size can be passed in instead of coming from the live board.
@@ -3105,70 +3098,91 @@
       preSvgImages.set(key, image);
     }
     if (image.complete && image.naturalWidth) {
-      // Drawn from a cached bitmap: the shaded outline is costly to rasterise every frame.
+      // Drawn from a cached bitmap: the shaded outline and its glow (the current shadow) are costly to draw every frame.
       let rasterScale = Math.round(scale * 10) / 10,
-        spriteKey = key + "|" + rasterScale + "|" + D,
-        sprite = pieceSprites.get(spriteKey);
+        blur = Math.round((g.shadowBlur || 0) * 10) / 10,
+        glow = blur ? g.shadowColor : "",
+        spriteKey = key + "|" + rasterScale + "|" + D + "|" + blur + glow,
+        sprite = pieceSprites.get(spriteKey),
+        side = Math.ceil(rasterScale * D),
+        pad = Math.ceil(blur * 1.5);
       if (!sprite) {
         sprite = document.createElement("canvas");
-        sprite.width = Math.ceil(rasterScale * D);
-        sprite.height = Math.ceil(rasterScale * D);
+        sprite.width = sprite.height = side + pad * 2;
         let spriteG = sprite.getContext("2d");
         spriteG.imageSmoothingEnabled = true;
         spriteG.imageSmoothingQuality = "high";
-        spriteG.drawImage(image, 0, 0, sprite.width, sprite.height);
+        spriteG.shadowBlur = blur;
+        if (glow) spriteG.shadowColor = glow;
+        spriteG.drawImage(image, pad, pad, side, side);
+        // Every cell size and colour adds one, so resizing a window for long enough must not keep them all.
+        if (pieceSprites.size > 300) pieceSprites.clear();
         pieceSprites.set(spriteKey, sprite);
       }
-      g.drawImage(sprite, x - scale / 2, y - scale / 2, scale, scale);
+      let full = scale * (1 + pad * 2 / side);
+      g.shadowBlur = 0;
+      g.drawImage(sprite, x - full / 2, y - full / 2, full, full);
+      g.shadowBlur = blur;
     } else {
       g.font = "700 " + scale * 0.72 + "px Georgia, serif";
       g.fillText(glyph[type] || glyph.pawn, x, y);
     }
   }
-  function drawBoardGrid(s, cols, rows, cx, cy) {
-    let settled = S.optimized && S.player && Math.abs(S.camera.x - S.player.x) < 0.012 && Math.abs(S.camera.y - S.player.y) < 0.012;
-    if (settled) {
-      let key = [W, H, D, s.toFixed(2), S.player.x, S.player.y, cols, rows].join("|");
-      if (gridCache.key !== key) {
-        let canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(W * D);
-        canvas.height = Math.ceil(H * D);
-        let cacheG = canvas.getContext("2d");
-        cacheG.setTransform(D, 0, 0, D, 0, 0);
-        for (let y = cy - rows; y <= cy + rows; y++)
-          for (let x = cx - cols; x <= cx + cols; x++) {
-            let qx = W / 2 + (x - S.player.x) * s,
-              qy = H / 2 + (y - S.player.y) * s;
-            cacheG.fillStyle = (x + y) & 1 ? CELL_LIGHT : CELL_DARK;
-            cacheG.fillRect(qx - s / 2, qy - s / 2, s, s);
-            cacheG.strokeStyle = "#8f9bff12";
-            cacheG.strokeRect(qx - s / 2, qy - s / 2, s, s);
-          }
-        gridCache.key = key;
-        gridCache.canvas = canvas;
-      }
-      g.drawImage(gridCache.canvas, 0, 0, W, H);
+  // The grid and its light only change when the camera or the piece moves. Once they rest they are
+  // painted into a canvas of their own and copied, instead of painting every cell on every frame.
+  function drawBackdrop(s) {
+    const key = [W, H, D, s, S.camera.x, S.camera.y, S.player?.x, S.player?.y].join("|"), resting = key === backdrop.last;
+    backdrop.last = key;
+    if (!resting) {
+      drawBoardGrid(g, s);
+      drawBoardLight(g);
       return;
     }
+    if (backdrop.key !== key) {
+      backdrop.canvas ||= document.createElement("canvas");
+      backdrop.canvas.width = c.width;
+      backdrop.canvas.height = c.height;
+      const ctx = backdrop.canvas.getContext("2d");
+      ctx.setTransform(D, 0, 0, D, 0, 0);
+      drawBoardGrid(ctx, s);
+      drawBoardLight(ctx);
+      backdrop.key = key;
+    }
+    g.drawImage(backdrop.canvas, 0, 0, backdrop.canvas.width / D, backdrop.canvas.height / D);
+  }
+  function drawBoardGrid(ctx, s) {
+    const cols = Math.ceil(W / s / 2) + 2, rows = Math.ceil(H / s / 2) + 2, cx = Math.floor(S.camera.x), cy = Math.floor(S.camera.y),
+      from = pos(cx - cols, cy - rows), to = pos(cx + cols, cy + rows), left = from.x - s / 2, top = from.y - s / 2, right = to.x + s / 2, bottom = to.y + s / 2;
+    ctx.fillStyle = CELL_DARK;
+    ctx.fillRect(left, top, right - left, bottom - top);
+    ctx.fillStyle = CELL_LIGHT;
+    ctx.beginPath();
     for (let y = cy - rows; y <= cy + rows; y++)
-      for (let x = cx - cols; x <= cx + cols; x++) cell(x, y, s);
+      for (let x = cx - cols; x <= cx + cols; x++) if ((x + y) & 1) ctx.rect(left + (x - cx + cols) * s, top + (y - cy + rows) * s, s, s);
+    ctx.fill();
+    ctx.strokeStyle = "#8f9bff1b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = left; x < right + 1; x += s) { ctx.moveTo(x, top); ctx.lineTo(x, bottom); }
+    for (let y = top; y < bottom + 1; y += s) { ctx.moveTo(left, y); ctx.lineTo(right, y); }
+    ctx.stroke();
   }
   // The board is lit from the piece in play and falls into the dark at the edges, like the key art.
-  function drawBoardLight() {
+  function drawBoardLight(ctx) {
     const q = S.player ? pos(S.player.x, S.player.y) : { x: W / 2, y: H / 2 }, far = Math.hypot(W, H) * 0.62;
-    let light = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, Math.min(420, far * 0.62));
-    g.save();
+    let light = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, Math.min(420, far * 0.62));
+    ctx.save();
     light.addColorStop(0, "rgba(104,142,255,.26)");
     light.addColorStop(0.45, "rgba(92,92,232,.11)");
     light.addColorStop(1, "rgba(92,92,232,0)");
-    g.fillStyle = light;
-    g.fillRect(0, 0, W, H);
-    light = g.createRadialGradient(W / 2, H / 2, far * 0.45, W / 2, H / 2, far);
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, W, H);
+    light = ctx.createRadialGradient(W / 2, H / 2, far * 0.45, W / 2, H / 2, far);
     light.addColorStop(0, "rgba(5,6,18,0)");
     light.addColorStop(1, "rgba(5,6,18,.72)");
-    g.fillStyle = light;
-    g.fillRect(0, 0, W, H);
-    g.restore();
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
   }
   function boxPath(x, y, w, h, radius) {
     g.beginPath();
@@ -3401,11 +3415,10 @@
       candidates = S.enemies
         .map((e) => {
           let q = pos(e.x, e.y),
-            offscreen = q.x < 0 || q.x > W || q.y < 0 || q.y > H,
-            danger = e.boss
-              ? e.bossPhase !== "sanctuary" && bossHits(e)
-              : toward(e).x === S.player.x && toward(e).y === S.player.y;
+            offscreen = q.x < 0 || q.x > W || q.y < 0 || q.y > H;
           if (!offscreen) return null;
+          let step = e.boss ? null : toward(e),
+            danger = e.boss ? e.bossPhase !== "sanctuary" && bossHits(e) : step.x === S.player.x && step.y === S.player.y;
           return { e, q, danger, distance: dist(e, S.player) };
         })
         .filter(Boolean)
@@ -3517,6 +3530,17 @@
     drawPrePiece(player.piece, 0, 0, s * PIECE_SCALE, PLAYER_COLOR);
     g.restore();
   }
+  // Every enemy's last move in one stroke, so the glow is blurred once and not once per enemy.
+  function strokeEnemyTrail(trail) {
+    g.beginPath();
+    trail.forEach((move) => {
+      const from = pos(move.x1, move.y1), to = pos(move.x2, move.y2), via = move.via && pos(move.via.x, move.via.y);
+      g.moveTo(from.x, from.y);
+      if (via) g.lineTo(via.x, via.y);
+      g.lineTo(to.x, to.y);
+    });
+    g.stroke();
+  }
   function drawRewind() {
     let replay = S.rewind,
       snapshot = replay && S.rewindHistory[replay.index];
@@ -3524,13 +3548,8 @@
     let savedCamera = S.camera;
     S.camera = { x: snapshot.player.x, y: snapshot.player.y };
     g.clearRect(0, 0, W, H);
-    let s = size(),
-      cols = Math.ceil(W / s / 2) + 2,
-      rows = Math.ceil(H / s / 2) + 2,
-      cx = Math.floor(S.camera.x),
-      cy = Math.floor(S.camera.y);
-    drawBoardGrid(s, cols, rows, cx, cy);
-    drawBoardLight();
+    let s = size();
+    drawBackdrop(s);
     snapshot.terrain.forEach((tile) => terrainTile(tile));
     drawScars(snapshot.enemies, snapshot.wave);
     // Each snapshot preserves the movement that led into this board state.
@@ -3566,18 +3585,7 @@
       g.lineWidth = 2.5;
       g.lineCap = "round";
       g.setLineDash([7, 7]);
-      snapshot.enemyTrail.forEach((trail) => {
-        let start = pos(trail.x1, trail.y1),
-          end = pos(trail.x2, trail.y2);
-        g.beginPath();
-        g.moveTo(start.x, start.y);
-        if (trail.via) {
-          let via = pos(trail.via.x, trail.via.y);
-          g.lineTo(via.x, via.y);
-        }
-        g.lineTo(end.x, end.y);
-        g.stroke();
-      });
+      strokeEnemyTrail(snapshot.enemyTrail);
       g.restore();
     }
     snapshot.items.forEach((item) => fieldItem(item));
@@ -3599,13 +3607,8 @@
       return;
     }
     g.clearRect(0, 0, W, H);
-    let s = size(),
-      cols = Math.ceil(W / s / 2) + 2,
-      rows = Math.ceil(H / s / 2) + 2,
-      cx = Math.floor(S.camera.x),
-      cy = Math.floor(S.camera.y);
-    drawBoardGrid(s, cols, rows, cx, cy);
-    drawBoardLight();
+    let s = size();
+    drawBackdrop(s);
     S.terrain.forEach((tile) => terrainTile(tile));
     drawScars(S.enemies, S.wave);
     drawEmbers(S.emberHazards);
@@ -3662,18 +3665,7 @@
       g.lineWidth = 2;
       g.lineCap = "round";
       g.setLineDash([5, 6]);
-      S.enemyTrail.forEach((t) => {
-        let a = pos(t.x1, t.y1),
-          b = pos(t.x2, t.y2);
-        g.beginPath();
-        g.moveTo(a.x, a.y);
-        if (t.via) {
-          let v = pos(t.via.x, t.via.y);
-          g.lineTo(v.x, v.y);
-        }
-        g.lineTo(b.x, b.y);
-        g.stroke();
-      });
+      strokeEnemyTrail(S.enemyTrail);
       g.restore();
     }
     if (S.trail.length) {
@@ -3778,13 +3770,14 @@
         g.shadowColor = "#ffd166";
         g.shadowBlur = 18;
         g.lineWidth = 2;
+        // One stroke for all eight rays: every stroke blurs its own glow, which is the slow part.
+        g.beginPath();
         for (let i = 0; i < 8; i++) {
           let a = (i * Math.PI) / 4 + t * 0.5;
-          g.beginPath();
           g.moveTo(q.x, q.y);
           g.lineTo(q.x + Math.cos(a) * s * (0.25 + t * 0.7), q.y + Math.sin(a) * s * (0.25 + t * 0.7));
-          g.stroke();
         }
+        g.stroke();
       } else if (["echo", "fork", "cross"].includes(f.type)) {
         let end = pos(f.x2, f.y2);
         let colors = f.type === "fork" ? ["#6ee7ff", "#4b8dff"] : f.type === "cross" ? ["#ffd166", "#ff9f43"] : ["#ff8df5", "#ff4dff"];
@@ -4061,6 +4054,14 @@
     }
     g.restore();
   }
+  // How long the last drawing may stay, in ms. While nothing moves only slow pulses change,
+  // so the board does not need the screen's full rate. 4 ms less than the frame keeps the rhythm even.
+  function frameGap() {
+    if (!S.running) return ui.start.classList.contains("hidden") ? 0 : 500; // the key art covers the board
+    if (!cameraResting || S.autoPlay || S.particles.length || S.effects.length || S.flash > 0) return 0;
+    if (["player", "rewind"].includes(S.phase)) return 1000 / 30 - 4;
+    return ["upgrade", "risk"].includes(S.phase) ? 1000 / 15 - 4 : 0; // behind a window
+  }
   function tick(now) {
     if (coopSession?.suspended) {last=now;requestAnimationFrame(tick);return;}
     if (coopSession?.replaying) {last=now;draw();requestAnimationFrame(tick);return;}
@@ -4073,42 +4074,31 @@
       const cameraTarget=coopSession ? coopSession.roster[coopSession.focus] || S.player : S.player;
       const watched = cameraTarget.x + "," + cameraTarget.y;
       if (watched !== peekedFrom) { peekedFrom = watched; peek = { x: 0, y: 0 }; }
-      S.camera.x += (cameraTarget.x + peek.x - S.camera.x) * Math.min(1, dt * 8);
-      S.camera.y += (cameraTarget.y + peek.y - S.camera.y) * Math.min(1, dt * 8);
+      // The last fraction of a pixel is skipped, so the camera comes to rest and the board can be reused.
+      const glide = (from, to) => (Math.abs(to - from) < 0.002 ? to : from + (to - from) * Math.min(1, dt * 8)), { x: cameraX, y: cameraY } = S.camera;
+      S.camera.x = glide(cameraX, cameraTarget.x + peek.x);
+      S.camera.y = glide(cameraY, cameraTarget.y + peek.y);
+      cameraResting = S.camera.x === cameraX && S.camera.y === cameraY;
       S.flash = Math.max(0, S.flash - dt * 1.8);
-      if (S.optimized) {
-        let particleCount = 0;
-        for (let i = 0; i < S.particles.length; i++) {
-          let p = S.particles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vx *= p.drag || 0.93;
-          p.vy *= p.drag || 0.93;
-          p.angle = (p.angle || 0) + (p.spin || 0) * dt;
-          p.life -= dt;
-          if (p.life > 0) S.particles[particleCount++] = p;
-        }
-        S.particles.length = particleCount;
-        let effectCount = 0;
-        for (let i = 0; i < S.effects.length; i++) {
-          let effect = S.effects[i];
-          effect.life -= dt;
-          if (effect.life > 0) S.effects[effectCount++] = effect;
-        }
-        S.effects.length = effectCount;
-      } else {
-        S.particles.forEach((p) => {
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vx *= p.drag || 0.93;
-          p.vy *= p.drag || 0.93;
-          p.angle = (p.angle || 0) + (p.spin || 0) * dt;
-          p.life -= dt;
-        });
-        S.particles = S.particles.filter((p) => p.life > 0);
-        S.effects.forEach((f) => (f.life -= dt));
-        S.effects = S.effects.filter((f) => f.life > 0);
+      let particleCount = 0;
+      for (let i = 0; i < S.particles.length; i++) {
+        let p = S.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= p.drag || 0.93;
+        p.vy *= p.drag || 0.93;
+        p.angle = (p.angle || 0) + (p.spin || 0) * dt;
+        p.life -= dt;
+        if (p.life > 0) S.particles[particleCount++] = p;
       }
+      S.particles.length = particleCount;
+      let effectCount = 0;
+      for (let i = 0; i < S.effects.length; i++) {
+        let effect = S.effects[i];
+        effect.life -= dt;
+        if (effect.life > 0) S.effects[effectCount++] = effect;
+      }
+      S.effects.length = effectCount;
       if (S.phase === "enemy") {
         S.elapsed += dt;
         let r = Math.min(1, S.elapsed / S.beat);
@@ -4159,17 +4149,7 @@
         }
       } else ui.meter.style.width = "100%";
     }
-    let idleOptimizedFrame =
-      S.optimized &&
-      S.running &&
-      S.phase === "player" &&
-      !S.autoPlay &&
-      !S.particles.length &&
-      !S.effects.length &&
-      S.flash <= 0 &&
-      Math.abs(S.camera.x - S.player.x) < 0.012 &&
-      Math.abs(S.camera.y - S.player.y) < 0.012;
-    if (!idleOptimizedFrame || now - S.lastDraw >= 1000 / 30) {
+    if (now - S.lastDraw >= frameGap()) {
       draw();
       S.lastDraw = now;
     }
@@ -4730,7 +4710,6 @@
   });
   ui.preModeButton.addEventListener("click", openPreModePicker);
   ui.preLegacyButton.addEventListener("click", () => choosePreMode("legacy"));
-  ui.preOptimizedButton.addEventListener("click", () => choosePreMode("optimized"));
   ui.preModeClose.addEventListener("click", () => ui.preModeScreen.classList.add("hidden"));
   $("#pieceSelectClose").addEventListener("click", () => ui.pieceSelect.classList.add("hidden"));
   ui.devPasswordSubmit.addEventListener("click", unlockDevPassword);

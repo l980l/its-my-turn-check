@@ -10,11 +10,13 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, "co-op IDs must remain unique");
 for (const [, id] of script.matchAll(/\$\("#([^"]+)"\)/g))
   assert.ok(ids.includes(id), `existing co-op control #${id} is preserved`);
-for (const asset of ["assets/fonts/Bungee-Regular.ttf", "assets/fonts/GowunBatang-Regular.ttf", "assets/its-my-turn-check-desktop-art.webp"]) {
-  assert.ok(fs.existsSync(path.join(root, asset)));
-  assert.ok(css.includes(asset), "co-op loads the actual shared asset");
-  assert.ok(solo.includes(asset), "co-op and solo share the same asset");
-  assert.ok(html.includes(asset), "critical assets are preloaded");
+const fonts = read("fonts.css"), art = "assets/its-my-turn-check-desktop-art.webp";
+assert.ok(fs.existsSync(path.join(root, art)) && css.includes(art) && solo.includes(art), "co-op and solo share the same key art");
+for (const [, file] of fonts.matchAll(/url\("([^"]+)"\)/g)) assert.ok(fs.existsSync(path.join(root, file)), file + " exists");
+for (const page of [html, solo]) {
+  assert.ok(page.includes('href="fonts.css?v='), "both pages use the same fonts");
+  for (const asset of ["assets/fonts/bungee.woff2", "assets/fonts/gowun-game.woff2", art]) assert.ok(page.includes('href="' + asset + '"'), "critical assets are preloaded");
+  assert.ok(!page.includes(".ttf"), "the 8 MB source font is never downloaded");
 }
 assert.ok(/font-family:\s*"Gowun Batang"/.test(css));
 assert.ok(css.includes('"Bungee", sans-serif'));
