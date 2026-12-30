@@ -1,13 +1,3 @@
-@font-face {
-  font-family: "Bungee";
-  src: url("assets/fonts/Bungee-Regular.ttf") format("truetype");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Gowun Batang";
-  src: url("assets/fonts/GowunBatang-Regular.ttf") format("truetype");
-  font-display: swap;
-}
 :root {
   color-scheme: dark;
   font-family: "Gowun Batang", serif;

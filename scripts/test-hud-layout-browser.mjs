@@ -30,7 +30,7 @@ async function page(width, height, mobile) {
     if (m.method === "Fetch.requestPaused") {
       const r = await send("Fetch.getResponseBody", { requestId: m.params.requestId });
       const body = (r.base64Encoded ? Buffer.from(r.body, "base64").toString() : r.body)
-        .replace(BOOT, "  reset();\n  window.__hud = { S, pos, size, moves };\n  requestAnimationFrame(tick);");
+        .replace(BOOT, "  reset();\n  window.__hud = { S, pos, size, moves, draws: 0, media: 0 };\n  { const real = draw; draw = () => { window.__hud.draws++; real(); }; }\n  { const real = window.matchMedia.bind(window); window.matchMedia = (query) => { window.__hud.media++; return real(query); }; }\n  requestAnimationFrame(tick);");
       send("Fetch.fulfillRequest", { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript" }], body: Buffer.from(body).toString("base64") });
     }
   };
@@ -71,6 +71,16 @@ try {
         cut:cells.filter(c=>c.top<board.top-0.5||c.bottom>board.bottom+0.5||c.left<board.left-0.5||c.right>board.right+0.5).length,
         onMeter:cells.filter(c=>overlap(c,meter)).length,fill:(Math.max(...cells.map(c=>c.bottom))-Math.min(...cells.map(c=>c.top)))/board.height,smallestSlot:Math.min(...slots.map(b=>Math.min(b.width,b.height))),
         meterOnGear:overlap(meter,gear),overflowX:document.documentElement.scrollWidth>innerWidth,playerOffCentre:Math.abs(pos(S.player.x,S.player.y).y-board.height/2)}})()`);
+    // A resting board is drawn about 30 times a second, a covered one less, and a resized one at once (resizing clears it).
+    const rate = await p.ev(`(async()=>{const h=window.__hud,frame=()=>new Promise(r=>requestAnimationFrame(r)),second=()=>new Promise(r=>setTimeout(r,1000));
+      for(let i=0;i<3;i++)await frame();h.S.flash=0;h.S.particles=[];h.S.effects=[];await second();
+      h.draws=h.media=0;await second();const resting=h.draws,media=h.media;
+      let late=0;for(let i=0;i<8;i++){await frame();const before=h.draws;dispatchEvent(new Event("resize"));await frame();if(h.draws===before)late++;}
+      h.S.phase="risk";await frame();h.draws=0;await second();const covered=h.draws;h.S.phase="player";return {resting,media,late,covered}})()`);
+    assert.ok(rate.resting > 5 && rate.resting <= 36, name + ": a resting board saves frames (" + rate.resting + "/s)");
+    assert.ok(rate.covered > 2 && rate.covered <= 20, name + ": a board behind a window saves more (" + rate.covered + "/s)");
+    assert.equal(rate.late, 0, name + ": a resized board is redrawn in the next frame");
+    assert.ok(rate.media < 5, name + ": drawing does not ask for the screen width again and again (" + rate.media + "/s)");
     assert.equal(r.moves, 24, name + ": the queen has 24 moves");
     assert.ok(r.boardTop >= r.barBottom, name + ": the board starts below the XP bar (" + r.boardTop + " < " + r.barBottom + ")");
     assert.deepEqual(r.covered, [], name + ": no legal move is under a HUD control");
