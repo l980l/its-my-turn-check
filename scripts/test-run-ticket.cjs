@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const { createGameHarness } = require("./game-harness.cjs");
 
 // A failed ranking ticket request is retried with backoff while the run lasts.
-const timers = [], calls = [];
+const timers = [];
+const calls = [];
 let failures = 2;
 const h = createGameHarness({
   setTimeout: (fn, ms) => timers.push({ fn, ms }),
@@ -21,10 +22,18 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
   startVerifiedRun();
   await settle();
   assert.equal(S.runTicket.failed, true, "the first request fails");
-  assert.deepEqual(timers.map((t) => t.ms), [5000], "a retry is scheduled");
+  assert.deepEqual(
+    timers.map((t) => t.ms),
+    [5000],
+    "a retry is scheduled",
+  );
   timers.shift().fn();
   await settle();
-  assert.deepEqual(timers.map((t) => t.ms), [10000], "the retry backs off");
+  assert.deepEqual(
+    timers.map((t) => t.ms),
+    [10000],
+    "the retry backs off",
+  );
   timers.shift().fn();
   await settle();
   assert.deepEqual(S.runTicket, { runId: "run-1", runToken: "token-1" }, "a later retry recovers the ticket");

@@ -13,7 +13,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-SOURCES = ["index.html", "coop.html", *sorted(glob.glob("*.js"))]
+SOURCES = ["index.html", "coop.html", *sorted(glob.glob("*.js") + glob.glob("src/**/*.js", recursive=True))]
 text = {ord(ch) for name in SOURCES for ch in open(name, encoding="utf-8").read()}
 latin = set(range(0x20, 0x7F)) | set(range(0xA0, 0x100))
 

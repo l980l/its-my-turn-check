@@ -36,7 +36,6 @@
 node scripts/test-traits.cjs
 node scripts/test-trait-combat.cjs
 node scripts/test-fusion-runtime.cjs
-node scripts/simulate-trait-balance.cjs
 npm run prepare:web
 ```
 

@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const { createGameHarness } = require("./game-harness.cjs");
 
 // Rankings show each record's piece and date, and a solo run submits its piece.
-const urls = [], submits = [];
+const urls = [];
+const submits = [];
 const rows = [
   { name: "Alpha", piece: "knight", score: 1200, message: "", created_at: "2026-11-10T03:00:00Z" },
   { name: "Old", piece: null, score: 900, message: "", created_at: "2026-08-28T03:00:00Z" },
@@ -18,7 +19,7 @@ const h = createGameHarness({
   },
 });
 const { S, ui, loadLeaderboard, submitScore } = h.game;
-const text = (node) => typeof node === "string" ? node : (node.text || "") + node.children.map(text).join("");
+const text = (node) => (typeof node === "string" ? node : (node.text || "") + node.children.map(text).join(""));
 
 (async () => {
   await loadLeaderboard();

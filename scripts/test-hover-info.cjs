@@ -18,7 +18,11 @@ const hover = ({ x, y }) => {
   // Tips show after the mouse rests 2 s on the same target.
   h.advance(2000);
   game.updateEnemyTraitTip();
-  return { hidden: ui.enemyTraitTip.classList.contains("hidden"), name: ui.enemyTraitTipName.textContent, copy: ui.enemyTraitTipCopy.textContent };
+  return {
+    hidden: ui.enemyTraitTip.classList.contains("hidden"),
+    name: ui.enemyTraitTipName.textContent,
+    copy: ui.enemyTraitTipCopy.textContent,
+  };
 };
 
 S.enemies = [
@@ -82,7 +86,8 @@ assert.match(tip.copy, /지금: 예고 중/);
 const bossTip = (kind) => {
   S.enemies = [];
   game.spawnBoss(kind);
-  const b = S.enemies.find((e) => e.boss), edge = game.edgeEnemyTargets().find((t) => t.e === b);
+  const b = S.enemies.find((e) => e.boss);
+  const edge = game.edgeEnemyTargets().find((t) => t.e === b);
   return hover(edge || at(b.x, b.y));
 };
 tip = bossTip("bloodQueen");
@@ -93,4 +98,6 @@ tip = bossTip("checkmateBishop");
 assert.match(tip.copy, /금색 SAFE 칸/);
 assert.match(bossTip("bishop").copy, /대각선 한 줄/);
 assert.match(bossTip("queen").copy, /다른 네 보스의 공격을 차례로 씁니다/);
-console.log("hover info tests passed: enemies with HP/movement/protection, guardian, item, ember, terrain, empty cell, off-screen marker, every boss pattern");
+console.log(
+  "hover info tests passed: enemies with HP/movement/protection, guardian, item, ember, terrain, empty cell, off-screen marker, every boss pattern",
+);

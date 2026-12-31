@@ -6,7 +6,8 @@ const { createGameHarness } = require("./game-harness.cjs");
 // The rank line is gold only when it reports a rank, and a failed lookup is said once.
 // Without the lookup the record form never opens, so a failed or hanging lookup offers a retry.
 let mode = "ok";
-const held = [], timers = [];
+const held = [];
+const timers = [];
 const h = createGameHarness({
   setTimeout: (fn, ms) => timers.push({ fn, ms }),
   fetch: async (url) => {
@@ -16,7 +17,11 @@ const h = createGameHarness({
     const rankQuery = url.includes("&score=gt.");
     if (mode === "rankFails" && rankQuery) return { ok: false, headers: { get: () => null }, text: async () => "" };
     // Two scores above ours (rank 3) and a full board whose 10,000th score is 9,000.
-    return { ok: true, headers: { get: () => "0-0/2" }, text: async () => JSON.stringify(rankQuery ? [] : [{ score: 9000 }]) };
+    return {
+      ok: true,
+      headers: { get: () => "0-0/2" },
+      text: async () => JSON.stringify(rankQuery ? [] : [{ score: 9000 }]),
+    };
   },
 });
 const { game } = h;
@@ -25,7 +30,9 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 const muted = () => ui.resultRank.classList.contains("muted");
 const retryShown = () => !ui.rankRetry.classList.contains("hidden");
 const formShown = () => !ui.scoreSubmit.classList.contains("hidden");
-const LOADING = "현재 점수의 순위를 계산하는 중…", FAILED = "현재 점수의 순위를 불러오지 못했습니다.", RANK_3 = "현재 점수 기준 예상 3위";
+const LOADING = "현재 점수의 순위를 계산하는 중…";
+const FAILED = "현재 점수의 순위를 불러오지 못했습니다.";
+const RANK_3 = "현재 점수 기준 예상 3위";
 const run = (values) => {
   const S = h.reset({ phase: "player" });
   Object.assign(S, { wave: 23, kills: 9, score: 1234, deathReason: "나이트에게 잡힘" }, values);
@@ -36,7 +43,11 @@ const run = (values) => {
 (async () => {
   run();
   assert.equal(ui.resultScore.textContent, "1,234점", "the score is the headline");
-  assert.equal(ui.result.textContent, "23턴 · 9개 처치 · 나이트에게 잡힘", "one line: turns, kills, what took the player");
+  assert.equal(
+    ui.result.textContent,
+    "23턴 · 9개 처치 · 나이트에게 잡힘",
+    "one line: turns, kills, what took the player",
+  );
   assert.equal(ui.resultRank.textContent, LOADING);
   assert.equal(muted(), true, "loading is not a rank");
   await settle();
@@ -135,7 +146,9 @@ const run = (values) => {
   assert.equal(ui.resultRank.textContent, "0점 기록은 랭킹에 오르지 않습니다.");
   assert.equal(muted(), true, "a 0-point run has no rank");
   assert.equal(retryShown(), false, "nor anything to retry");
-  console.log("game over result tests passed: score headline, one line for turns, kills and reason, rank line gold only for a rank, a failed lookup said once with a retry that opens the record form, an 8-second limit, stale answers dropped");
+  console.log(
+    "game over result tests passed: score headline, one line for turns, kills and reason, rank line gold only for a rank, a failed lookup said once with a retry that opens the record form, an 8-second limit, stale answers dropped",
+  );
 })().catch((error) => {
   console.error(error);
   process.exit(1);

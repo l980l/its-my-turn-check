@@ -10,6 +10,14 @@ const volumes = (saved) => {
 };
 
 assert.deepEqual(volumes({}), ["100%", "100%"], "first launch starts at full volume");
-assert.deepEqual(volumes({ "checkbeat-bgm-volume-v1": "40", "checkbeat-sfx-volume-v1": "0" }), ["40%", "0%"], "saved volumes are kept, including mute");
-assert.deepEqual(volumes({ "checkbeat-volume-v5": "60" }), ["60%", "60%"], "the old single volume key still carries over");
+assert.deepEqual(
+  volumes({ "checkbeat-bgm-volume-v1": "40", "checkbeat-sfx-volume-v1": "0" }),
+  ["40%", "0%"],
+  "saved volumes are kept, including mute",
+);
+assert.deepEqual(
+  volumes({ "checkbeat-volume-v5": "60" }),
+  ["60%", "60%"],
+  "the old single volume key still carries over",
+);
 console.log("PASS volume defaults: first launch 100%, saved values and legacy key kept.");

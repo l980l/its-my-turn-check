@@ -11,18 +11,26 @@ const h = createGameHarness({
   fetch: async (url, options = {}) => {
     urls.push(url);
     requests.push(options);
-    return { ok: true, headers: { get: (name) => (name === "content-range" ? range : null) }, text: async () => JSON.stringify(rows) };
+    return {
+      ok: true,
+      headers: { get: (name) => (name === "content-range" ? range : null) },
+      text: async () => JSON.stringify(rows),
+    };
   },
 });
 const { ui, loadLeaderboard } = h.game;
-const row = (score) => ({ name: "P" + score, piece: "queen", score, message: "", created_at: "2026-11-12T03:00:00Z" });
+const row = (score) => ({ name: `P${score}`, piece: "queen", score, message: "", created_at: "2026-11-12T03:00:00Z" });
 
 (async () => {
   await loadLeaderboard();
   assert.equal(requests.at(-1).headers.Prefer, "count=exact", "the board request asks for the total");
   assert.equal(ui.rankingPage.textContent, "1 / 1", "an empty board has one page");
   assert.equal(ui.rankingNext.disabled, true);
-  assert.equal(ui.leaderboardList.children[0].textContent, "기록이 아직 없습니다.\n첫 번째 기록을 남겨보세요.", "the empty board says so in the list");
+  assert.equal(
+    ui.leaderboardList.children[0].textContent,
+    "기록이 아직 없습니다.\n첫 번째 기록을 남겨보세요.",
+    "the empty board says so in the list",
+  );
 
   rows = [row(3), row(2), row(1)];
   range = "0-2/3";
@@ -54,7 +62,11 @@ const row = (score) => ({ name: "P" + score, piece: "queen", score, message: "",
   range = "*/0";
   ui.rankingTabs.children.find((button) => button.dataset.category === "coop").handlers.click();
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(ui.leaderboardList.children[0].textContent, "기록이 아직 없습니다.\n첫 번째 기록을 남겨보세요.", "an empty co-op board says so too");
+  assert.equal(
+    ui.leaderboardList.children[0].textContent,
+    "기록이 아직 없습니다.\n첫 번째 기록을 남겨보세요.",
+    "an empty co-op board says so too",
+  );
   // Short screens show five rows a page; the pager and offsets follow.
   h.context.matchMedia = (query) => ({ matches: query === "(max-height: 799px)" });
   ui.rankingTabs.children[0].handlers.click();
@@ -79,5 +91,7 @@ const row = (score) => ({ name: "P" + score, piece: "queen", score, message: "",
   h.context.fetch = async () => ({ ok: false, text: async () => "down" });
   await loadLeaderboard().catch(() => {});
   assert.equal(ui.leaderboardList.children[0].textContent, "랭킹을 불러오지 못했습니다.\n잠시 후 다시 시도해주세요.");
-  console.log("ranking pager tests passed: totals, empty boards, last page, TOP 1,000 cap, missing header, compact and landscape pages, errors");
+  console.log(
+    "ranking pager tests passed: totals, empty boards, last page, TOP 1,000 cap, missing header, compact and landscape pages, errors",
+  );
 })();

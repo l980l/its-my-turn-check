@@ -1,16 +1,21 @@
 "use strict";
-const assert = require("node:assert/strict");
-const Session = require("../coop-session.js");
-const { createGameHarness } = require("./game-harness.cjs");
+const Session = require("../src/coop-page/session.js");
+const { assert, createGameHarness } = require("./game-harness.cjs");
 
 // While one player picks a reward, the teammate sees the same cards read-only
 // and may tap one to recommend it; the chooser sees which card. After the pick
 // the watcher keeps the panel briefly with the picked card lit.
 const h = createGameHarness({ coop: true, withUpgradeUi: true, withHeldUi: true, seed: 20261023 });
-const e = h.context.window.CoopGame, S = h.game.S, ui = h.game.ui;
+const e = h.context.window.CoopGame;
+const S = h.game.S;
+const ui = h.game.ui;
 const sent = [];
 e.onInput = (message) => sent.push(message);
-const session = Session.create(e, () => {}, () => h.now());
+const session = Session.create(
+  e,
+  () => {},
+  () => h.now(),
+);
 session.start(["queen", "rook"]);
 S.enemies = [];
 const shown = () => !ui.upgrade.classList.contains("hidden");
@@ -24,7 +29,11 @@ assert.ok(shown(), "the teammate sees the reward panel");
 assert.equal(ui.upgradePanel.dataset.watching, "true", "the teammate's panel is read-only");
 assert.equal(ui.coopRewardNote.hidden, false);
 assert.match(ui.coopRewardNote.textContent, /^P1이 고르는 중/);
-assert.equal(ui.choices[0].querySelector("strong").textContent, S.upgradeOptions[0].name, "the watcher sees the chooser's cards");
+assert.equal(
+  ui.choices[0].querySelector("strong").textContent,
+  S.upgradeOptions[0].name,
+  "the watcher sees the chooser's cards",
+);
 assert.equal(ui.reroll.disabled, true, "the watcher cannot reroll");
 
 // A tap from the watcher is sent as a recommendation, not a choice.
@@ -71,10 +80,16 @@ assert.equal(session.choose(1, 0, "upgrade"), true);
 
 // The cards come from the partner's device: markup in one shows as text and never becomes HTML.
 {
-  const crafted = JSON.parse(JSON.stringify(e.snapshot())), markup = "<img src=x onerror=alert(1)>";
-  Object.assign(crafted.world, { phase: "upgrade", upgradeMode: "revive", upgradeOptions: [{ kind: "revive", icon: markup, name: markup, desc: markup }] });
+  const crafted = JSON.parse(JSON.stringify(e.snapshot()));
+  const markup = "<img src=x onerror=alert(1)>";
+  Object.assign(crafted.world, {
+    phase: "upgrade",
+    upgradeMode: "revive",
+    upgradeOptions: [{ kind: "revive", icon: markup, name: markup, desc: markup }],
+  });
   crafted.pendingOwner = 0;
-  const guest = createGameHarness({ coop: true, withUpgradeUi: true, withHeldUi: true, seed: 5 }), api = guest.context.window.CoopGame;
+  const guest = createGameHarness({ coop: true, withUpgradeUi: true, withHeldUi: true, seed: 5 });
+  const api = guest.context.window.CoopGame;
   api.apply(crafted);
   api.present({ view: 1 });
   const icon = guest.game.ui.choices[0].querySelector("b");

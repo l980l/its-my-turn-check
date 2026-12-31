@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const TraitSystem = require("../traits.js");
+const TraitSystem = require("../src/rules/traits.js");
 const { createGameHarness } = require("./game-harness.cjs");
 
 assert.equal(TraitSystem.SLOT_LIMIT, 6);
@@ -19,27 +19,52 @@ assert.equal(TraitSystem.atLevel("chainSpark", 2).rule.xpEvery, 6);
 assert.equal(TraitSystem.atLevel("slipstream", 5).rule.escape, 4);
 assert.throws(() => TraitSystem.atLevel("not-a-trait"), /unknown trait/);
 
-const initial = TraitSystem.offer(1, () => 0.5, []);
+const initial = TraitSystem.offer(() => 0.5, []);
 assert.equal(initial.length, 3);
 assert.ok(initial.every((trait) => trait.level === 1));
 const owned = TraitSystem.traits.slice(0, 6).map((trait) => trait.id);
 const levels = Object.fromEntries(owned.map((id) => [id, 1]));
-const upgrades = TraitSystem.offer(5, () => 0.5, owned, levels);
+const upgrades = TraitSystem.offer(() => 0.5, owned, levels);
 assert.equal(upgrades.length, 3);
 assert.ok(upgrades.every((trait) => owned.includes(trait.id) && trait.level === 2));
 const allCapped = Object.fromEntries(owned.map((id) => [id, TraitSystem.MAX_LEVEL]));
-assert.deepEqual(TraitSystem.offer(5, () => 0.5, owned, allCapped), []);
+assert.deepEqual(
+  TraitSystem.offer(() => 0.5, owned, allCapped),
+  [],
+);
 
 const previous = upgrades.map((trait) => trait.id);
-const rerolled = TraitSystem.offer(5, () => 0.5, owned, levels, previous);
-assert.equal(rerolled.filter((trait) => previous.includes(trait.id)).length, 0, "reroll candidates avoid the previous offer when enough alternatives exist");
-assert.deepEqual(TraitSystem.movement(["longStride", "royalStep"], { longStride: 4, royalStep: 5 }), { stride: 3, royal: 3 }, "Royal Vector adds its bounded stride bonus when both traits are owned");
+const rerolled = TraitSystem.offer(() => 0.5, owned, levels, previous);
+assert.equal(
+  rerolled.filter((trait) => previous.includes(trait.id)).length,
+  0,
+  "reroll candidates avoid the previous offer when enough alternatives exist",
+);
+assert.deepEqual(
+  TraitSystem.movement(["longStride", "royalStep"], { longStride: 4, royalStep: 5 }),
+  { stride: 3, royal: 3 },
+  "Royal Vector adds its bounded stride bonus when both traits are owned",
+);
 
-const targets = [{ x: 3, y: 0, hp: 1 }, { x: 2, y: 1, hp: 1 }, { x: 2, y: -1, hp: 1 }];
-const resolved = TraitSystem.resolve(["shockwave"], {
-  directKill: true, directKills: 1, wave: 1, chain: 1,
-  from: { x: 0, y: 0 }, to: { x: 2, y: 0 }, enemies: targets,
-}, {}, { shockwave: 3 });
+const targets = [
+  { x: 3, y: 0, hp: 1 },
+  { x: 2, y: 1, hp: 1 },
+  { x: 2, y: -1, hp: 1 },
+];
+const resolved = TraitSystem.resolve(
+  ["shockwave"],
+  {
+    directKill: true,
+    directKills: 1,
+    wave: 1,
+    chain: 1,
+    from: { x: 0, y: 0 },
+    to: { x: 2, y: 0 },
+    enemies: targets,
+  },
+  {},
+  { shockwave: 3 },
+);
 assert.equal(resolved.targets.length, 3, "attack levels scale targets while preserving a single trait geometry");
 assert.deepEqual(resolved.activated, ["shockwave"]);
 
@@ -85,7 +110,10 @@ for (let reward = 0; reward < 30; reward++) {
   assert.equal(Object.hasOwn(S.player, "materials"), false, "the old invisible material bag is gone");
 }
 assert.equal(S.player.traits.length, TraitSystem.SLOT_LIMIT, "thirty trait rewards fill exactly six fixed slots");
-assert.ok(S.player.traits.every((id) => S.player.traitLevels[id] === TraitSystem.MAX_LEVEL), "thirty rewards cap all six equipped traits");
+assert.ok(
+  S.player.traits.every((id) => S.player.traitLevels[id] === TraitSystem.MAX_LEVEL),
+  "thirty rewards cap all six equipped traits",
+);
 assert.equal(new Set(S.player.traits).size, TraitSystem.SLOT_LIMIT, "trait slots never duplicate or overflow");
 
 // The shared two-use reroll pool resets on a new run and respects the click lock.
@@ -110,7 +138,9 @@ assert.equal(S.traitRerolls, 2, "a new run restores the shared reroll quota");
 Object.assign(S.player, {
   rank: 2,
   traits: TraitSystem.traits.slice(0, TraitSystem.SLOT_LIMIT).map((trait) => trait.id),
-  traitLevels: Object.fromEntries(TraitSystem.traits.slice(0, TraitSystem.SLOT_LIMIT).map((trait) => [trait.id, TraitSystem.MAX_LEVEL])),
+  traitLevels: Object.fromEntries(
+    TraitSystem.traits.slice(0, TraitSystem.SLOT_LIMIT).map((trait) => [trait.id, TraitSystem.MAX_LEVEL]),
+  ),
 });
 S.score = 7;
 openUpgrade(true);
@@ -120,4 +150,6 @@ chooseUpgrade(0);
 assert.equal(S.score, 1007, "all-capped slots grant the fixed score bonus rather than an unusable trait");
 assert.equal(S.phase, "player");
 
-console.log("trait progression tests passed: 13 standalone traits, levels 1-5, offers, reroll exclusion, 30 real reward flows, fixed slots and capped rewards");
+console.log(
+  "trait progression tests passed: 13 standalone traits, levels 1-5, offers, reroll exclusion, 30 real reward flows, fixed slots and capped rewards",
+);
