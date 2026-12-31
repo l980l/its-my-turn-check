@@ -87,8 +87,8 @@ const measure = (
 try {
   const [solo, a, b] = await Promise.all([
     page("/index.html", "window.__hud"),
-    page("/coop.html", `${G}?.CoopGame`),
-    page("/coop.html", `${G}?.CoopGame`),
+    page("/coop.html", `${G}?.CoopGame && ${G}.__hud`),
+    page("/coop.html", `${G}?.CoopGame && ${G}.__hud`),
   ]);
   await solo.ev("document.querySelector('#startButton').click()");
   await wait(200);
