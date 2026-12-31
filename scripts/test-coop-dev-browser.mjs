@@ -55,6 +55,28 @@ try {
     source:
       "localStorage.setItem('its-my-turn-start-piece','queen');window.channelCalls=0;window.supabase={createClient(){channelCalls++;throw new Error('Local DEV must not initialize networking')}};",
   });
+  // Leaving while the second board still loads: the test must not start behind the lobby.
+  await send("Page.navigate", { url: `${base}/coop.html` });
+  for (let i = 0; i < 100; i++) {
+    if (
+      await ev(
+        "Boolean(document.querySelector('#coopFrame0')?.contentWindow?.CoopGame) && document.readyState === 'complete'",
+      )
+    )
+      break;
+    await wait(30);
+  }
+  await ev("document.querySelector('#devButton').click(); document.querySelector('#leaveButton').click()");
+  for (let i = 0; i < 100; i++) {
+    if (await ev("Boolean(document.querySelector('#coopFrame1').contentWindow.CoopGame)")) break;
+    await wait(30);
+  }
+  await wait(300);
+  assert.deepEqual(
+    await ev("[document.querySelector('#coopApp').dataset.screen, document.querySelector('#phaseText').textContent]"),
+    ["lobby", "WAITING"],
+    "leaving during loading cancels the local test",
+  );
   for (const [width, height] of [
     [320, 568],
     [390, 844],

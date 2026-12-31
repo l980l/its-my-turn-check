@@ -1,0 +1,149 @@
+/* Phone sizes that several windows share, and the chain counter. */
+@media (max-width: 560px) {
+  #startScreen {
+    /* Use the same key art as desktop: this portrait crop keeps the queen and enemy line in frame. */
+    background-image: image-set(
+      url("../assets/its-my-turn-check-desktop-art.webp") type("image/webp"),
+      url("../assets/its-my-turn-check-desktop-art.png") type("image/png")
+    );
+    background-position: 22% center;
+  }
+  #startScreen .start-menu {
+    top: max(146px, calc(env(safe-area-inset-top) + 132px));
+    right: max(12px, env(safe-area-inset-right));
+    width: min(calc(65vw / var(--ui-scale, 1)), 310px);
+    min-width: 0;
+    transform: none;
+  }
+  #startScreen .start-title {
+    font-size: clamp(21px, calc(6.4vw / var(--ui-scale, 1)), 30px);
+  }
+  .build-version {
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    font-size: 12px;
+  }
+  #startScreen .start-menu button {
+    min-height: 0;
+    padding: 7px 1px 10px;
+    font-size: clamp(17px, calc(5.3vw / var(--ui-scale, 1)), 24px);
+  }
+  .leaderboard-panel {
+    width: min(calc(94vw / var(--ui-scale, 1)), 630px);
+    padding: 18px 12px 16px;
+  }
+  .leaderboard-sheet {
+    padding: 12px 8px 10px;
+  }
+  .leaderboard-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    column-gap: 7px;
+    padding: 0 9px;
+  }
+  .leaderboard-message {
+    font-size: 13px;
+  }
+  .leaderboard-score {
+    font-size: 14px;
+  }
+  .leaderboard-tabs {
+    padding: 0 6px;
+  }
+  .leaderboard-tab {
+    padding: 0 1px;
+    font-size: 12px;
+  }
+  .leaderboard-tab[aria-selected="true"]::before {
+    left: -7px;
+    width: 6px;
+    height: 6px;
+    background: radial-gradient(circle at 0 0, transparent 5.5px, var(--sheet-line) 6px, var(--sheet) 7px);
+  }
+  .leaderboard-tab[aria-selected="true"]::after {
+    right: -7px;
+    width: 6px;
+    height: 6px;
+    background: radial-gradient(circle at 100% 0, transparent 5.5px, var(--sheet-line) 6px, var(--sheet) 7px);
+  }
+  .leaderboard-tab .leaderboard-piece {
+    margin: 0;
+    font-size: 19px;
+  }
+  .leaderboard-tab-name {
+    display: none;
+  }
+  .trait-codex-panel {
+    width: min(calc(94vw / var(--ui-scale, 1)), 630px);
+    padding: 24px 16px;
+  }
+  .trait-codex-list {
+    grid-template-columns: 1fr;
+  }
+}
+#comboToast {
+  position: absolute;
+  z-index: 7;
+  top: max(150px, calc(env(safe-area-inset-top) + 130px));
+  left: 50%;
+  transform: translate(-50%, -18px) scale(0.72);
+  opacity: 0;
+  color: #fff;
+  font:
+    700 clamp(28px, calc(5vw / var(--ui-scale, 1)), 48px) / 1 "Gowun Batang",
+    serif;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#comboToast.show {
+  animation: combo-pop 0.95s ease-out forwards;
+}
+.intro h1 {
+  font-size: clamp(36px, calc(8vw / var(--ui-scale, 1)), 72px);
+  line-height: 0.94;
+}
+@media (max-height: 519px) and (min-width: 561px) {
+  #comboToast {
+    top: 45%;
+    left: 15%;
+    font-size: 24px;
+  }
+}
+/* These windows reach the corner on phones; settings stay on the menu behind them. */
+#app:has(:is(#rankingScreen, #traitCodexScreen, #tutorialScreen, #pieceSelectScreen, #gameOverScreen):not(.hidden))
+  .sound-control {
+  visibility: hidden;
+}
+@media (max-width: 560px) {
+  .panel {
+    max-width: calc(100vw / var(--ui-scale, 1) - 20px);
+  }
+}
+@keyframes combo-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.72);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.16);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.94);
+  }
+}
+@media (max-width: 560px) {
+  #comboToast {
+    top: auto;
+    bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px));
+    font-size: 30px;
+  }
+  .hud {
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+}

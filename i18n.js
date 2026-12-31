@@ -51,13 +51,13 @@
     [/^시작$/, () => "Start"],
     [/^이어받음$/, () => "Took over"],
     [/^P(\d)의 이름을 기다리는 중…$/, (_, n) => `Waiting for P${n}’s name…`],
-    [/^랭킹 서버에 연결하지 못해 등록할 수 없어요\.$/, () => "Can’t submit: no connection to the ranking server."],
+    [/^랭킹 서버에 연결하지 못해 등록할 수 없습니다\.$/, () => "Can’t submit: no connection to the ranking server."],
     [/^등록하는 중…$/, () => "Submitting…"],
     [
-      /^2인 랭킹에 등록했어요\. 메인 화면 랭킹의 2인 탭에서 볼 수 있어요\.$/,
+      /^2인 랭킹에 등록했습니다\. 메인 화면 랭킹의 2인 탭에서 볼 수 있습니다\.$/,
       () => "Submitted! See the 2P tab of the ranking on the main menu.",
     ],
-    [/^등록하지 못했어요\. ?(.*)$/, () => "Couldn’t submit. Please try again."],
+    [/^등록하지 못했습니다\. ?(.*)$/, () => "Couldn’t submit. Please try again."],
   ];
   function record(text) {
     if (!en || !text) return text;

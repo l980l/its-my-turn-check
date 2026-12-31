@@ -17,7 +17,7 @@ const PHASE_TEXTS = {
         hint: T("내 차례 · 이동할 칸을 고르세요", "Your turn · Choose a tile"),
         turn: "mine",
       };
-    const hint = T(`${name} 차례 · 칸을 누르면 이동을 추천해요`, `${name}’s turn · Tap a tile to suggest a move`);
+    const hint = T(`${name} 차례 · 칸을 누르면 이동을 추천합니다`, `${name}’s turn · Tap a tile to suggest a move`);
     return { title: `${name} TURN`, hint, turn: "ally" };
   },
   acting({ actor }, me) {
@@ -34,9 +34,9 @@ const PHASE_TEXTS = {
   },
   risk: () => ({
     title: "RISK",
-    hint: T("위험 계약 투표 · 둘 다 수락해야 계약이 걸립니다", "Risky Contract vote · Both must accept"),
+    hint: T("위험한 계약 투표 · 둘 다 수락해야 계약이 걸립니다", "Risky Contract vote · Both must accept"),
   }),
-  enemy: () => ({ title: "ENEMY TURN", hint: T("몬스터 이동", "Enemies are moving") }),
+  enemy: () => ({ title: "ENEMY TURN", hint: T("적 이동", "Enemies are moving") }),
 };
 
 function renderStatusLine(flow) {

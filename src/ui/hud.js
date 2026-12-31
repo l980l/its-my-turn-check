@@ -102,7 +102,7 @@ function statusChips() {
     chips.push([
       "#f45cf4",
       T(
-        `위험 계약 <b>${state.riskBeats}</b>턴`,
+        `위험한 계약 <b>${state.riskBeats}</b>턴`,
         `Risky Contract <b>${state.riskBeats}</b> ${turnWord(state.riskBeats)}`,
       ),
     ]);
@@ -177,15 +177,8 @@ function showCombo(chain, fromChain) {
   showStep(first);
 }
 
-function showStatus({ phase, beat, hint }) {
-  if (phase !== undefined) ui.phase.textContent = phase;
-  if (beat !== undefined) ui.beat.textContent = beat;
-  if (hint !== undefined) ui.hint.textContent = hint;
-}
-
 export function initHud() {
   on(EVENTS.statsChanged, renderHud);
-  on(EVENTS.status, showStatus);
   on(EVENTS.chainGrew, ({ chain, from }) => showCombo(chain, from));
   on(EVENTS.chainEnded, hideCombo);
   on(EVENTS.growthNoticed, () => advanceGrowthNotice());

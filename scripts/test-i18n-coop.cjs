@@ -93,7 +93,7 @@ assert.equal(en.I18n.en, true);
   const script = readFolder("coop-page");
   const records = [
     "P1의 이름을 기다리는 중…",
-    "등록하지 못했어요. 랭킹 서버 오류",
+    "등록하지 못했습니다. 랭킹 서버 오류",
     "적에게 잡혔습니다.",
     "적에게 잡혔습니다",
     "P1 이동",

@@ -1,0 +1,272 @@
+/* The ranking. */
+/* Fixed size: the tabs, the row count and the row height never depend on
+       the board, so switching tabs or pages does not resize the panel. */
+.leaderboard-panel {
+  --sheet: #161a38;
+  --sheet-line: #414a80;
+  --rows: 10;
+  --row-h: 50px;
+  --row-gap: 6px;
+  width: min(calc(94vw / var(--ui-scale, 1)), 680px);
+  max-width: 680px;
+  max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px);
+  overflow: auto;
+  padding: 22px 28px 26px;
+  text-align: left;
+}
+@media (max-height: 799px) {
+  .leaderboard-panel {
+    --rows: 5;
+  }
+}
+/* Landscape phones: three rows and a tighter frame so the pager stays on screen. */
+@media (max-height: 519px) {
+  .leaderboard-panel {
+    --rows: 3;
+    padding: 12px 20px 14px;
+  }
+  .leaderboard-head {
+    margin-bottom: 6px;
+  }
+  .leaderboard-sheet {
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+  .leaderboard-pagination {
+    margin-top: 8px;
+  }
+  .leaderboard-pagination button {
+    padding: 7px 14px;
+  }
+}
+.leaderboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+#app .leaderboard-head h2 {
+  margin: 0;
+  color: #f3fbff;
+  font-family: "Bungee", sans-serif !important;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.leaderboard-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin: -8px -12px -8px 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e0e8f6;
+  font: 400 26px/1 sans-serif;
+}
+.leaderboard-close:hover,
+.leaderboard-close:focus-visible {
+  color: #fff;
+  filter: none;
+  transform: none;
+}
+.leaderboard-sheet {
+  position: relative;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--sheet-line);
+  border-radius: 10px;
+  background: var(--sheet);
+}
+.leaderboard-list {
+  display: grid;
+  grid-auto-rows: var(--row-h);
+  align-content: start;
+  gap: var(--row-gap);
+  height: calc(var(--rows) * var(--row-h) + (var(--rows) - 1) * var(--row-gap));
+}
+.leaderboard-list:has(.leaderboard-empty) {
+  align-content: center;
+}
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  align-content: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #0d1026;
+}
+.leaderboard-rank {
+  color: #ffd166;
+  font: 700 15px monospace;
+}
+.leaderboard-name {
+  overflow: hidden;
+  color: #f2f5ff;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaderboard-row > .leaderboard-rank {
+  grid-area: 1 / 1 / span 2;
+}
+.leaderboard-row > .leaderboard-name {
+  grid-area: 1 / 2;
+}
+.leaderboard-row:not(:has(.leaderboard-message)) > .leaderboard-name {
+  grid-row: 1 / span 2;
+}
+.leaderboard-row > .leaderboard-score {
+  grid-area: 1 / 3 / span 2;
+}
+.leaderboard-message {
+  grid-area: 2 / 2;
+  overflow: hidden;
+  color: #bfc5df;
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaderboard-score {
+  color: #53f0e4;
+  font: 700 16px monospace;
+  text-align: right;
+}
+.leaderboard-piece {
+  margin-right: 5px;
+  color: #ffd166;
+  font:
+    400 1.45em/1 "Apple Symbols",
+    "Segoe UI Symbol",
+    serif;
+  vertical-align: -0.12em;
+}
+.leaderboard-date {
+  display: block;
+  margin-top: 2px;
+  color: #8f96b8;
+  font: 400 13px monospace;
+}
+.leaderboard-empty {
+  padding: 30px 0;
+  color: #aeb4ce;
+  text-align: center;
+  white-space: pre-line;
+}
+/* Browser-style tabs: the selected tab joins the sheet below it, with
+       curved feet; the others sit flat, split by thin separators. */
+.leaderboard-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  margin: 0 0 -1px;
+  padding: 0 10px;
+}
+.leaderboard-tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  box-shadow: none;
+  color: #8f96b8;
+  font:
+    600 13px "Space Grotesk",
+    sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: visible;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.leaderboard-tab:hover {
+  transform: none;
+  filter: none;
+  color: #dce3ff;
+  background: #ffffff0b;
+}
+.leaderboard-tab:focus-visible {
+  outline: 2px solid #53f0e4;
+  outline-offset: -4px;
+}
+.leaderboard-tab:not([aria-selected="true"]) + .leaderboard-tab:not([aria-selected="true"])::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 11px;
+  bottom: 11px;
+  width: 1px;
+  background: #ffffff24;
+}
+.leaderboard-tab[aria-selected="true"] {
+  z-index: 1;
+  height: 42px;
+  border-color: var(--sheet-line);
+  background: var(--sheet);
+  color: #fff;
+}
+.leaderboard-tab[aria-selected="true"]::before,
+.leaderboard-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+.leaderboard-tab[aria-selected="true"]::before {
+  left: -11px;
+  background: radial-gradient(circle at 0 0, transparent 9.5px, var(--sheet-line) 10px, var(--sheet) 11px);
+}
+.leaderboard-tab[aria-selected="true"]::after {
+  right: -11px;
+  background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--sheet-line) 10px, var(--sheet) 11px);
+}
+.leaderboard-tab[aria-selected="true"] .leaderboard-piece {
+  color: #ffd166;
+}
+.leaderboard-tab .leaderboard-piece {
+  margin-right: 4px;
+  color: inherit;
+  font-size: 17px;
+  vertical-align: -2px;
+}
+.leaderboard-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 12px;
+}
+.leaderboard-pagination button {
+  min-width: 88px;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.leaderboard-pagination button:disabled {
+  cursor: default;
+  opacity: 0.32;
+  filter: none;
+  transform: none;
+}
+.leaderboard-pagination span {
+  min-width: 54px;
+  color: #c7cce3;
+  font: 700 14px monospace;
+  letter-spacing: 0.08em;
+  text-align: center;
+}

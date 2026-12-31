@@ -17,7 +17,6 @@ const countDown = (left, total) => fillMeter(Math.max(0, left / total) * 100, "#
 const METERS = {
   enemy() {
     fillMeter(Math.min(1, state.elapsed / state.beat) * 100, "#f45cf4", "#f45cf4");
-    ui.beat.textContent = `${Math.max(0, state.beat - state.elapsed).toFixed(1)}s`;
   },
   player() {
     const { displayChain } = state;

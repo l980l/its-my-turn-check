@@ -1,11 +1,9 @@
 import { EVENTS, emit } from "../core/events.js";
 import { state } from "../core/state.js";
-import { T } from "../core/text.js";
 import { rollBossOrder } from "./bosses.js";
 import { addDeathBurst } from "./effects.js";
 import { refreshMoves } from "./movement.js";
 import { rememberRewind } from "./rewind-log.js";
-import { STATUS, announce } from "./status.js";
 
 const freshPawn = (x, y) => ({ x, y, type: "pawn", face: { x: 0, y: 1 }, hp: 1, maxHp: 1 });
 
@@ -41,7 +39,6 @@ const freshRun = () => ({
   items: [],
   emberHazards: [],
   terrain: [],
-  terrainNotice: "",
   wormholeId: 0,
   bossOrder: rollBossOrder(),
   elapsedPlaySeconds: 0,
@@ -87,7 +84,6 @@ export function startDeath() {
   rememberRewind(`CHECKMATE · ${state.deathReason || "CAPTURED"}`);
   state.phase = "dead";
   state.death = 0.55;
-  announce(T("당신의 말이 체스판에서 부서집니다.", "Your piece shatters on the board."), STATUS.captured);
   addDeathBurst(state.player.x, state.player.y);
   emit(EVENTS.sound, { kind: "death" });
 }

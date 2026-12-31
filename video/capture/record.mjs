@@ -259,7 +259,7 @@ async function record(scene, browser, server, dir) {
     };
     const ready =
       count === 2 || scene.page === "coop"
-        ? "Boolean(document.querySelector('#coopFrame1')?.contentWindow?.CoopGame)"
+        ? "Boolean(document.querySelector('#coopFrame0')?.contentWindow?.CoopGame)"
         : "Boolean(window.__S&&window.__G)";
     for (const page of pages) {
       let ok = false;

@@ -18,6 +18,13 @@ assert.ok(html.includes("<strong>게임 설정</strong>"), "settings title");
 assert.doesNotMatch(html, /GAME SETTINGS|OFFSCREEN ICONS|ENEMY PATHS|UI SIZE/, "settings labels are Korean");
 const coop = fs.readFileSync(path.join(__dirname, "..", "coop.html"), "utf8") + readFolder("coop-page");
 assert.doesNotMatch(coop, /웨이브|내 말|두 말/, "the co-op screens say 턴 and 기물 too");
+// Everything a player can read, in one voice: 적 (not 몬스터), 위험한 계약, points in 점, and 합니다 sentences.
+const everything = `${html}${coop}${["ui", "rules", "coop", "net"].map(readFolder).join("")}`.replace(
+  /^\s*\/\/.*$/gm,
+  "",
+);
+assert.doesNotMatch(everything, /몬스터|위험 계약|\d PTS|\} PTS/, "one word for each thing");
+assert.doesNotMatch(everything, /(?:어|아|해|돼|예|에)요[."`]/, "sentences end the same way (~합니다)");
 
 // A capture names the piece in Korean, and the result line counts turns and 점수.
 const h = createGameHarness({ seed: 20261214 });

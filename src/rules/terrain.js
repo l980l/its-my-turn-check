@@ -43,7 +43,6 @@ function addTerrain(type) {
     state.terrain.push({ ...a, type, pair }, { ...b, type, pair });
     addBurst(a.x, a.y, "#b971ff", 20);
     addBurst(b.x, b.y, "#b971ff", 20);
-    state.terrainNotice = type;
     return true;
   }
   const pattern = randomTerrainShape(type);
@@ -69,7 +68,6 @@ function addTerrain(type) {
   state.terrain.push(...cells.map((cell) => ({ ...cell, type })));
   const color = { amplifier: "#5a8dff", inhibitor: "#ff5577" }[type] || "#6d718d";
   cells.forEach((cell) => addBurst(cell.x, cell.y, color, 10));
-  state.terrainNotice = type;
   return true;
 }
 

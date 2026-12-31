@@ -3,7 +3,6 @@ import { cellKey, distance, knightCorner } from "../core/geometry.js";
 import { forwardToSession } from "../core/party.js";
 import { captureReason } from "../core/pieces.js";
 import { state } from "../core/state.js";
-import { T } from "../core/text.js";
 import { currentBoss } from "./board.js";
 import { BOSS_EVERY, advanceBoss, bossWouldHit, chooseSafeCells, spawnBoss } from "./bosses.js";
 import { endChain } from "./chain.js";
@@ -12,19 +11,16 @@ import { healEnemies, spawnEnemy, stepToward } from "./enemies.js";
 import { spawnFieldItem } from "./field-items.js";
 import { refreshMoves } from "./movement.js";
 import { rememberRewind } from "./rewind-log.js";
-import { STATUS, announce } from "./status.js";
 import { spawnTerrainByWave } from "./terrain.js";
-import { playerTurnHint } from "./turn-hint.js";
 
 export const RISK_EVERY = 20;
 const RISK_TURNS = 10;
 
-function capturePlayer(reason, hint, status) {
+function capturePlayer(reason) {
   state.phase = "captured";
   state.captureTimer = 0.34;
   state.flash = 0;
   state.deathReason = reason;
-  announce(hint, status);
 }
 
 // Embers left by fallen enemies go off. Returns true when that caught the player.
@@ -34,7 +30,7 @@ function detonateEmbers(shielded) {
   detonating.forEach((hazard) => addBurst(hazard.x, hazard.y, "#ff9f43", 18));
   const caught = detonating.some((hazard) => hazard.x === state.player.x && hazard.y === state.player.y);
   if (shielded || state.grace > 0 || !caught) return false;
-  capturePlayer("잔불 폭발", T("잔불이 남은 칸에서 턴을 끝냈습니다.", "You ended your turn on an ember."));
+  capturePlayer("잔불 폭발");
   return true;
 }
 
@@ -51,22 +47,14 @@ function strikeWithBoss(shielded) {
   const { bossName } = strike.boss;
   if (strike.sanctuary) {
     addBurst(player.x, player.y, "#ff5577", 48);
-    capturePlayer(
-      `${bossName}의 심판`,
-      T(`${bossName}의 심판 때 SAFE 칸에 있지 않았습니다.`, `You weren’t on a SAFE tile for ${bossName}’s judgement.`),
-      STATUS.judgement,
-    );
+    capturePlayer(`${bossName}의 심판`);
     return true;
   }
   strike.boss.x = player.x;
   strike.boss.y = player.y;
   state.enemyTrail.push({ x1: strike.from.x, y1: strike.from.y, x2: player.x, y2: player.y });
   addBurst(player.x, player.y, "#ff5577", 36);
-  capturePlayer(
-    `${bossName}의 예고 공격`,
-    T(`${bossName}의 예고선을 피하지 못했습니다.`, `You were on ${bossName}’s warning line.`),
-    STATUS.bossStrike,
-  );
+  capturePlayer(`${bossName}의 예고 공격`);
   return true;
 }
 
@@ -107,11 +95,7 @@ function moveEnemies(shielded) {
       if (captures) addBurst(player.x, player.y, "#ff5577", 28);
     });
   if (killer) {
-    capturePlayer(
-      captureReason(killer.type),
-      T("적 말이 당신의 칸을 점령했습니다.", "An enemy captured you."),
-      STATUS.captured,
-    );
+    capturePlayer(captureReason(killer.type));
     return true;
   }
   if (reached && shielded) addBurst(player.x, player.y, "#8eeaff", 20);
@@ -156,24 +140,15 @@ export function beginPlayerTurn() {
   if (state.noMove) {
     state.phase = "enemy";
     state.elapsed = 0;
-    announce(
-      T("갈 수 있는 칸이 없습니다 — 적 턴으로 넘어갑니다.", "You have no moves — the enemy turn begins."),
-      STATUS.noMove,
-    );
     return;
   }
   const boss = currentBoss();
   if (boss?.bossPhase === "sanctuary" && !boss.safeCells?.length) chooseSafeCells(boss);
-  const missed = boss?.replaced ? T(`${boss.replaced} 처치 실패 — `, `${boss.replaced} got away — `) : "";
-  if (missed) boss.replaced = "";
-  announce(missed + playerTurnHint(boss, state.terrainNotice), STATUS.yourMove);
-  state.terrainNotice = "";
 }
 
 export function offerRisk() {
   state.phase = "risk";
   emit(EVENTS.riskOffered);
-  announce(T("위험 계약을 수락하거나 거절하세요.", "Accept or skip the Risky Contract."));
 }
 
 export function resolveRisk(accept) {

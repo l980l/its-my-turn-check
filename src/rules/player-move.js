@@ -2,7 +2,6 @@ import { EVENTS, emit } from "../core/events.js";
 import { knightCorner } from "../core/geometry.js";
 import { forwardToSession, party } from "../core/party.js";
 import { state } from "../core/state.js";
-import { T } from "../core/text.js";
 import { isWall, wormholeExit } from "./board.js";
 import { growChain } from "./chain.js";
 import { damageEnemies } from "./combat.js";
@@ -14,7 +13,6 @@ import { moveOffsets, refreshMoves } from "./movement.js";
 import { chainMultiplier, gainXp, xpNeed } from "./progress.js";
 import { openUpgrade } from "./rewards.js";
 import { rememberRewind } from "./rewind-log.js";
-import { STATUS, announce } from "./status.js";
 import * as TraitSystem from "./traits.js";
 
 const heldRule = (player, id) =>
@@ -103,7 +101,6 @@ function passWormhole(player, tally) {
   addBurst(entrance.x, entrance.y, "#b971ff", 18);
   addBurst(player.x, player.y, "#b971ff", 18);
   landOn(player, tally, () => state.enemies.filter((enemy) => enemy.x === player.x && enemy.y === player.y));
-  announce(T("웜홀을 통과했습니다.", "You went through a wormhole."));
 }
 
 const traitTargets = (tally) =>
@@ -216,37 +213,21 @@ function showGrowthEffects(player, tally, traitFx, stride) {
   else if (stride.ids.some((id) => player.mastered[id])) addGrowthEffect("masterStrike", player.x, player.y);
 }
 
-function keepTurn(hint) {
+function keepTurn() {
   state.flash = 1;
   refreshMoves();
-  if (hint) announce(hint);
 }
 
 // An attack, a Silver Necklace or an escape trait keeps the turn; otherwise the enemies move next.
-function finishMove(player, tally, scoreGain) {
+function finishMove(player, tally) {
   if (tally.attacked) {
     growChain(tally.kills);
-    keepTurn(
-      tally.kills
-        ? T(
-            `연속 수 ×${state.chain}! +${scoreGain.toLocaleString()}점 · 한 번 더 움직일 수 있습니다.`,
-            `Chain ×${state.chain}! +${scoreGain.toLocaleString()} pts · You can move again.`,
-          )
-        : T(
-            "장갑 적을 타격했습니다! 마무리할 때까지 한 번 더 움직이세요.",
-            "Hit! The enemy survived, so move again to finish it.",
-          ),
-    );
+    keepTurn();
     return;
   }
   if (state.extendedMoves > 0) {
     state.extendedMoves--;
-    keepTurn(
-      T(
-        `은 목걸이 — 처치 없이 한 번 더 움직입니다. (${state.extendedMoves}회 남음)`,
-        `Silver Necklace — move again without a kill. (${state.extendedMoves} left)`,
-      ),
-    );
+    keepTurn();
     return;
   }
   if (TraitSystem.escape(player.traits, state.wave, player.traitMemory, player.traitLevels, player.mastered)) {
@@ -261,10 +242,6 @@ function finishMove(player, tally, scoreGain) {
   }
   state.phase = "enemy";
   state.elapsed = 0;
-  announce(
-    T("다음 박자에 모든 적이 동시에 움직입니다.", "All enemies move at once on the next beat."),
-    STATUS.enemyBeat,
-  );
 }
 
 export function playerMove(target) {
@@ -316,5 +293,5 @@ export function playerMove(target) {
   emit(EVENTS.statsChanged);
   emit(EVENTS.traitsFired, { ids: tally.firedTraits, chain });
   if (player.xp >= xpNeed(player.rank)) openUpgrade(true, tally.kills);
-  else finishMove(player, tally, scoreGain);
+  else finishMove(player, tally);
 }

@@ -3,7 +3,6 @@ import { state } from "../core/state.js";
 import { T } from "../core/text.js";
 import { xpNeed } from "../rules/progress.js";
 import { openUpgrade } from "../rules/rewards.js";
-import { announce } from "../rules/status.js";
 import { runEnemyTurn } from "../rules/turns.js";
 import { $, ui } from "../ui/dom.js";
 import { closeDevPick, openDevPick } from "./dev-pick.js";
@@ -22,7 +21,6 @@ function devPawn() {
   if (!state.running || state.phase === "devpick") return;
   const { x, y } = state.moves[0] || { x: state.player.x + 1, y: state.player.y };
   state.enemies.push({ x, y, type: "pawn", face: { x: 0, y: 1 }, hp: 1, maxHp: 1 });
-  announce(T("DEV: 인접한 폰을 생성했습니다.", "DEV: Spawned a pawn next to you."));
 }
 
 export function devBeat() {
@@ -40,7 +38,6 @@ function devSpeed() {
   if (state.phase === "devpick") return;
   state.devSpeed = SPEEDS[(SPEEDS.indexOf(state.devSpeed) + 1) % SPEEDS.length];
   showSpeed();
-  announce(T("DEV: 게임 속도 ×", "DEV: Game speed ×") + state.devSpeed);
 }
 
 function showAuto() {
@@ -52,11 +49,6 @@ function devAuto() {
   state.autoPlay = !state.autoPlay;
   state.autoElapsed = 0;
   showAuto();
-  announce(
-    state.autoPlay
-      ? T("DEV: 자동 플레이를 시작합니다.", "DEV: Auto-play on.")
-      : T("DEV: 자동 플레이를 멈췄습니다.", "DEV: Auto-play off."),
-  );
 }
 
 function showPlayTime() {

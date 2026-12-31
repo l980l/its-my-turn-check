@@ -30,6 +30,12 @@ body {
   color: #eef3ff;
   touch-action: none;
 }
+/* Korean breaks between words, not inside them; a long name or link may still break. */
+p,
+li {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
 #app {
   position: relative;
   height: 100dvh;
@@ -75,21 +81,6 @@ canvas {
   font-size: 9px;
   letter-spacing: 0.18em;
 }
-.turn {
-  text-align: center;
-  font-family: "DM Mono", monospace;
-  letter-spacing: 0.15em;
-}
-.turn span {
-  color: #f45cf4;
-  font-size: 11px;
-}
-.turn strong {
-  display: block;
-  color: #fff;
-  font-size: 19px;
-  margin-top: 6px;
-}
 .stats {
   justify-self: end;
   display: flex;
@@ -103,18 +94,6 @@ canvas {
 .stats b {
   color: #ffd166;
   font-size: 20px;
-}
-.hint {
-  position: absolute;
-  z-index: 2;
-  top: 96px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(calc(90vw / var(--ui-scale, 1)), 540px);
-  text-align: center;
-  color: #c8cbe0;
-  font-size: 14px;
-  pointer-events: none;
 }
 .meter {
   position: absolute;
@@ -285,19 +264,12 @@ button b {
   .brand small {
     font-size: 7px;
   }
-  .turn strong {
-    font-size: 14px;
-  }
   .stats {
     gap: 7px;
     font-size: 9px;
   }
   .stats b {
     font-size: 15px;
-  }
-  .hint {
-    top: 75px;
-    font-size: 12px;
   }
   .choices {
     gap: 7px;

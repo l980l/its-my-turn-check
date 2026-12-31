@@ -1,0 +1,51 @@
+/* The Risky Contract. */
+#riskScreen .panel {
+  width: min(calc(90vw / var(--ui-scale, 1)), 420px);
+  padding: 28px 24px 24px;
+  border-color: #f45cf466;
+}
+#riskScreen h2 {
+  margin: 0 0 16px;
+  font-size: 26px;
+}
+#riskScreen .risk-cost {
+  margin: 0;
+  color: #efb7c9;
+  font-size: 15px;
+}
+#riskScreen .risk-reward {
+  margin: 6px 0 0;
+  color: #ffd166;
+  font-size: 15px;
+}
+#riskScreen .risk-votes {
+  margin: 12px 0 0;
+  color: #dce3ff;
+  font-size: 13px;
+  white-space: pre-line;
+}
+#riskScreen .risk-options button[aria-pressed="true"] {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+#riskScreen .risk-options {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+#riskScreen .risk-options button {
+  flex: 1;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px;
+  background: #1d2247;
+  color: #e6ebff;
+  border-color: var(--line);
+  box-shadow: none;
+  font-size: 14px;
+}
+#riskScreen #riskAccept {
+  border-color: #f9a5f3;
+  color: #2a0629;
+  background: linear-gradient(#ffb3fa, #ec5fe9);
+}

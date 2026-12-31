@@ -210,7 +210,6 @@ export function spawnBoss(kind = nextBossKind()) {
     x: q.x,
     y: q.y,
     bornWave: state.wave,
-    replaced: old?.bossName || "",
     type: data.piece || kind,
     bossType: kind,
     hp,

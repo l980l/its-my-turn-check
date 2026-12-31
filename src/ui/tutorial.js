@@ -171,7 +171,7 @@ const TUTORIAL_PAGES = [
     ).join("")}</div>`,
   },
   {
-    title: T("보스 몬스터", "Bosses"),
+    title: T("보스", "Bosses"),
     copy: T(
       "보스는 청록색으로 빛날 때만 공격할 수 있습니다. 5연속 처치 뒤에 때리면 피해가 2입니다.\n화살표 돌진은 벽이나 적에 부딪히게 하고, SAFE 칸은 금색을 고르면 바로 공격할 수 있습니다.",
       "You can attack a boss only while it glows cyan. After a 5-kill streak, your hit deals 2 damage.\nWhen a boss charges along an arrow, make it hit a wall or another enemy. When SAFE tiles appear, the gold one lets you attack right away.",

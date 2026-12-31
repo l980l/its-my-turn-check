@@ -1,0 +1,434 @@
+/* How to play. */
+.tutorial-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(94vw / var(--ui-scale, 1)), 560px);
+  max-width: 560px;
+  max-height: calc(90dvh / var(--ui-scale, 1));
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.tutorial-step {
+  margin: 0 0 10px;
+  color: #53f0e4;
+  font: 700 12px monospace;
+  letter-spacing: 0.2em;
+}
+.tutorial-panel h2 {
+  margin-bottom: 13px;
+}
+.tutorial-copy {
+  min-height: 5.4em;
+  margin: 0;
+  color: #d9def2;
+  line-height: 1.75;
+}
+.tutorial-visual {
+  display: flex;
+  flex-shrink: 0;
+  min-height: 75px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 12px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #11162d;
+}
+.tutorial-flow {
+  color: #d9def2;
+  font: 700 14px monospace;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.tutorial-flow b {
+  color: #53f0e4;
+}
+.tutorial-swatch {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  box-shadow: 0 0 13px currentColor;
+}
+.tutorial-item {
+  padding: 8px 11px;
+  border: 1px solid currentColor;
+  color: #ffd166;
+  font: 700 12px monospace;
+  letter-spacing: 0.06em;
+}
+.tutorial-codex {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 7px;
+}
+.tutorial-entry {
+  min-height: 48px;
+  padding: 5px 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 8px;
+  background: #11162d;
+}
+.tutorial-entry b,
+.tutorial-entry span {
+  display: block;
+}
+.tutorial-entry canvas {
+  position: static;
+  inset: auto;
+  width: 32px;
+  height: 32px;
+  float: right;
+  margin: 0 0 4px 6px;
+  pointer-events: none;
+}
+.tutorial-entry b {
+  margin-bottom: 3px;
+  font: 700 12px monospace;
+  letter-spacing: 0.04em;
+}
+.tutorial-entry span {
+  color: #d2d8ed;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.tutorial-entry:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.tutorial-scene-entry canvas {
+  display: block;
+  float: none;
+  width: 100%;
+  height: 72px;
+  margin: 0 0 7px;
+  border-bottom: 1px solid #ffffff1a;
+}
+.tutorial-scene-entry {
+  padding: 0 0 8px;
+}
+.tutorial-scene-entry b,
+.tutorial-scene-entry span {
+  padding: 0 8px;
+}
+.tutorial-codex-wide {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.tutorial-codex-wide .tutorial-entry {
+  grid-column: span 2;
+}
+.tutorial-codex-wide .tutorial-entry:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.tutorial-codex-wide .tutorial-entry:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+.tutorial-boss-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+.tutorial-boss-piece {
+  position: relative;
+  display: grid;
+  width: 66px;
+  height: 66px;
+  place-items: center;
+  border: 2px solid #ff5577;
+  color: #ff7791;
+  font:
+    700 52px Georgia,
+    serif;
+  line-height: 1;
+  text-shadow: 0 0 18px #ff5577;
+}
+.tutorial-boss-piece small {
+  position: absolute;
+  left: 50%;
+  bottom: -17px;
+  width: 100px;
+  transform: translateX(-50%);
+  color: #fff0f4;
+  font: 700 12px monospace;
+  white-space: nowrap;
+  text-shadow: none;
+}
+.tutorial-boss-line {
+  width: min(35%, 140px);
+  border-top: 3px dashed #ff5577;
+  box-shadow: 0 0 12px #ff5577;
+}
+.tutorial-boss-state {
+  color: #ffb3c1;
+  font: 700 12px monospace;
+  letter-spacing: 0.05em;
+}
+.tutorial-boss-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 9px;
+}
+.tutorial-boss-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 8px 3px;
+  border: 1px solid #ff557788;
+  color: #ffb3c1;
+  font: 700 12px monospace;
+  text-align: center;
+}
+.tutorial-boss-card.open {
+  border-color: #53f0e488;
+  color: #a7fff8;
+}
+.tutorial-boss-card .tutorial-boss-piece {
+  width: 49px;
+  height: 49px;
+  font-size: 38px;
+}
+.tutorial-boss-card .tutorial-boss-piece small {
+  display: none;
+}
+.tutorial-boss-card.open .tutorial-boss-piece {
+  border-color: #53f0e4;
+  color: #53f0e4;
+  text-shadow: 0 0 18px #53f0e4;
+}
+.tutorial-panel {
+  padding-bottom: 0;
+}
+.tutorial-pieces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  gap: 7px;
+}
+.tutorial-piece {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 9px 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #11162d;
+}
+.tutorial-piece span {
+  font-size: 46px;
+  line-height: 0;
+}
+.tutorial-piece b {
+  color: #efffff;
+  font-size: 12px;
+}
+.tutorial-piece small {
+  color: #53f0e4;
+  font: 700 12px monospace;
+}
+.score-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.score-multiplier {
+  color: #53f0e4;
+  font: 700 12px monospace;
+}
+.score-multiplier:empty {
+  display: none;
+}
+/* The step counter and × share one row so the × sits in the top-right
+       corner without repositioning the panel. */
+.tutorial-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.tutorial-head .tutorial-step {
+  margin: 0;
+}
+.tutorial-close {
+  flex: none;
+  margin: calc(12px - clamp(25px, calc(5vw / var(--ui-scale, 1)), 52px))
+    calc(12px - clamp(25px, calc(5vw / var(--ui-scale, 1)), 52px)) -28px 0 !important;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e0e8f6;
+  font: 400 26px/1 sans-serif;
+}
+.tutorial-close:hover,
+.tutorial-close:focus-visible {
+  color: #fff;
+  filter: none;
+  transform: none;
+}
+.tutorial-visual:has(.tutorial-shot) {
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tutorial-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tutorial-shot-frame {
+  width: 100%;
+  margin: 0;
+}
+.tutorial-durability {
+  position: relative;
+  height: 20px;
+  margin-top: 6px;
+  font: 700 14px monospace;
+}
+.tutorial-durability span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.tutorial-boss-card {
+  margin: 0;
+  padding: 0 0 8px;
+  font-size: 12px;
+}
+.tutorial-boss-card .tutorial-shot {
+  border: 0;
+}
+/* Short screens scroll the panel; the buttons stick to its bottom so they
+       stay in the same spot on every page. */
+.tutorial-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding: 12px 0 clamp(25px, calc(5vw / var(--ui-scale, 1)), 52px);
+}
+.tutorial-panel.scrolls .tutorial-actions {
+  background: linear-gradient(#0d0e2000, #0e0f22 14px);
+}
+/* Reserve the scrollbar lane on every page so a scrolling page does not shift the buttons. */
+.tutorial-panel {
+  scrollbar-gutter: stable;
+}
+.tutorial-actions button {
+  min-width: 92px;
+  margin: 0;
+}
+.tutorial-actions button:disabled {
+  cursor: default;
+  opacity: 0.3;
+  filter: none;
+  transform: none;
+}
+.tutorial-skip {
+  border-color: var(--line);
+  background: transparent;
+  color: #aeb7d3;
+  box-shadow: none;
+}
+/* Landscape phones: smaller title and copy so less of each page sits under the sticky buttons. */
+@media (max-height: 519px) {
+  .tutorial-panel > * {
+    flex-shrink: 0;
+  }
+  .tutorial-panel h2 {
+    margin: 4px 0 6px;
+    font-size: 24px;
+  }
+  .tutorial-copy {
+    min-height: 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .tutorial-visual {
+    margin: 10px 0 8px;
+  }
+  .tutorial-actions {
+    padding: 8px 0 14px;
+  }
+}
+@media (max-width: 560px) {
+  .sound-control {
+    right: 10px;
+    bottom: 10px;
+  }
+  .sound-panel {
+    bottom: 52px;
+  }
+  .tutorial-panel {
+    width: min(calc(91vw / var(--ui-scale, 1)), 560px);
+    padding: 25px 19px 0;
+  }
+  .tutorial-actions {
+    padding-bottom: 25px;
+  }
+  .tutorial-close {
+    margin: -13px -7px -28px 0 !important;
+  }
+  .tutorial-copy {
+    min-height: 6.8em;
+    font-size: 14px;
+  }
+  .tutorial-visual {
+    min-height: 68px;
+    margin-top: 16px;
+  }
+  .tutorial-swatch {
+    width: 20px;
+    height: 20px;
+  }
+  .tutorial-entry {
+    min-height: 44px;
+    padding: 6px;
+  }
+  .tutorial-scene-entry {
+    padding: 0 0 6px;
+  }
+  .tutorial-scene-entry canvas {
+    height: 60px;
+  }
+  .tutorial-codex-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tutorial-codex-wide .tutorial-entry,
+  .tutorial-codex-wide .tutorial-entry:nth-child(4) {
+    grid-column: auto;
+  }
+  .tutorial-codex-wide .tutorial-entry:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .tutorial-entry b {
+    font-size: 12px;
+  }
+  .tutorial-entry span {
+    font-size: 12px;
+  }
+  .tutorial-boss-piece {
+    width: 59px;
+    height: 59px;
+    font-size: 46px;
+  }
+  .tutorial-boss-state {
+    font-size: 12px;
+  }
+}

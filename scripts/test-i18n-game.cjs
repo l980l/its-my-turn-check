@@ -153,10 +153,6 @@ const settle = async () => {
     game.hud();
     return S;
   };
-  const hintIs = (pattern, name) => {
-    assert.match(ui.hint.textContent, pattern, name);
-    screen(h, name);
-  };
   Object.assign(ui.enemyTraitTip, { offsetWidth: 200, offsetHeight: 60 });
   const hover = ({ x, y }) => {
     canvas.handlers.pointermove({ pointerType: "mouse", clientX: x, clientY: y });
@@ -201,34 +197,29 @@ const settle = async () => {
   screen(h, "ranking offline");
   offline = false;
 
-  // Moving, chips, hints and kills.
+  // Moving, chips and kills.
   fresh({ grace: 1 });
   game.beginPlayerTurn();
-  hintIs(/for 1 more turn\./, "one safe turn");
+  screen(h, "one safe turn");
   fresh({ grace: 3, invincibleBeats: 2, rangeBoostMoves: 1, extendedMoves: 2, riskBeats: 5 });
   frame();
   assert.match(ui.statusChips.innerHTML, /<b>3<\/b> turns.*<b>1<\/b> move</);
   screen(h, "chips");
   fresh();
   game.beginPlayerTurn();
-  hintIs(/glowing tile/, "plain turn");
+  screen(h, "plain turn");
   fresh({ enemies: [pawn(9, 9)] });
   game.playerMove(S.moves[0]);
-  hintIs(/enemies/, "move");
+  screen(h, "move");
   fresh({ enemies: [pawn(0, -1), pawn(9, 9)] });
   game.playerMove(S.moves.find((m) => m.x === 0 && m.y === -1));
-  hintIs(/Chain ×1! \+[\d,]+ pts/, "kill");
+  screen(h, "kill");
   fresh({ enemies: [pawn(0, -1, { hp: 3, maxHp: 3 })] });
   game.playerMove(S.moves.find((m) => m.x === 0 && m.y === -1));
-  hintIs(/^Hit!/, "hit");
+  screen(h, "hit");
   fresh({ extendedMoves: 2, enemies: [pawn(9, 9)] });
   game.playerMove(S.moves[0]);
-  hintIs(/1 left/, "necklace");
-  for (const type of ["wall", "amplifier", "inhibitor", "wormhole"]) {
-    fresh({ terrainNotice: type });
-    game.beginPlayerTurn();
-    hintIs(/^New terrain/, type);
-  }
+  screen(h, "necklace");
   fresh({ items: [{ type: "chest", x: 0, y: -1, life: 5 }] });
   game.playerMove(S.moves.find((m) => m.x === 0 && m.y === -1));
   game.draw();
@@ -243,7 +234,7 @@ const settle = async () => {
   screen(h, "wormhole");
   fresh({ riskBeats: 1 });
   game.beginPlayerTurn();
-  hintIs(/1 turn left/, "contract turn");
+  screen(h, "contract turn");
   for (const accept of [true, false]) {
     fresh();
     game.offerRisk();
@@ -254,18 +245,18 @@ const settle = async () => {
 
   fresh({ wave: 7, enemies: [], emberHazards: [{ x: 0, y: 0, detonateWave: 8 }] });
   game.enemyBeat();
-  hintIs(/ember/, "ember");
+  screen(h, "ember");
   game.over();
   assert.match(ui.result.textContent, /Ember blast$/);
   fresh({ enemies: [pawn(0, -1)] });
   game.enemyBeat();
-  hintIs(/captured you/, "captured");
+  screen(h, "captured");
   fresh(
     { terrain: [-1, 0, 1].flatMap((x) => [-1, 0, 1].map((y) => ({ x, y, type: "wall" }))).filter((t) => t.x || t.y) },
     { piece: "king" },
   );
   game.beginPlayerTurn();
-  hintIs(/^You have no moves/, "no moves");
+  screen(h, "no moves");
   frame();
   screen(h, "no moves chip");
 
@@ -282,7 +273,7 @@ const settle = async () => {
   const levels = (n) => Object.fromEntries(six.map((id) => [id, n]));
   level("promotion", { rank: 0 }, /promoted/);
   game.chooseUpgrade(0);
-  hintIs(/^Promoted to [A-Z]+! Move again\.$/, "promoted");
+  screen(h, "promoted");
   for (const piece of ["knight", "bishop", "rook", "queen", "king"]) {
     fresh({ enemies: [] }, { rank: 0 });
     game.openUpgrade(true, 1);
@@ -298,7 +289,7 @@ const settle = async () => {
   screen(h, "reroll");
   h.advance(900);
   game.chooseUpgrade(0);
-  hintIs(/Reward/, "reward taken");
+  screen(h, "reward taken");
   level("trait upgrade", { traits: [...six], traitLevels: levels(1) }, /upgrade/);
   level("all maxed", { traits: [...six], traitLevels: levels(5) }, /maxed/);
   for (const player of [{}, { traits: [...six], traitLevels: levels(1) }, { traits: [...six], traitLevels: levels(5) }])
@@ -375,7 +366,7 @@ const settle = async () => {
   fresh({ showOffscreenIndicators: true, enemies: [pawn(60, 0)] });
   assert.match(hover(game.edgeEnemyTargets()[0]), /^Off-screen · Enemy Pawn\n.*60 tiles away/);
 
-  // Bosses: plate, hint and tip in every phase, then their strikes.
+  // Bosses: plate and tip in every phase, then their strikes.
   const phases = ["sealed", "telegraph", "sanctuary", "vulnerable", "recover"];
   for (const kind of ["rook", "bloodQueen", "bishop", "checkmateBishop", "queen"])
     for (const phase of phases)
@@ -411,7 +402,7 @@ const settle = async () => {
     game.enemyBeat();
     assert.equal(S.phase, "captured", kind);
     assert.match(S.deathReason, HANGUL, "the record stays Korean");
-    hintIs(/’s (warning line|judgement)/, `${kind} strike`);
+    screen(h, `${kind} strike`);
     game.over();
     screen(h, `${kind} result`);
   }
@@ -544,10 +535,10 @@ const settle = async () => {
   guest.api.debug("xp", null, 0);
   guest.h.advance(900);
   guest.api.choose(0, 0, "upgrade");
-  assert.equal(guest.ui.hint.textContent, "P2 is back.");
+  screen(guest.h, "revive");
   guest.api.roster[1].alive = false;
   guest.api.debug("xp", null, 0);
-  assert.match(guest.ui.hint.textContent, /^\d+ turns until P2 can be revived/);
+  screen(guest.h, "revive later");
   // And back: a Korean partner of an English host.
   guest.api.start(["queen", "rook"]);
   guest.S.enemies = [];

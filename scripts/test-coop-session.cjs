@@ -253,7 +253,6 @@ const pawn = (x, y, hp = 1) => ({ x, y, type: "pawn", face: { x: 0, y: 1 }, hp, 
   const rank = e.roster[0].rank;
   const r = e.choose(0, 0, "upgrade");
   assert.equal(r.pending, false);
-  assert.equal(h.elements.get("#hint").textContent, "P2가 돌아왔습니다.");
   assert.equal(e.roster[1].alive, true);
   assert.equal(e.roster[1].deathReason, undefined);
   assert.equal(
@@ -280,7 +279,6 @@ const pawn = (x, y, hp = 1) => ({ x, y, type: "pawn", face: { x: 0, y: 1 }, hp, 
   assert.equal(h.elements.get("#upgradeTitle").textContent, "P1을 살릴까요?");
   h.advance(700);
   e.choose(1, 0, "upgrade");
-  assert.equal(h.elements.get("#hint").textContent, "P1이 돌아왔습니다.");
 }
 {
   const { h, e, S } = setup();
@@ -309,7 +307,6 @@ const pawn = (x, y, hp = 1) => ({ x, y, type: "pawn", face: { x: 0, y: 1 }, hp, 
   e.debug("xp", null, 0);
   h.advance(700);
   assert.notEqual(S.upgradeMode, "revive", "no revive during the cooldown");
-  assert.match(h.elements.get("#hint").textContent, /P2 부활까지 1턴 /);
   assert.equal(e.reviveAlly(), null);
   e.choose(0, 0, "upgrade");
   S.wave++;
@@ -751,11 +748,15 @@ const TIMED = { planMs: 3000 };
   b.e.present({ view: 1 });
   a.S.riskBeats = 5;
   a.h.game.tick(a.h.advance(16));
-  assert.match(a.h.game.ui.statusChips.innerHTML, /위험 계약 <b>5<\/b>턴/);
+  assert.match(a.h.game.ui.statusChips.innerHTML, /위험한 계약 <b>5<\/b>턴/);
   b.e.apply(a.e.snapshot());
   b.e.present({ view: 1 });
   b.h.game.tick(b.h.advance(16));
-  assert.match(b.h.game.ui.statusChips.innerHTML, /위험 계약 <b>5<\/b>턴/, "P2's view draws the shared contract chip");
+  assert.match(
+    b.h.game.ui.statusChips.innerHTML,
+    /위험한 계약 <b>5<\/b>턴/,
+    "P2's view draws the shared contract chip",
+  );
 }
 {
   // Runtime: the risk panel opens for every voter, shows both votes, and the watcher

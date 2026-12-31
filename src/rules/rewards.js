@@ -1,12 +1,10 @@
 import { EVENTS, emit } from "../core/events.js";
 import { forwardToSession, party } from "../core/party.js";
 import { state } from "../core/state.js";
-import { T, units } from "../core/text.js";
 import { growChain } from "./chain.js";
 import { addBurst } from "./effects.js";
 import { updateHiddenGrowth } from "./growth.js";
 import { refreshMoves } from "./movement.js";
-import { STATUS, announce } from "./status.js";
 import * as TraitSystem from "./traits.js";
 
 export const PROMOTIONS = ["knight", "bishop", "rook", "queen", "king"];
@@ -95,14 +93,6 @@ export function openUpgrade(continueTurn = false, chainGain = 0) {
   state.upgradeChainGain = chainGain;
   lockCards(OPEN_LOCK);
   emit(EVENTS.rewardOpened);
-  announce(
-    fallen?.wait
-      ? T(
-          `${fallen.label} 부활까지 ${fallen.wait}턴 · 레벨업 보상을 선택하세요.`,
-          `${units(fallen.wait, "turn")} until ${fallen.label} can be revived · Choose a level-up reward.`,
-        )
-      : T("레벨업 보상을 선택하세요.", "Choose a level-up reward."),
-  );
 }
 
 // Adds a new trait at level 1, or raises a held one by one level. Returns false for a card that is out of date.
@@ -128,7 +118,6 @@ const CHOICES = {
     }
     const ally = party.session.reviveAlly();
     finishUpgrade();
-    announce(T(`${ally.label}${ally.slot ? "가" : "이"} 돌아왔습니다.`, `${ally.label} is back.`));
     addBurst(ally.x, ally.y, "#f1ffff", 40);
   },
   fork({ kind }) {
@@ -172,16 +161,6 @@ function finishUpgrade() {
     growChain(chainGain);
     state.flash = 1;
   }
-  const piece = player.piece.toUpperCase();
-  announce(
-    state.upgradeMode === "piece"
-      ? T(
-          `${piece}${continueTurn ? "으로 승진! 한 번 더 움직이세요." : "으로 승진했습니다."}`,
-          `Promoted to ${piece}${continueTurn ? "! Move again." : "."}`,
-        )
-      : T("특성 보상 선택을 마쳤습니다.", "Reward chosen."),
-    continueTurn ? STATUS.yourMove : STATUS.enemyBeat,
-  );
   addBurst(player.x, player.y, "#f45cf4", 34);
   emit(EVENTS.sound, { kind: "upgrade" });
 }

@@ -7,7 +7,7 @@ import { currentBoss } from "../rules/board.js";
 import * as EnemyTraits from "../rules/enemy-traits.js";
 import { drawBackdrop } from "./backdrop.js";
 import { drawBossLines } from "./boss-lines.js";
-import { pen } from "./canvas.js";
+import { canvas, pen } from "./canvas.js";
 import { drawCoopAlly, drawCoopHint, drawFallenPlayers } from "./coop-overlay.js";
 import { drawEdgeEnemies } from "./edge-markers.js";
 import { drawEffects, drawParticles } from "./effect-painters.js";
@@ -61,6 +61,8 @@ function drawDeath() {
 
 // The board from back to front.
 export function drawScene() {
+  // A hidden page or frame has no size. Copying an empty canvas throws, and that would end the frame loop.
+  if (!canvas.width || !canvas.height) return;
   if (state.phase === "rewind") {
     drawRewind();
     return;

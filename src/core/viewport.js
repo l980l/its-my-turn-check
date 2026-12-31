@@ -45,9 +45,11 @@ export function cellSize() {
   // Landscape: the board already stops at the HUD and the meter, and the ⚙ sits right of the moves.
   const portraitMargin = view.boardTop ? 112 : 156;
   const margin = view.landscapePhone ? 0 : portraitMargin;
-  const fitted = Math.min((view.width - 28) / (reach.x * 2 + 1.35), (view.height - margin) / (reach.y * 2 + 1.35));
-  // A landscape phone with browser bars has so little height that a plain queen needs smaller cells.
-  return Math.max(view.landscapePhone ? MIN_CELL - 8 : MIN_CELL, Math.min(base, fitted));
+  const fit = (x, y) => Math.min((view.width - 28) / (x * 2 + 1.35), (view.height - margin) / (y * 2 + 1.35));
+  // A landscape phone with browser bars has so little height that even a plain queen's three tiles need
+  // smaller cells. Range beyond that does not shrink the cells further.
+  const smallest = view.landscapePhone ? Math.max(MIN_CELL - 8, Math.min(MIN_CELL, fit(3, 3))) : MIN_CELL;
+  return Math.max(smallest, Math.min(base, fit(reach.x, reach.y)));
 }
 
 export function cellToScreen(x, y) {

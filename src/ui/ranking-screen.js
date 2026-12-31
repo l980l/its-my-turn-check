@@ -3,7 +3,7 @@ import { T } from "../core/text.js";
 import { LEADERBOARD_VIEW_LIMIT, leaderboardRequest, soloFilter } from "../net/leaderboard-api.js";
 import { ui } from "./dom.js";
 
-// Keep in sync with the .leaderboard-panel --rows media queries in index.html.
+// Keep in sync with the .leaderboard-panel --rows media queries in styles/ranking.css.
 const LEADERBOARD_COMPACT_QUERY = "(max-height: 799px)";
 const LEADERBOARD_TIGHT_QUERY = "(max-height: 519px)";
 let leaderboardPage = 0;
@@ -67,7 +67,7 @@ function renderLeaderboard(rows, offset = 0) {
     if (leaderboardMode === "coop")
       name.append(leaderboardName(row.name1, row.piece1), " & ", leaderboardName(row.name2, row.piece2));
     else name.append(leaderboardName(row.name, row.piece));
-    score.textContent = `${Number(row.score).toLocaleString()} PTS`;
+    score.textContent = Number(row.score).toLocaleString() + T("점", " pts");
     const date = document.createElement("small");
     date.className = "leaderboard-date";
     date.textContent = leaderboardDate(row.created_at);

@@ -15,7 +15,9 @@ export function exposeModules(name, picks, extra = "") {
     );
     window[globalName] = Object.fromEntries(found);
   };
-  return `if (/\\/(index\\.html)?$/.test(location.pathname)) addEventListener("DOMContentLoaded", async () => {
+  // The address is read when the page opens: a frame that was blank first can keep its window, and this script with it.
+  return `addEventListener("DOMContentLoaded", async () => {
+    if (!/\\/(index\\.html)?$/.test(location.pathname)) return;
     await (${expose})(${JSON.stringify(name)}, ${JSON.stringify(entries)});
     ${extra}
   });`;

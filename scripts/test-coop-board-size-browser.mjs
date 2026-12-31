@@ -9,6 +9,7 @@ const EXPOSE = exposeModules("__hud", {
   S: "core/state.js#state",
   pos: "core/viewport.js#cellToScreen",
   size: "core/viewport.js#cellSize",
+  view: "core/viewport.js#view",
   moves: "rules/movement.js#refreshMoves",
 });
 import { writeFileSync } from "node:fs";
@@ -65,11 +66,14 @@ async function page(url, ready) {
   await send("Page.addScriptToEvaluateOnNewDocument", { source: CHANNEL });
   await send("Page.navigate", { url: base + url });
   const until = async (x, what) => {
-    for (let n = 0; n < 200; n++) {
+    for (let n = 0; n < 400; n++) {
       if (await ev(`Boolean(${x})`).catch(() => false)) return;
       await wait(50);
     }
-    throw new Error(`timed out: ${what}`);
+    const seen = await ev(
+      "JSON.stringify([document.readyState,document.visibilityState,[...document.querySelectorAll('iframe')].map(f=>[f.src,f.contentDocument?.readyState,Boolean(f.contentWindow?.CoopGame),Boolean(f.contentWindow?.__hud)]),performance.getEntriesByType('resource').length])",
+    ).catch(String);
+    throw new Error(`timed out: ${what} ${seen} ${errors.join(" | ")}`);
   };
   await until(ready, `${url} loads`);
   return { ev, send, errors, until };
@@ -127,6 +131,15 @@ try {
     for (const p of [solo, a])
       await p.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
     await wait(250);
+    // A slow computer may not have fitted the board to the new size yet.
+    for (const [p, w] of [
+      [solo, "window"],
+      [a, G],
+    ])
+      await p.until(
+        `innerWidth===${width}&&(w=>{const {view}=w.__hud,r=w.document.querySelector('#game').getBoundingClientRect();return w.innerWidth===${width}&&r.width===view.width&&r.height===view.height&&view.portraitPhone===w.matchMedia("(max-width:560px)").matches})(${w})`,
+        `${name}: the board fits the new size`,
+      );
     await solo.ev(queen("window"));
     await a.ev(queen(G));
     await wait(80);

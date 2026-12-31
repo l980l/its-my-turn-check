@@ -25,7 +25,7 @@ const h = createGameHarness({
 const { ui, loadLeaderboard, leaderboardRank, leaderboardCutoff, offerScoreSubmission } = h.game;
 const tabs = () => ui.rankingTabs.children;
 const tab = (category) => tabs().find((button) => (button.dataset.category || null) === category);
-// The score cell of the first row: 9,000 PTS on the overall mock, 4,000 PTS on the king one.
+// The score cell of the first row: 9,000점 on the overall mock, 4,000점 on the king one.
 const firstScore = () => ui.leaderboardList.children[0]?.children?.[2]?.text;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -49,7 +49,7 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
   assert.ok(urls.at(-1).includes(`&created_at=gte.${SINCE}&piece=eq.king`), "a piece tab filters by the start piece");
   assert.equal(tab("king").attributes["aria-selected"], "true");
   assert.equal(tab(null).attributes["aria-selected"], "false");
-  assert.equal(firstScore(), "4,000 PTS", "the king tab shows the king board");
+  assert.equal(firstScore(), "4,000점", "the king tab shows the king board");
   tab("legacy").handlers.click();
   await settle();
   assert.ok(
@@ -69,11 +69,11 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
   tab("king").handlers.click();
   tab("rook").handlers.click();
   await settle();
-  assert.equal(firstScore(), "9,000 PTS");
+  assert.equal(firstScore(), "9,000점");
   release();
   await settle();
   await settle();
-  assert.equal(firstScore(), "9,000 PTS", "the latest tab wins over a slow king response");
+  assert.equal(firstScore(), "9,000점", "the latest tab wins over a slow king response");
 
   // The co-op board ignores the solo tabs.
   tab("coop").handlers.click();

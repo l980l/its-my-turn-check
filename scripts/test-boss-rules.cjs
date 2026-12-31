@@ -4,7 +4,6 @@ const { createGameHarness } = require("./game-harness.cjs");
 const h = createGameHarness({ seed: 5 });
 const { game } = h;
 const { S } = game;
-const hint = () => game.ui.hint.textContent;
 const foe = (x, y) => ({ x, y, type: "pawn", hp: 1, maxHp: 1, enemyTraits: [] });
 function start(kind, { wave = 30, x = 0, y = 0, piece = "queen" } = {}) {
   h.reset({ phase: "player" });
@@ -82,7 +81,7 @@ const at = [b.x, b.y];
 b = next();
 assert.equal(b.bossPhase, "vulnerable");
 assert.deepEqual([b.x, b.y], at);
-assert.match(hint(), /마지막 기회/);
+assert.equal(b.openTurns, 1, "one more turn to strike");
 let axis = b.lastAxis;
 b = next();
 assert.equal(b.bossPhase, "telegraph");

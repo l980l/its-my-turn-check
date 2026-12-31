@@ -23,7 +23,6 @@ export const state = {
   items: [],
   terrain: [],
   wormholeId: 0,
-  terrainNotice: "",
   itemCooldown: 0,
   invincibleBeats: 0,
   rangeBoostMoves: 0,

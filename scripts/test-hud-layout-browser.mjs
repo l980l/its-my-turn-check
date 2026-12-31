@@ -82,6 +82,8 @@ async function page(width, height, mobile) {
   return { ev, errors, close: () => Promise.race([send("Page.close").catch(() => {}), wait(500)]) }; // the socket can drop before Page.close answers
 }
 
+// Resolves once the page has drawn a few more frames, however long those take.
+const FRAMES = "(async()=>{for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r))})()";
 const sizes = [
   ["desktop", 1440, 900, false],
   ["phone 390", 390, 844, true],
@@ -118,16 +120,22 @@ try {
         meterOnGear:overlap(meter,gear),overflowX:document.documentElement.scrollWidth>innerWidth,playerOffCentre:Math.abs(pos(S.player.x,S.player.y).y-board.height/2)}})()`);
     // A resting board is drawn about 30 times a second, a covered one less, and a resized one at once (resizing clears it).
     const rate =
-      await p.ev(`(async()=>{const h=window.__hud,frame=()=>new Promise(r=>requestAnimationFrame(r)),second=()=>new Promise(r=>setTimeout(r,1000));
+      await p.ev(`(async()=>{const h=window.__hud,frame=()=>new Promise(r=>requestAnimationFrame(r)),second=async()=>{const from=performance.now();let n=0,t=0;while(n<10||t<1000){await frame();n++;t=performance.now()-from;}return {frames:n,seconds:t/1000};};
       for(let i=0;i<3;i++)await frame();h.S.flash=0;h.S.particles=[];h.S.effects=[];await second();
-      h.draws=h.media=0;await second();const resting=h.draws,media=h.media;
+      h.draws=h.media=0;const rest=await second();rest.draws=h.draws;const media=h.media;
       let late=0;for(let i=0;i<8;i++){await frame();const before=h.draws;dispatchEvent(new Event("resize"));await frame();if(h.draws===before)late++;}
-      h.S.phase="risk";await frame();h.draws=0;await second();const covered=h.draws;h.S.phase="player";return {resting,media,late,covered}})()`);
-    assert.ok(rate.resting > 5 && rate.resting <= 36, `${name}: a resting board saves frames (${rate.resting}/s)`);
-    assert.ok(
-      rate.covered > 2 && rate.covered <= 20,
-      `${name}: a board behind a window saves more (${rate.covered}/s)`,
-    );
+      h.S.phase="risk";await frame();h.draws=0;const covered=await second();covered.draws=h.draws;h.S.phase="player";return {rest,media,late,covered}})()`);
+    // Counted over a second and at least 10 frames, because a slow computer shows only a few each second.
+    const saves = ({ frames, seconds, draws }, most) => draws >= Math.min(3, frames / 5) && draws / seconds <= most;
+    assert.ok(saves(rate.rest, 36), `${name}: a resting board saves frames ${JSON.stringify(rate.rest)}`);
+    assert.ok(saves(rate.covered, 20), `${name}: a board behind a window saves more ${JSON.stringify(rate.covered)}`);
+    // A board with no size (a hidden frame) must not end the frame loop.
+    const revived =
+      await p.ev(`(async()=>{const h=window.__hud,c=document.querySelector('#game'),wait=t=>new Promise(r=>setTimeout(r,t));
+      c.style.display="none";dispatchEvent(new Event("resize"));await wait(300);const empty=c.width;
+      c.style.display="";dispatchEvent(new Event("resize"));await wait(100);h.draws=0;for(let i=0;i<100&&!h.draws;i++)await wait(50);return {empty,draws:h.draws}})()`);
+    assert.equal(revived.empty, 0, `${name}: the hidden board has no size`);
+    assert.ok(revived.draws > 0, `${name}: the board goes on after it was hidden`);
     assert.equal(rate.late, 0, `${name}: a resized board is redrawn in the next frame`);
     assert.ok(rate.media < 5, `${name}: drawing does not ask for the screen width again and again (${rate.media}/s)`);
     assert.equal(r.moves, 24, `${name}: the queen has 24 moves`);
@@ -155,17 +163,19 @@ try {
       // Anything that grows the HUD (wrapping chips, fonts, the UI size) moves the board down with it.
       await p.ev("document.querySelector('.xp-progress').style.paddingTop='40px'");
       await wait(200);
+      await p.ev(FRAMES);
       const [top, bar] = await p.ev(
         "[document.querySelector('#game').getBoundingClientRect().top, document.querySelector('.xp-track').getBoundingClientRect().bottom]",
       );
       assert.ok(top >= bar && top - bar < 12, `${name}: a taller HUD pushes the board down (${top} vs ${bar})`);
       await p.ev("document.querySelector('.xp-progress').style.paddingTop=''");
       await wait(200);
+      await p.ev(FRAMES);
       // A status chip resizes the board after that frame was drawn, and resizing a canvas clears it.
       // This observer runs right after the game's own, so it sees the pixels the browser is about to paint.
       const frames =
         await p.ev(`(async()=>{const {S}=window.__hud,canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),seen=[],
-        rest=()=>new Promise(r=>setTimeout(r,200));let height=canvas.height;
+        rest=async()=>{await new Promise(r=>setTimeout(r,200));for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));};let height=canvas.height;
         const watch=new ResizeObserver(()=>{if(canvas.height===height)return;height=canvas.height;
           seen.push(ctx.getImageData(0,0,canvas.width,canvas.height).data.some(v=>v>0));});
         watch.observe(document.querySelector(".hud"));S.grace=S.riskBeats=0;await rest();seen.length=0;
