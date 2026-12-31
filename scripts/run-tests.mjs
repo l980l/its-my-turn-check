@@ -32,7 +32,10 @@ async function worker() {
   while (queue.length) await run(queue.shift());
 }
 
-const workers = inBrowser ? 3 : Math.max(1, Math.min(6, availableParallelism() - 2));
+// A test can open three game pages at once, so a small machine runs fewer of them side by side.
+const workers = inBrowser
+  ? Math.max(1, Math.min(3, Math.floor(availableParallelism() / 2)))
+  : Math.max(1, Math.min(6, availableParallelism() - 2));
 await Promise.all(Array.from({ length: workers }, worker));
 server?.kill();
 for (const report of failed) console.error(`\n${report}`);

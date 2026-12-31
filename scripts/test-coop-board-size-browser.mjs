@@ -65,7 +65,7 @@ async function page(url, ready) {
   await send("Page.addScriptToEvaluateOnNewDocument", { source: CHANNEL });
   await send("Page.navigate", { url: base + url });
   const until = async (x, what) => {
-    for (let n = 0; n < 200; n++) {
+    for (let n = 0; n < 400; n++) {
       if (await ev(`Boolean(${x})`).catch(() => false)) return;
       await wait(50);
     }
