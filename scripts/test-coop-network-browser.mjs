@@ -386,7 +386,7 @@ try {
     / · \d+턴 · \d+개 처치$/,
     "the result counts turns, not waves",
   );
-  assert.match(await b.ev("document.querySelector('#rankStatus').textContent"), /등록했어요/);
+  assert.match(await b.ev("document.querySelector('#rankStatus').textContent"), /등록했습니다/);
   assert.equal(await b.ev("document.querySelector('#rankSubmit').disabled"), true);
   await b.ev("document.querySelector('#rankSubmit').disabled=false");
   await enter(b, "Again");

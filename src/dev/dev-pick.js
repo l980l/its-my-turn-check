@@ -8,7 +8,6 @@ import { addBurst } from "../rules/effects.js";
 import * as EnemyTraits from "../rules/enemy-traits.js";
 import { updateHiddenGrowth } from "../rules/growth.js";
 import { refreshMoves } from "../rules/movement.js";
-import { announce } from "../rules/status.js";
 import * as TraitSystem from "../rules/traits.js";
 import { ui } from "../ui/dom.js";
 import { traitIcon } from "../ui/trait-icons.js";
@@ -40,20 +39,13 @@ function enemyTraitSets() {
 
 function devBoss(kind = "rook") {
   if (!state.running || ["upgrade", "dead"].includes(state.phase)) return;
-  if (currentBoss()) {
-    announce(T("DEV: 이미 보스 몬스터가 보드에 있습니다.", "DEV: There is already a boss on the board."));
-    return;
-  }
+  if (currentBoss()) return;
   spawnBoss(kind);
   refreshMoves();
   const boss = currentBoss();
   const sanctuary = boss?.bossPhase === "sanctuary";
   if (sanctuary) chooseSafeCells(boss);
   emit(EVENTS.statsChanged);
-  const result = sanctuary
-    ? T(" — SAFE 칸으로 이동하세요.", " — move to a SAFE tile.")
-    : T("를 소환했습니다.", " spawned.");
-  announce(`DEV: ${BOSS_TYPES[kind].name}${result}`);
 }
 
 // Each picker lists its options and carries out the picked one. `apply` returns false to keep the window open.
@@ -67,9 +59,8 @@ const PICKERS = {
         name: id.toUpperCase(),
         desc: PIECE_MOVES[id],
       })),
-    apply({ id, name }) {
+    apply({ id }) {
       state.player.piece = id;
-      announce(T(`DEV: ${name}로 변경했습니다.`, `DEV: Changed to ${name}.`));
     },
   },
   enemy: {
@@ -82,7 +73,7 @@ const PICKERS = {
         name: ids.map((id) => EnemyTraits.definitions[id].name).join(" + "),
         desc: ids.map((id) => EnemyTraits.definitions[id].desc).join(" / "),
       })),
-    apply({ name, enemyTraits }) {
+    apply({ enemyTraits }) {
       const cell = state.moves.find(
         ({ x, y }) => !state.enemies.some((enemy) => enemy.x === x && enemy.y === y) && !terrainAt(x, y),
       );
@@ -98,7 +89,6 @@ const PICKERS = {
         enemyTraits: [...enemyTraits],
         splitsLeft: enemyTraits.includes("split") ? 2 : 0,
       });
-      announce(T(`DEV: ${name} 적을 소환했습니다.`, `DEV: Spawned an enemy with ${name}.`));
       return true;
     },
   },
@@ -127,10 +117,9 @@ const PICKERS = {
         const step = owned ? `Lv. ${level - 1} → ${level}` : "Lv. 1";
         return { id, name, icon, level, desc: `${step} · ${TraitSystem.atLevel(id, level).desc}` };
       }),
-    apply({ id, name, level }) {
+    apply({ id, level }) {
       if (!owns(id)) state.player.traits.push(id);
       state.player.traitLevels[id] = level;
-      announce(`DEV: ${name} Lv. ${level}`);
     },
   },
   master: {

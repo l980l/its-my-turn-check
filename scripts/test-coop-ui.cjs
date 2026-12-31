@@ -14,10 +14,15 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, "co-op IDs must remain unique");
 for (const [, id] of script.matchAll(/\$\("#([^"]+)"\)/g))
   assert.ok(ids.includes(id), `existing co-op control #${id} is preserved`);
+assert.match(
+  html,
+  /id="coopFrame1"\s+src="about:blank"/,
+  "the local test's second board costs an online player nothing",
+);
 const fonts = read("fonts.css");
 const art = "assets/its-my-turn-check-desktop-art.webp";
 assert.ok(
-  fs.existsSync(path.join(root, art)) && css.includes(art) && solo.includes(art),
+  fs.existsSync(path.join(root, art)) && css.includes(art) && read("styles/menu.css").includes(art),
   "co-op and solo share the same key art",
 );
 for (const [, file] of fonts.matchAll(/url\("([^"]+)"\)/g))

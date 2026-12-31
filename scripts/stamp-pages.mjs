@@ -12,7 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PAGES = { "index.html": "src/main.js", "coop.html": "src/coop-page/main.js" };
 const IMPORT = /^import (?:[^"]* from )?"([^"]+)";/gm;
 const BLOCK = /( *)<!-- modules:start[^>]*-->[\s\S]*?<!-- modules:end -->/;
-const ASSET = /((?:src|href)=")([\w-]+\.(?:js|css))\?v=[^"]*"/g;
+const ASSET = /((?:src|href)=")((?:styles\/)?[\w-]+\.(?:js|css))\?v=[^"]*"/g;
 
 const read = (file) => readFile(path.join(ROOT, file), "utf8");
 const versioned = async (file) =>

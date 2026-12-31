@@ -1,0 +1,616 @@
+/* The windows every screen shares, and the level-up rewards. */
+/* Large screens: every HTML layer grows by --ui-scale (set by ui-scale.js).
+         The canvas stays 1:1; viewport units below are divided back because zoom multiplies them. */
+#app > :not(canvas) {
+  zoom: var(--ui-scale, 1);
+}
+/* Scrollbars in the game's colours: a thin cyan thumb on a dark track. Mouse devices only:
+         touch screens keep their overlay scrollbars, which take no layout width. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0f26;
+    border-left: 1px solid #53f0e41f;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid #0b0f26;
+    border-radius: 6px;
+    background: linear-gradient(#53f0e4, #2fb8c9);
+    box-shadow: inset 0 0 4px #ffffff44;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(#8ffaf1, #53f0e4);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: #f45cf4;
+  }
+  ::-webkit-scrollbar-corner {
+    background: #0b0f26;
+  }
+}
+/* Firefox has no ::-webkit-scrollbar; give it the same colours. */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #53f0e4 #0b0f26;
+  }
+}
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+}
+.overlay {
+  width: 100%;
+  justify-content: center;
+}
+.panel {
+  position: fixed;
+  left: calc(50vw / var(--ui-scale, 1));
+  top: calc(50dvh / var(--ui-scale, 1));
+  width: 100%;
+  max-width: 630px;
+  transform: translate(-50%, -50%);
+}
+.upgrade {
+  max-width: 900px;
+}
+.choices b {
+  margin-left: 0;
+}
+.upgrade-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.upgrade-option[hidden] {
+  display: none;
+}
+.upgrade-option .upgrade-choice {
+  width: 100%;
+}
+.choices .upgrade-info {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-height: 44px;
+  width: 44px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #8f9ac4;
+}
+.upgrade-info svg {
+  width: 18px;
+  height: 18px;
+}
+.choices .upgrade-info:hover,
+.choices .upgrade-info:active,
+.choices .upgrade-info:focus-visible {
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  outline: none;
+}
+.upgrade-info:hover svg,
+.upgrade-info:active svg,
+.upgrade-info:focus-visible svg,
+.upgrade-info[aria-expanded="true"] svg {
+  color: #53f0e4;
+}
+.choices .upgrade-info[hidden],
+.choices .upgrade-choice span[hidden] {
+  display: none;
+}
+.choices .upgrade-info[aria-expanded="true"] {
+  color: #53f0e4;
+}
+.upgrade-detail {
+  margin-top: 16px;
+  padding: 14px;
+  border-top: 1px solid #53f0e444;
+  text-align: left;
+}
+.upgrade-detail.hidden {
+  display: none;
+}
+/* Co-op: the teammate watches the reward choice and may recommend a card. */
+.coop-reward-note {
+  margin: -4px 0 14px;
+  color: #53f0e4;
+  font-size: 13px;
+}
+.coop-reward-note[hidden] {
+  display: none;
+}
+.upgrade[data-watching] .upgrade-choice {
+  border-style: dashed;
+}
+.choices .upgrade-choice[data-recommend] {
+  position: relative;
+  border-color: #ffd166;
+  border-style: solid;
+  box-shadow: 0 0 18px #ffd16655;
+}
+.choices .upgrade-choice[data-recommend]::after {
+  content: attr(data-recommend);
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  background: #ffd166;
+  color: #08091a;
+  font:
+    700 12px/1.4 "Space Grotesk",
+    sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.choices .upgrade-choice.coop-picked {
+  border-color: #53f0e4;
+  border-style: solid;
+  box-shadow: 0 0 26px #53f0e4aa;
+}
+.upgrade-detail strong {
+  color: var(--trait-color, #53f0e4);
+  font-size: 14px;
+}
+.upgrade-detail p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.upgrade {
+  max-height: calc(86dvh / var(--ui-scale, 1));
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.upgrade[data-mode="trait"] {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(94vw / var(--ui-scale, 1)), 700px);
+  height: auto;
+  padding: 18px 20px;
+  top: max(16px, calc(calc(50dvh / var(--ui-scale, 1)) - 140px));
+  transform: translateX(-50%);
+  max-height: min(calc(86dvh / var(--ui-scale, 1)), calc(calc(50dvh / var(--ui-scale, 1)) + 124px));
+}
+.upgrade[data-mode="trait"] .eyebrow {
+  display: none;
+}
+.upgrade[data-mode="trait"] h2 {
+  font-size: clamp(24px, calc(4vw / var(--ui-scale, 1)), 34px);
+  margin: 8px 0 18px;
+}
+.upgrade[data-mode="trait"] .choices {
+  flex: none;
+}
+.upgrade[data-mode="trait"] .upgrade-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1 0 auto;
+  height: auto;
+  min-height: 196px;
+  padding: 22px 12px 18px;
+  background:
+    radial-gradient(circle at 50% 54px, color-mix(in srgb, var(--trait-color) 24%, transparent), transparent 92px),
+    var(--ink-2);
+  border-color: color-mix(in srgb, var(--trait-color) 45%, transparent);
+}
+.upgrade[data-mode="trait"] .upgrade-choice strong {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+}
+.upgrade[data-mode="trait"] .upgrade-detail {
+  flex: none;
+  max-height: 160px;
+  margin-top: 8px;
+  padding: 10px 4px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.upgrade[data-mode="trait"] .upgrade-detail.hidden {
+  display: none;
+}
+.upgrade [data-level="1"] {
+  --trait-color: #9db8ff;
+}
+.upgrade [data-level="2"] {
+  --trait-color: #6ee7b7;
+}
+.upgrade [data-level="3"] {
+  --trait-color: #d66efd;
+}
+.upgrade [data-level="4"] {
+  --trait-color: #ffd166;
+}
+.upgrade [data-level="5"] {
+  --trait-color: #ff9f43;
+}
+.choices .upgrade-choice[data-level] b {
+  color: var(--trait-color);
+}
+.choices .upgrade-choice[data-level] strong {
+  color: var(--text);
+}
+.upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon {
+  width: 58px;
+  height: 58px;
+}
+.upgrade[data-mode="trait"] .upgrade-choice span {
+  margin-top: 4px;
+  color: var(--trait-color);
+  font-size: 13px;
+  font-weight: 700;
+}
+.upgrade-detail p {
+  white-space: pre-line;
+}
+/* One line on each trait card: what it does, or what this upgrade changes. */
+.choices .choice-effect {
+  display: block;
+  margin-top: 10px;
+  color: #cfd7ee;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.choices .choice-effect[hidden] {
+  display: none;
+}
+/* Phones held upright: one card per row, so names and effects read on full lines. */
+@media (max-width: 560px) and (min-height: 520px) {
+  /* Stacked cards make a taller panel than the row on wide screens, so it starts higher. */
+  .upgrade[data-mode="trait"] {
+    top: max(16px, calc(calc(50dvh / var(--ui-scale, 1)) - 240px));
+    max-height: min(calc(86dvh / var(--ui-scale, 1)), calc(calc(50dvh / var(--ui-scale, 1)) + 224px));
+  }
+  .upgrade[data-mode="trait"] .choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 10px;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 14px;
+    align-content: center;
+    min-height: 96px;
+    padding: 12px 44px 12px 14px;
+    text-align: left;
+    background:
+      radial-gradient(circle at 42px 50%, color-mix(in srgb, var(--trait-color) 26%, transparent), transparent 74px),
+      var(--ink-2);
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice b {
+    grid-row: 1 / 4;
+    align-self: center;
+    margin: 0;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon {
+    width: 50px;
+    height: 50px;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice strong {
+    margin: 0;
+    justify-self: start;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice span {
+    margin-top: 1px;
+    justify-self: start;
+  }
+  .upgrade[data-mode="trait"] .choice-effect {
+    margin-top: 5px;
+    justify-self: start;
+    text-wrap: pretty;
+  }
+  .upgrade[data-mode="trait"] .upgrade-option:not([hidden]) {
+    flex: none;
+  }
+}
+/* Small upright phones: three cards and the reroll fit above the settings button. */
+@media (max-width: 560px) and (min-height: 520px) and (max-height: 700px) {
+  .upgrade[data-mode="trait"] {
+    top: 12px;
+    max-height: calc(100dvh / var(--ui-scale, 1) - 24px);
+    padding: 12px 14px;
+  }
+  .upgrade[data-mode="trait"] h2 {
+    margin: 2px 0 10px;
+    font-size: 22px;
+  }
+  .upgrade[data-mode="trait"] .choices {
+    gap: 8px;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice {
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 10px;
+    min-height: 84px;
+    padding: 8px 40px 8px 10px;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .upgrade[data-mode="trait"] .choice-effect {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #traitReroll {
+    margin-top: 8px;
+  }
+}
+/* Short screens (landscape phones, two-player DEV halves): a smaller title and slimmer
+         cards leave room for an opened description. */
+@media (max-height: 519px) {
+  .upgrade[data-mode="trait"] {
+    top: 8px;
+    max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px);
+    padding: 12px 18px;
+  }
+  .upgrade[data-mode="trait"] h2 {
+    font-size: 22px;
+    margin: 0 0 6px;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice {
+    min-height: 0;
+    padding: 8px 6px;
+  }
+  .upgrade[data-mode="trait"] .upgrade-choice .trait-svg-icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+#traitReroll {
+  align-self: center;
+  min-height: 44px;
+  margin: 14px 0 0;
+  padding: 8px 20px;
+  border-color: var(--line);
+  background: transparent;
+  color: #c5d3e8;
+  box-shadow: none;
+  font-size: 14px;
+}
+#traitReroll[hidden] {
+  display: none;
+}
+#traitReroll:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+.upgrade[data-mode="bonus"] {
+  width: min(calc(94vw / var(--ui-scale, 1)), 400px);
+  padding: 24px;
+}
+.upgrade[data-mode="bonus"] .eyebrow {
+  display: none;
+}
+.upgrade[data-mode="bonus"] h2 {
+  font-size: 26px;
+}
+.upgrade[data-mode="bonus"] .upgrade-choice {
+  min-height: 108px;
+}
+/* Short viewports (landscape phones, co-op DEV split halves): keep the choices on screen without scrolling. */
+@media (max-height: 340px) {
+  .panel.upgrade[data-mode] {
+    top: calc(50dvh / var(--ui-scale, 1));
+    transform: translate(-50%, -50%);
+    max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 8px);
+    padding: 10px 12px;
+  }
+  .panel.upgrade[data-mode] .eyebrow {
+    display: none;
+  }
+  .panel.upgrade[data-mode] h2 {
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+  /* A watching teammate's note replaces the title, so both halves are the same height. */
+  .panel.upgrade[data-mode]:has(.coop-reward-note:not([hidden])) h2 {
+    display: none;
+  }
+  .panel.upgrade[data-mode] .coop-reward-note {
+    margin: 0 0 6px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice {
+    height: auto;
+    min-height: 0;
+    padding: 6px 4px;
+  }
+  .panel.upgrade[data-mode] .choices b {
+    font-size: 24px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice strong {
+    margin: 4px 0 0;
+    font-size: 12px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice span {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice .trait-svg-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .panel.upgrade[data-mode] .choices .upgrade-info {
+    height: 30px;
+    min-height: 30px;
+    width: 30px;
+    padding: 6px;
+  }
+  .panel.upgrade[data-mode] .upgrade-detail {
+    max-height: 90px;
+    margin-top: 6px;
+    padding: 6px 2px;
+    overflow-y: auto;
+  }
+  .panel.upgrade[data-mode] .upgrade-detail p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+/* Phone-wide DEV halves (about 370×220) have no room for the effect line; the details button stays. */
+@media (max-height: 340px) and (max-width: 560px) {
+  .panel.upgrade[data-mode] .choice-effect {
+    display: none;
+  }
+}
+@media (max-height: 215px) {
+  .panel.upgrade[data-mode] {
+    padding: 6px 10px;
+  }
+  .panel.upgrade[data-mode] h2 {
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+  .panel.upgrade[data-mode] .choices b {
+    font-size: 18px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice .trait-svg-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice {
+    padding: 6px 4px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice span,
+  .panel.upgrade[data-mode] .choice-effect {
+    display: none;
+  }
+}
+/* Co-op DEV split halves on phones are about 95–125px tall: one header line, slim cards, slim reroll. */
+@media (max-height: 140px) {
+  .panel.upgrade[data-mode] {
+    padding: 4px 8px;
+  }
+  .panel.upgrade[data-mode] h2 {
+    font-size: 12px;
+    margin: 0 0 3px;
+  }
+  /* Icon and name side by side. */
+  .panel.upgrade[data-mode] .upgrade-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice .trait-svg-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .panel.upgrade[data-mode] .upgrade-choice strong {
+    margin: 0;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .panel.upgrade[data-mode] #traitReroll {
+    margin: 3px auto 0;
+    padding: 2px 10px;
+  }
+  /* No room for the ⓘ details row; the card name is enough to pick. */
+  .panel.upgrade[data-mode] .choices .upgrade-info {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .hud {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 10px;
+    padding-left: max(18px, env(safe-area-inset-left), var(--safe-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right), var(--safe-right, 0px));
+  }
+  .brand {
+    min-width: 0;
+  }
+  .meter {
+    bottom: 20px;
+  }
+}
+.devbar {
+  position: absolute;
+  z-index: 4;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  gap: 6px;
+}
+.devbar.hidden {
+  display: none;
+}
+.devbar button {
+  margin: 0;
+  padding: 8px 10px;
+  border-color: #ffd166;
+  background: #191b34;
+  color: #ffd166;
+  box-shadow: none;
+  font:
+    500 10px "DM Mono",
+    monospace;
+}
+.dev-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px auto 0;
+  color: #ffd166;
+  font:
+    500 11px "DM Mono",
+    monospace;
+  letter-spacing: 0.1em;
+}
+.dev-toggle input {
+  accent-color: #ffd166;
+}
+.trait-svg-icon {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto;
+}
+.dev-options .trait-svg-icon {
+  width: 34px;
+  height: 34px;
+}

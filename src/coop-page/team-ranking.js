@@ -49,10 +49,10 @@ async function submitScore() {
       names: names.map((name, slot) => name || `P${slot + 1}`),
       pieces: game.players.map((player) => player.piece),
     });
-    showRankText("2인 랭킹에 등록했어요. 메인 화면 랭킹의 2인 탭에서 볼 수 있어요.");
+    showRankText("2인 랭킹에 등록했습니다. 메인 화면 랭킹의 2인 탭에서 볼 수 있습니다.");
   } catch (error) {
     ranking.ranked = false;
-    showRankText(`등록하지 못했어요. ${error.message}`);
+    showRankText(`등록하지 못했습니다. ${error.message}`);
   }
 }
 
@@ -62,7 +62,7 @@ export function tryRank() {
   const partnerHere = room.peer && !room.peerAway;
   const awaited = [0, 1].find((slot) => !names[slot] && (slot !== partnerSlot() || partnerHere));
   if (awaited != null) showRankText(`P${awaited + 1}의 이름을 기다리는 중…`);
-  else if (!ticket || ticket.failed) showRankText("랭킹 서버에 연결하지 못해 등록할 수 없어요.");
+  else if (!ticket || ticket.failed) showRankText("랭킹 서버에 연결하지 못해 등록할 수 없습니다.");
   else submitScore();
 }
 

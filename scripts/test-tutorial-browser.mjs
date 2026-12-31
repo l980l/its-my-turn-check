@@ -87,7 +87,7 @@ try {
     const page = (title) => pages.find((p) => p.title === title);
     assert.equal(page("필드 아이템").scenes.length, 5, "every field item is shown on the board");
     assert.equal(page("특수 지형").scenes.length, 4, "every terrain type is shown on the board");
-    ["이동과 공격", "적 내구도", "적 이동 거리", "적 특성", "보스 몬스터"].forEach((title) =>
+    ["이동과 공격", "적 내구도", "적 이동 거리", "적 특성", "보스"].forEach((title) =>
       assert.ok(page(title)?.shots.length > 0, `${tag} ${title} uses an in-game screenshot`),
     );
     assert.match(page("적 이동 거리").copy, /룩·비숍·퀸은 직선으로 최대 3칸/, "the guide states the enemy slide limit");

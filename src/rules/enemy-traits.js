@@ -5,7 +5,7 @@ const definitions = Object.freeze({
     id: "guardian",
     name: T("수호", "Guardian"),
     desc: T(
-      "인접 적을 특성 공격에서 보호합니다. 직접 공격은 가능합니다. 수호자·보스는 제외합니다.",
+      "인접 적을 특성 공격에서 보호합니다. 직접 공격은 가능합니다. 수호 적과 보스는 보호하지 않습니다.",
       "Shields adjacent enemies from trait attacks. Direct attacks still work. Guardians and bosses aren’t shielded.",
     ),
     color: "#55e6e0",

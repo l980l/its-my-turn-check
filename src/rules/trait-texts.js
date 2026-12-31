@@ -2,14 +2,14 @@ import { T } from "../core/text.js";
 
 // Trait descriptions, written from the same rule the game plays by.
 const SHAPES = {
-  adjacent: "주변",
-  diagonal: "대각선",
-  cross: "상하좌우",
-  forward: "이동 방향 직선",
-  fork: "나이트 위치",
-  forkCross: "나이트 위치와 인접 상하좌우",
-  ring: "바깥 고리",
-  fan: "이동 방향 전방 부채꼴",
+  adjacent: (range) => `주변 ${range}칸의`,
+  diagonal: (range) => `대각선 ${range}칸의`,
+  cross: (range) => `상하좌우 ${range}칸의`,
+  forward: (range) => `이동 방향 직선 ${range}칸의`,
+  fork: () => "L자로 떨어진",
+  forkCross: () => "L자로 떨어졌거나 상하좌우로 붙은",
+  ring: (range) => `정확히 ${range}칸 떨어진`,
+  fan: (range) => `이동 방향 전방 부채꼴 ${range}칸의`,
 };
 // English: where the shape hits, as the end of a sentence. The knight shapes have one fixed distance, so they need no range.
 const unit = (n, noun) => (n === 1 ? noun : `${noun}s`);
@@ -95,7 +95,7 @@ function describe(rule) {
     const chain = rule.minChain ? `연속 처치 ${rule.minChain}회부터, ` : "";
     parts.push(
       T(
-        `${chain}${condition}직접 처치 시 ${SHAPES[rule.shape]} ${rule.range}칸의 ${rule.weakest ? "내구도가 낮은 " : ""}일반 적 최대 ${rule.maxTargets}기에게 ${rule.damage || 1}피해${rule.cooldown ? ` · 재사용 대기 ${rule.cooldown}턴` : ""}`,
+        `${chain}${condition}직접 처치 시 ${SHAPES[rule.shape](rule.range)} ${rule.weakest ? "내구도가 낮은 " : ""}일반 적 최대 ${rule.maxTargets}기에게 ${rule.damage || 1}피해${rule.cooldown ? ` · 재사용 대기 ${rule.cooldown}턴` : ""}`,
         `${rule.minChain > 1 ? `At a ${rule.minChain}-kill streak or higher, direct` : "Direct"} kills${rule.minDistance > 1 ? ` from ${rule.minDistance}+ tiles away` : ""} deal ${rule.damage || 1} damage to ${enemyCount(rule.maxTargets)} ${SHAPES_EN[rule.shape](rule.range)}${rule.weakest ? ", lowest durability first" : ""}${rule.cooldown ? ` · ${rule.cooldown}-turn cooldown` : ""}`,
       ),
     );
@@ -121,8 +121,8 @@ const SHAPE_BRIEFS = {
   diagonal: T("대각선", "diagonal enemies"),
   cross: T("상하좌우", "up/down/left/right"),
   forward: T("전방 직선", "straight ahead"),
-  fork: T("나이트 칸", "a knight’s move away"),
-  forkCross: T("나이트·십자", "knight + cross tiles"),
+  fork: T("L자로 떨어진 적", "a knight’s move away"),
+  forkCross: T("L자·상하좌우", "knight + cross tiles"),
   ring: T("바깥 고리", "an outer ring"),
   fan: T("전방 부채꼴", "a fan ahead"),
 };

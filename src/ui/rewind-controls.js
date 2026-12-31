@@ -2,7 +2,6 @@ import { EVENTS, on } from "../core/events.js";
 import { state } from "../core/state.js";
 import { T } from "../core/text.js";
 import { sceneLabel } from "../rules/rewind-log.js";
-import { STATUS, announce } from "../rules/status.js";
 import { fitBoard } from "./board-layout.js";
 import { ui } from "./dom.js";
 import { clearTouchTip } from "./pointer.js";
@@ -16,7 +15,6 @@ export function beginDeathRewind() {
   clearTouchTip();
   state.phase = "rewind";
   state.rewind = { index: state.rewindHistory.length - 1 };
-  announce(T("체크메이트까지의 전개를 되돌립니다.", "Look back at the moves that led to checkmate."), STATUS.rewind);
   showRewind(true);
   updateRewindControls();
 }

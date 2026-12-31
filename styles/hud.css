@@ -1,0 +1,427 @@
+/* The HUD, held traits, status chips, tips, and where the board and the beat meter sit. */
+.brand {
+  display: none;
+}
+.hud {
+  display: flex;
+  justify-content: stretch;
+}
+.stats {
+  justify-self: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  gap: 6px 16px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.stats > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+.stats > span:first-child {
+  justify-content: flex-start;
+}
+.xp-progress {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.stats > span:nth-child(2) {
+  grid-column: 3;
+  grid-row: 1;
+}
+.held-traits {
+  --trait-slot-size: 44px;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(6, var(--trait-slot-size));
+  gap: 6px;
+  margin-top: -8px;
+}
+.held-trait-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--trait-slot-size);
+  height: var(--trait-slot-size);
+  aspect-ratio: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #ffffff14;
+  border-radius: var(--radius);
+  background: transparent;
+  box-shadow: none;
+  color: var(--trait-color, #a3abc4);
+  pointer-events: auto;
+}
+.held-trait-slot[data-level] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--trait-color) 60%, transparent);
+  background: color-mix(in srgb, var(--trait-color) 12%, #0d1026);
+}
+.held-trait-slot {
+  position: relative;
+  overflow: visible;
+}
+.trait-slot-spark {
+  position: absolute;
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  pointer-events: none;
+}
+.trait-slot-ring {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+.held-trait-slot,
+.held-trait-slot:hover,
+.held-trait-slot:active,
+.held-trait-slot:focus-visible {
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.held-trait-slot:disabled {
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+.held-trait-slot .trait-svg-icon {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.hud [data-level="1"] {
+  --trait-color: #9db8ff;
+}
+.hud [data-level="2"] {
+  --trait-color: #6ee7b7;
+}
+.hud [data-level="3"] {
+  --trait-color: #d66efd;
+}
+.hud [data-level="4"] {
+  --trait-color: #ffd166;
+}
+.hud [data-level="5"] {
+  --trait-color: #ff9f43;
+}
+.held-trait-slot[data-synergy="true"] {
+  box-shadow: 0 0 7px var(--synergy-color);
+}
+.held-trait-slot[data-synergy="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 4px;
+  height: 4px;
+  transform: rotate(45deg);
+  background: var(--synergy-color);
+  pointer-events: none;
+}
+.held-trait-slot[data-mastered="true"] {
+  --trait-color: #ffe69b;
+  border-width: 2px;
+  box-shadow: 0 0 8px #ffd16644;
+}
+.held-trait-slot[data-mastered="true"]::before {
+  content: "✦";
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  color: #fff3bf;
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
+}
+#growthNotice {
+  position: absolute;
+  z-index: 6;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(88vw / var(--ui-scale, 1)), 360px);
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--growth-color, #ffd166) 55%, transparent);
+  border-radius: 10px;
+  background: #0c1024f0;
+  box-shadow: var(--lift);
+  text-align: left;
+  pointer-events: none;
+}
+#growthNotice.hidden {
+  display: none;
+}
+#growthNotice small {
+  color: var(--growth-color, #ffd166);
+  font-size: 12px;
+}
+#growthNotice strong {
+  display: block;
+  color: #fff8df;
+  font-size: 17px;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+#growthNotice p {
+  margin: 0;
+  color: #c4cde4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.held-trait-detail {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(90vw / var(--ui-scale, 1)), 420px);
+  max-height: min(calc(60dvh / var(--ui-scale, 1)), 340px);
+  overflow-y: auto;
+  padding: 12px 38px 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--trait-color, #fff) 50%, transparent);
+  border-radius: 10px;
+  box-shadow: var(--lift);
+  background: #0d1026f7;
+  color: var(--trait-color, #e8efff);
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.held-trait-detail.hidden {
+  display: none;
+}
+.enemy-trait-tip {
+  position: absolute;
+  z-index: 3;
+  max-width: min(calc(80vw / var(--ui-scale, 1)), 260px);
+  padding: 10px 13px;
+  border: 1px solid color-mix(in srgb, var(--trait-color, #fff) 50%, transparent);
+  border-radius: 10px;
+  box-shadow: var(--lift);
+  background: #0d1026f7;
+  color: var(--trait-color, #e8efff);
+  pointer-events: none;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.enemy-trait-tip.hidden {
+  display: none;
+}
+.enemy-trait-tip strong {
+  font-size: 13px;
+}
+.enemy-trait-tip p {
+  margin: 4px 0 0;
+  color: #c8d0e5;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.held-trait-detail strong {
+  font-size: 14px;
+}
+.held-trait-detail p {
+  margin: 6px 0 0;
+  color: #c8d0e5;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.held-trait-detail strong,
+.held-trait-detail p,
+.tutorial-panel h2,
+.tutorial-copy,
+.tutorial-entry,
+.tutorial-flow,
+.upgrade-detail,
+.trait-codex-entry {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.held-trait-detail p,
+.tutorial-copy {
+  white-space: pre-line;
+}
+.tutorial-panel h2 {
+  text-wrap: balance;
+}
+.tutorial-entry {
+  min-width: 0;
+}
+.held-trait-detail button {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  min-height: 32px;
+  width: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d8e1ee;
+  box-shadow: none;
+  font-size: 22px;
+}
+/* Wide HUDs keep the chips between Lv and XP, so they add no row over the board. */
+.status-chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.status-chips:empty {
+  display: none;
+}
+.status-chips li {
+  --chip: #53f0e4;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chip) 18%, #0a0c1fee);
+  color: var(--chip);
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.status-chips li b {
+  color: #eef3ff;
+  font-size: inherit;
+  font-weight: 600;
+}
+.xp-progress-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+.stats .player-level {
+  color: #53f0e4;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+.stats .xp-count {
+  color: #aeb9d3;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.stats .xp-count b {
+  color: #e5edff;
+  font-size: 13px;
+}
+.xp-track {
+  height: 5px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff1a;
+}
+.xp-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3ac8c1, #8cfff3);
+}
+/* The board canvas starts below the HUD band and, on landscape phones, ends above the beat
+       meter (src/ui/board-layout.js sets --board-top and --board-bottom). */
+#game {
+  top: var(--board-top, 0px);
+  height: calc(100% - var(--board-top, 0px) - var(--board-bottom, 0px));
+}
+/* The beat meter stays clear of the ⚙ in the bottom-right corner on both sides of centre. */
+.meter {
+  width: min(calc(82vw / var(--ui-scale, 1)), 520px, calc(100% - 144px));
+}
+/* Half-width windows: a six-digit score and its multiplier would run under the trait slots, so the word goes. */
+@media (min-width: 561px) and (max-width: 760px) {
+  .stats > span:first-child {
+    gap: 0;
+    font-size: 0;
+  }
+  .stats > span:first-child .score-multiplier {
+    font-size: 13px;
+  }
+}
+/* Landscape phones: a shorter HUD band leaves more board above the player. */
+@media (max-height: 519px) and (min-width: 561px) {
+  .hud {
+    padding-top: 14px;
+  }
+  .stats {
+    row-gap: 2px;
+  }
+}
+@media (max-width: 560px) {
+  .stats {
+    gap: 4px;
+    padding: 0;
+  }
+  .stats > span {
+    font-size: 12px;
+  }
+  .stats > span b {
+    font-size: clamp(12px, calc(3.3vw / var(--ui-scale, 1)), 17px);
+  }
+  .stats .player-level {
+    font-size: 14px;
+  }
+  .stats .xp-count,
+  .stats .xp-count b {
+    font-size: 12px;
+  }
+  /* Narrow HUDs: Lv · XP, the bar, then the chips on their own row. */
+  .xp-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .xp-progress-label {
+    display: contents;
+  }
+  .stats .player-level {
+    margin-right: auto;
+  }
+  .xp-track {
+    flex-basis: 100%;
+  }
+  .status-chips {
+    order: 1;
+    flex-basis: 100%;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .status-chips li {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  /* Traits get a row of their own so every slot is a 44px touch target. */
+  .held-traits {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0;
+    --trait-slot-size: min(44px, calc((calc(100vw / var(--ui-scale, 1)) - 51px) / 6));
+    gap: 3px;
+  }
+  .xp-progress {
+    grid-row: 3;
+  }
+}

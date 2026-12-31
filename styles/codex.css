@@ -1,0 +1,131 @@
+/* The trait codex. */
+/* The head (with ×), note and level filter stay put; only the trait list scrolls. */
+.trait-codex-panel {
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+  max-height: min(calc(84dvh / var(--ui-scale, 1)), 760px);
+  overflow: hidden;
+  text-align: left;
+}
+.trait-codex-panel > * {
+  flex: none;
+}
+.trait-codex-panel .trait-codex-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+/* Landscape phones: a compact head so the trait list keeps most of the height. */
+@media (max-height: 519px) {
+  .trait-codex-panel {
+    max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px);
+    padding: 14px 24px 16px;
+  }
+  .trait-codex-panel .leaderboard-head {
+    margin-bottom: 2px;
+  }
+  .trait-codex-note {
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+.trait-codex-note {
+  margin: 0 auto 18px;
+  max-width: 570px;
+  color: #c7cce3;
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: center;
+}
+/* max-content rows: in the height-capped scrolling list, auto rows shrank to min-height and the text spilled out. */
+.trait-codex-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  gap: 9px;
+}
+.trait-codex-entry {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 88px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ink-2);
+}
+.trait-codex-entry h3 {
+  margin: 2px 0 5px;
+  color: #f5f8ff;
+  font:
+    500 15px "DM Mono",
+    monospace;
+  letter-spacing: 0.04em;
+}
+.trait-codex-entry p {
+  margin: 0;
+  color: #b7bfdc;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.trait-codex-entry .trait-svg-icon {
+  width: 42px;
+  height: 42px;
+  color: #53f0e4;
+}
+#traitCodexScreen .panel {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+/* Level tabs: one row of five, the chosen level filled cyan like the main buttons. The app font (Gowun Batang) is forced on #app. */
+.trait-level-tabs {
+  display: flex;
+  width: min(100%, 420px);
+  margin: 0 auto 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #090b1e;
+}
+#traitLevelFilter button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #9fa8cc;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+#traitLevelFilter button:first-child {
+  border-left: 0;
+}
+#traitLevelFilter button:hover {
+  transform: none;
+  filter: none;
+  color: #eef3ff;
+  background: #53f0e41a;
+}
+#traitLevelFilter button[aria-checked="true"] {
+  color: #04201f;
+  background: #53f0e4;
+}
+#traitLevelFilter button:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: -3px;
+}

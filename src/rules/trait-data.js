@@ -62,12 +62,12 @@ const MASTERIES = Object.freeze({
   slipstream: {
     name: T("무영보", "Shadowless Step"),
     requiredXp: 48,
-    desc: T("탈출 재사용 대기시간이 2턴으로 줄어듭니다.", "The escape cooldown drops to 2 turns."),
+    desc: T("탈출 재사용 대기가 2턴으로 줄어듭니다.", "The escape cooldown drops to 2 turns."),
   },
   astralCrown: {
     name: T("궤도 폭격", "Orbital Strike"),
     requiredXp: 110,
-    desc: T("외곽 고리가 3피해의 광역 타격으로 진화합니다.", "The outer ring becomes a 3-damage area strike."),
+    desc: T("바깥 고리가 3피해의 광역 타격으로 진화합니다.", "The outer ring becomes a 3-damage area strike."),
   },
   echoMonarch: {
     name: T("폭풍의 칼날", "Storm Blade"),
@@ -204,7 +204,7 @@ const SYNERGIES = Object.freeze([
     id: "eclipse",
     name: T("일식", "Eclipse"),
     recipe: Object.freeze(["astralCrown", "echoMonarch"]),
-    desc: T("넓어진 외곽 고리", "Kills hit a wider outer ring"),
+    desc: T("넓어진 바깥 고리", "Kills hit a wider outer ring"),
     color: "#818cf8",
     fx: "shockwave",
     rule: Object.freeze({ shape: "ring", range: 3, maxTargets: 4, cooldown: 4 }),

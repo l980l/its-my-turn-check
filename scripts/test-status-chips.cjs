@@ -20,11 +20,11 @@ assert.equal(chips(), "", "no chips without an active effect");
 
 S.phase = "risk";
 game.resolveRisk(true);
-assert.match(chips(), /위험 계약 10턴/, "accepting the contract shows its turns left");
+assert.match(chips(), /위험한 계약 10턴/, "accepting the contract shows its turns left");
 game.enemyBeat();
-assert.match(chips(), /위험 계약 9턴/, "the count drops each enemy turn");
+assert.match(chips(), /위험한 계약 9턴/, "the count drops each enemy turn");
 S.riskBeats = 1;
-assert.match(chips(), /위험 계약 1턴/, "the last contract turn still shows");
+assert.match(chips(), /위험한 계약 1턴/, "the last contract turn still shows");
 
 S = h.reset({ phase: "player" });
 S.grace = 2;

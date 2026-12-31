@@ -7,6 +7,7 @@ const ITEMS = [
   "index.html",
   "coop.html",
   "style.css",
+  "styles",
   "fonts.css",
   "coop.css",
   "ui-scale.js",

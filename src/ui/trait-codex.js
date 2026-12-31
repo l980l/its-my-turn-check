@@ -11,15 +11,12 @@ export function renderTraitCodex() {
     const icon = document.createElement("div");
     icon.innerHTML = traitIcon(trait.id);
     const copy = document.createElement("div");
-    const kind = document.createElement("p");
-    kind.className = "trait-codex-kind";
     entry.dataset.level = String(level);
-    kind.textContent = `Lv. ${level}`;
     const name = document.createElement("h3");
     name.textContent = trait.name;
     const description = document.createElement("p");
     description.textContent = trait.desc;
-    copy.append(kind, name, description);
+    copy.append(name, description);
     entry.append(icon, copy);
     ui.traitCodexList.appendChild(entry);
   });

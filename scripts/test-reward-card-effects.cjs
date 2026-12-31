@@ -28,7 +28,7 @@ const briefs = {
   chainSpark: "처치 8회마다 XP +1",
   slipstream: "처치 후 비공격 이동 1회 더",
   astralCrown: "연속 처치 3회부터 바깥 고리 타격",
-  circuitSovereign: "연속 처치 2회부터 나이트·십자 타격",
+  circuitSovereign: "연속 처치 2회부터 L자·상하좌우 타격",
   tether: "처치 시 동료와 나 사이 타격",
   rally: "동료 근처에서 기본 사거리 +1",
   guard: "잡혀도 동료가 되잡아 생존",

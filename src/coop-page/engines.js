@@ -3,7 +3,7 @@ import { $ } from "./dom.js";
 import { room } from "./room.js";
 
 // The board is the solo page in a frame. Its window.CoopGame (src/coop/runtime.js) plays the rules.
-// The second frame is only shown in the local test, which has both players on one screen.
+// The second frame is only used by the local test, which has both players on one screen, so it stays empty until then.
 export const frames = [$("#coopFrame0"), $("#coopFrame1")];
 export const engines = [];
 
@@ -18,11 +18,24 @@ function whenLoaded(frame) {
   });
 }
 
-const loading = frames.map(async (frame, i) => {
-  engines[i] = await whenLoaded(frame);
+async function loadEngine(i) {
+  engines[i] = await whenLoaded(frames[i]);
   engines[i].onInput = (event) => submitInput({ ...event, slot: room.localDev ? i : room.slot });
-});
-export const enginesReady = () => Promise.all(loading);
+}
+
+const firstLoading = loadEngine(0);
+export const enginesReady = () => firstLoading;
+
+let secondLoading = null;
+
+export function openSecondEngine() {
+  secondLoading ??= (() => {
+    const loading = loadEngine(1).then(passSafeSides);
+    if (!frames[1].contentWindow.CoopGame) frames[1].src = "index.html?coop=1";
+    return loading;
+  })();
+  return secondLoading;
+}
 
 export function suspendEngines() {
   for (const engine of engines) if (engine) engine.suspended = true;

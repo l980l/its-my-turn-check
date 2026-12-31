@@ -161,6 +161,19 @@ assert.deepEqual(
 );
 assert.ok(!pen.texts.some((t) => ["1", "2", "7"].includes(t.text)), "no hit count on the board");
 
+// Landscape phones: a plain queen's three tiles set the smallest cell, and longer range goes behind the edge
+// arrows instead of shrinking the cells under a finger's size.
+h.context.matchMedia = (query) => ({ matches: query === "(max-height: 519px) and (min-width: 561px)" });
+const cellAt = (boardHeight, reach) => {
+  canvas.getBoundingClientRect = () => ({ width: 844, height: boardHeight, left: 0, top: 0 });
+  game.fitBoard(true);
+  S.moveReach = { x: reach, y: reach };
+  return game.size();
+};
+assert.ok(cellAt(262, 3) >= 34, "a plain queen on a landscape phone");
+assert.equal(cellAt(262, 7), 34, "a long range keeps finger-sized cells");
+assert.equal(cellAt(200, 7), cellAt(200, 3), "on a very short board range still does not shrink them");
+
 console.log(
   "touch board tests passed: badge cells attack, hold reads, edge arrows look first, cells stay 34px or larger",
 );

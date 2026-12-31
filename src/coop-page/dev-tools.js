@@ -3,7 +3,7 @@ import { startAuthority } from "./authority.js";
 import { runAutopilot } from "./autopilot.js";
 import { closeChannel } from "./connection.js";
 import { $ } from "./dom.js";
-import { engines } from "./engines.js";
+import { engines, openSecondEngine } from "./engines.js";
 import { renderGame } from "./game-view.js";
 import { pickedPiece } from "./picks.js";
 import { publish } from "./publish.js";
@@ -28,7 +28,9 @@ async function startLocalTest() {
   clearRoom();
   Object.assign(room, { host: true, localDev: true, slot: 0, controlled: 0, autos: [true, true] });
   showBothBoards(true);
-  await enterGame();
+  const token = room.generation;
+  await Promise.all([enterGame(), openSecondEngine()]);
+  if (token !== room.generation) return; // left, or opened a room, while the second board was loading
   room.code = "LOCAL DEV";
   $("#roomCode").textContent = room.code;
   $("#pickScreen").hidden = true;

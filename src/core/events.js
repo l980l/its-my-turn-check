@@ -3,7 +3,6 @@
 // does not know.
 export const EVENTS = Object.freeze({
   sound: "sound", // { kind, chain }
-  status: "status", // { phase, beat, hint }: only the lines that change
   statsChanged: "statsChanged", // XP, level, score or traits
   chainGrew: "chainGrew", // { chain, from }
   chainEnded: "chainEnded",

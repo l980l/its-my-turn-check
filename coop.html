@@ -15,14 +15,14 @@
     <link rel="preload" as="font" href="assets/fonts/gowun-game.woff2" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="fonts.css?v=aae766ac" />
     <link rel="preload" as="image" href="assets/its-my-turn-check-desktop-art.webp" type="image/webp" />
-    <link rel="stylesheet" href="coop.css?v=308c2b52" />
+    <link rel="stylesheet" href="coop.css?v=5e86c16b" />
     <script src="ui-scale.js?v=f0da902a"></script>
-    <script src="i18n.js?v=8ce233c2"></script>
+    <script src="i18n.js?v=c1a1f6ac"></script>
   </head>
   <body>
     <main id="coopApp" data-screen="lobby">
       <header>
-        <a href="index.html" class="back" data-en="← Main Menu">← 메인으로</a>
+        <a href="index.html" class="back" data-en="← Main Menu">← 메인 화면</a>
         <div class="mode-label"><strong>CO-OP ALPHA</strong></div>
       </header>
       <section id="lobby" class="screen">
@@ -45,7 +45,7 @@
           <p id="lobbyStatus" class="status" role="status" aria-live="polite"></p>
         </div>
         <button id="devButton" class="ghost lobby-dev" type="button">DEV</button>
-        <p class="build-version">BUILD <b>v0.22.3</b> · CO-OP ALPHA</p>
+        <p class="build-version">BUILD <b>v0.22.4</b> · CO-OP ALPHA</p>
       </section>
       <dialog id="joinDialog" class="coop-dialog" aria-labelledby="joinTitle">
         <button
@@ -97,11 +97,11 @@
           <li
             data-en="After every enemy move, P1 goes first, then P2. On your partner’s turn, tap one of their tiles to suggest a move."
           >
-            몬스터가 움직이면 매번 P1, P2 순서로 수를 고릅니다. 동료 차례에는 동료가 갈 수 있는 칸을 눌러 이동을 추천할
-            수 있어요.
+            적이 움직이면 매번 P1, P2 순서로 수를 고릅니다. 동료 차례에는 동료가 갈 수 있는 칸을 눌러 이동을 추천할 수
+            있습니다.
           </li>
           <li data-en="Attack or earn an extra action and you move again. Enemies move once you are both done.">
-            공격하거나 추가 행동을 얻은 사람은 다시 움직입니다. 둘 다 끝나야 몬스터 턴입니다.
+            공격하거나 추가 행동을 얻은 사람은 다시 움직입니다. 둘 다 끝나야 적 턴입니다.
           </li>
           <li data-en="A Risky Contract is a team decision. It only starts if you both accept.">
             위험한 계약은 둘이 함께 정합니다. 둘 다 수락해야 계약이 걸립니다.
@@ -161,7 +161,7 @@
             ></iframe>
             <iframe
               id="coopFrame1"
-              src="index.html?coop=1"
+              src="about:blank"
               title="플레이어 2 게임 시점"
               data-en-title="Player 2 view"
             ></iframe>
@@ -393,13 +393,13 @@
           "./src/coop-page/chat.js": "./src/coop-page/chat.js?v=a9fd2a6e",
           "./src/coop-page/connection.js": "./src/coop-page/connection.js?v=73fd5c32",
           "./src/coop-page/death-review.js": "./src/coop-page/death-review.js?v=025b71b1",
-          "./src/coop-page/dev-tools.js": "./src/coop-page/dev-tools.js?v=70bbbea7",
-          "./src/coop-page/engines.js": "./src/coop-page/engines.js?v=e3ee2ccc",
-          "./src/coop-page/game-view.js": "./src/coop-page/game-view.js?v=0505574a",
+          "./src/coop-page/dev-tools.js": "./src/coop-page/dev-tools.js?v=ca0d1370",
+          "./src/coop-page/engines.js": "./src/coop-page/engines.js?v=fbe418ee",
+          "./src/coop-page/game-view.js": "./src/coop-page/game-view.js?v=b6b85e2d",
           "./src/coop-page/picks.js": "./src/coop-page/picks.js?v=c72dff51",
           "./src/coop-page/room.js": "./src/coop-page/room.js?v=d7801b4a",
           "./src/coop-page/screens.js": "./src/coop-page/screens.js?v=57a7a201",
-          "./src/coop-page/team-ranking.js": "./src/coop-page/team-ranking.js?v=d8687c0d",
+          "./src/coop-page/team-ranking.js": "./src/coop-page/team-ranking.js?v=a0044be5",
           "./src/coop-page/tools-view.js": "./src/coop-page/tools-view.js?v=f6146417",
           "./src/coop-page/commands.js": "./src/coop-page/commands.js?v=29e5ec00",
           "./src/core/text.js": "./src/core/text.js?v=39f88ec7",
@@ -411,7 +411,7 @@
           "./src/core/pieces.js": "./src/core/pieces.js?v=e2f7acaf",
           "./src/render/piece-art.js": "./src/render/piece-art.js?v=d5e5270e",
           "./src/coop-page/camera.js": "./src/coop-page/camera.js?v=9e7cbc7f",
-          "./i18n.js": "./i18n.js?v=8ce233c2",
+          "./i18n.js": "./i18n.js?v=c1a1f6ac",
           "./src/coop-page/session.js": "./src/coop-page/session.js?v=d1bf6192",
           "./src/coop-page/session-history.js": "./src/coop-page/session-history.js?v=9c863a18"
         }
@@ -422,13 +422,13 @@
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/chat.js?v=a9fd2a6e" />
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/connection.js?v=73fd5c32" />
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/death-review.js?v=025b71b1" />
-    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/dev-tools.js?v=70bbbea7" />
-    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/engines.js?v=e3ee2ccc" />
-    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/game-view.js?v=0505574a" />
+    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/dev-tools.js?v=ca0d1370" />
+    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/engines.js?v=fbe418ee" />
+    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/game-view.js?v=b6b85e2d" />
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/picks.js?v=c72dff51" />
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/room.js?v=d7801b4a" />
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/screens.js?v=57a7a201" />
-    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/team-ranking.js?v=d8687c0d" />
+    <link rel="modulepreload" fetchpriority="low" href="src/coop-page/team-ranking.js?v=a0044be5" />
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/tools-view.js?v=f6146417" />
     <link rel="modulepreload" fetchpriority="low" href="src/coop-page/commands.js?v=29e5ec00" />
     <link rel="modulepreload" fetchpriority="low" href="src/core/text.js?v=39f88ec7" />

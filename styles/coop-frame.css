@@ -1,0 +1,18 @@
+/* The game page inside coop.html, and its replay. */
+.coop-embedded #startScreen,
+.coop-embedded #devBar,
+.coop-embedded #soundToggle {
+  display: none !important;
+}
+/* Halves of the local two-board test can be too short for it. */
+@media (max-height: 300px) {
+  .coop-embedded .meter {
+    display: none;
+  }
+}
+.coop-embedded .overlay {
+  background: rgba(7, 9, 24, 0.6);
+}
+.coop-replay .hud {
+  display: none !important;
+}

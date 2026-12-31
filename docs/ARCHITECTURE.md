@@ -21,6 +21,8 @@
 
 `src/main.js`는 `index.html`의 시작점이고, `src/coop-page/main.js`는 `coop.html`의 시작점입니다.
 
+게임 화면의 CSS는 `style.css`(공통)와 `styles/`(화면별)에, `coop.html`의 CSS는 `coop.css`에 있습니다. `index.html`에 적힌 순서대로 읽고, 뒤 파일이 앞 파일을 덮어쓰므로 순서를 바꾸지 않습니다.
+
 ## 설계 규칙
 
 1. **한 모듈은 한 가지 일만 합니다.** 파일 이름만 보고 무엇을 고칠지 알 수 있어야 합니다. 450줄을 넘기지 않습니다. (단일 책임, 높은 응집도)
@@ -85,6 +87,8 @@ npm run test:browser  # 브라우저 테스트 (README 참고)
 ```
 
 `src/`, CSS, `i18n.js`를 고치면 **반드시 `npm run stamp`를 실행합니다.** `index.html`과 `coop.html`에는 파일마다 내용으로 만든 버전이 적혀 있습니다. 브라우저가 예전 파일과 새 파일을 섞어 쓰는 일을 막기 위해서입니다. 빠뜨리면 `test-pages-stamped.cjs`가 실패합니다.
+
+PR을 열면 `.github/workflows/check.yml`이 노드 테스트와 브라우저 테스트를 모두 돌립니다.
 
 새 폴더를 만들면 `scripts/test-architecture.cjs`의 `MAY_USE`와 위 표에 함께 적습니다.
 

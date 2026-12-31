@@ -76,7 +76,7 @@ export function createChoiceView(session, { borrow, refresh }) {
     } else renderChoices();
     ui.coopRewardNote.textContent = watching
       ? T(
-          `P${owner + 1}${owner ? "가" : "이"} 고르는 중 · 카드를 누르면 추천해요`,
+          `P${owner + 1}${owner ? "가" : "이"} 고르는 중 · 카드를 누르면 추천합니다`,
           `P${owner + 1} is choosing · Tap a card to suggest it`,
         )
       : "";

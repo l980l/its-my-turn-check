@@ -1,0 +1,221 @@
+/* The result screen and score form. */
+/* Result screen: the score is the headline; how the run went and the rank follow in smaller type. */
+#gameOverScreen .result-score {
+  margin: 6px 0 4px;
+  color: #ffd166;
+  font-size: clamp(36px, calc(7vw / var(--ui-scale, 1)), 56px);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+#gameOverScreen .result-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.score-rank {
+  margin: 12px 0 0 !important;
+  color: #ffd166 !important;
+  font: 700 15px monospace;
+  letter-spacing: 0.04em;
+}
+/* Loading, a 0-point run or a failed lookup: not a rank, so it does not look like one. */
+.score-rank.muted {
+  color: #9ea5c2 !important;
+  font-weight: 500;
+}
+/* With the record form the panel can be taller than a short screen: it scrolls instead of
+       pushing the form and the buttons off screen. */
+#gameOverScreen .panel {
+  max-height: calc(calc(100dvh / var(--ui-scale, 1)) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+@media (max-height: 519px) {
+  #gameOverScreen .panel {
+    padding: 14px 24px;
+  }
+  #gameOverScreen .result-score {
+    font-size: 36px;
+    margin: 2px 0;
+  }
+  #gameOverScreen .leaderboard-actions button {
+    margin-top: 10px;
+  }
+}
+/* The buttons stay in view while a long form scrolls under them. */
+#gameOverScreen .panel {
+  padding-bottom: 0;
+  scroll-padding-bottom: 84px;
+}
+#gameOverScreen .leaderboard-actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: 8px;
+  padding: 12px 0 22px;
+  background: linear-gradient(#0d102600, #0d1026 12px);
+}
+#gameOverScreen .leaderboard-actions button {
+  flex: 1 1 auto;
+  margin-top: 0;
+  padding: 14px 16px;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  #gameOverScreen .leaderboard-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+    padding-bottom: 16px;
+  }
+  #gameOverScreen .leaderboard-actions button {
+    padding: 12px 8px;
+    font-size: 14px;
+  }
+  #gameOverScreen #restartButton {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) and (max-height: 700px) {
+  #gameOverScreen .panel {
+    padding-top: 14px;
+  }
+  #gameOverScreen .score-rank {
+    margin-top: 4px !important;
+  }
+  #gameOverScreen .score-submit {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  #gameOverScreen .score-submit p {
+    display: none;
+  }
+  #gameOverScreen .score-submit input,
+  #gameOverScreen .score-submit textarea {
+    min-height: 0;
+    margin: 6px 0;
+    padding: 8px 11px;
+  }
+  #gameOverScreen .score-submit textarea {
+    height: 44px;
+  }
+  #gameOverScreen .score-submit button {
+    padding: 10px 20px;
+  }
+}
+@media (max-height: 519px) and (min-width: 561px) {
+  #gameOverScreen .panel:has(.score-submit:not(.hidden)) {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    column-gap: 24px;
+    max-width: 760px;
+  }
+  #gameOverScreen .panel:has(.score-submit:not(.hidden)) > * {
+    grid-column: 1;
+    align-self: start;
+  }
+  #gameOverScreen .panel > .score-submit:not(.hidden) {
+    grid-column: 2;
+    grid-row: 1 / 7;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  #gameOverScreen .panel:has(.score-submit:not(.hidden)) > .leaderboard-actions {
+    grid-column: 1 / -1;
+    padding: 10px 0 14px;
+  }
+  .score-submit textarea {
+    min-height: 48px;
+  }
+  .score-submit button {
+    padding: 10px 20px;
+  }
+}
+.score-submit {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #53f0e455;
+}
+.score-submit.hidden {
+  display: none;
+}
+.score-submit h3 {
+  margin: 0 0 8px;
+  color: #53f0e4;
+  font-size: 20px;
+}
+.score-submit p {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+.score-submit input,
+.score-submit textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  outline: none;
+  background: #090b1e;
+  color: #f3f6ff;
+  font:
+    15px "Gowun Batang",
+    serif;
+}
+.score-submit input:focus,
+.score-submit textarea:focus {
+  border-color: #53f0e4;
+}
+.score-submit textarea {
+  min-height: 66px;
+  resize: vertical;
+}
+.score-submit button {
+  margin: 3px 0 0;
+}
+.score-status {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: #ffd166;
+  font-size: 12px;
+}
+/* Only after a failed lookup, in place of the status line, which is empty then. */
+.rank-retry {
+  margin-top: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+.rank-retry.hidden,
+.score-status:empty {
+  display: none;
+}
+.leaderboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+.leaderboard-actions button {
+  margin-top: 18px;
+}
+.secondary-button {
+  border-color: #8f9bff55;
+  background: #1d2247;
+  color: #e6ebff;
+  box-shadow: inset 0 1px 0 #ffffff1a;
+}
+/* While the record form is open, recording is the main action. */
+#gameOverScreen .panel:has(.score-submit:not(.hidden)) #restartButton {
+  border-color: #8f9bff55;
+  background: #1d2247;
+  color: #e6ebff;
+  box-shadow: inset 0 1px 0 #ffffff1a;
+}
+.run-end {
+  margin: 0;
+  color: #ff8da5 !important;
+  font-size: 18px;
+}

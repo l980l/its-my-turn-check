@@ -103,13 +103,16 @@ const stagePage = (o) => {
 const call = (fn, value) => `(${fn})(${JSON.stringify(value) ?? ""})`;
 const centre = (page, i) =>
   page.ev(
-    `(()=>{for(const f of ["#coopFrame0","#coopFrame1"]){const w=document.querySelector(f).contentWindow,p=w.CoopGame?.players()?.[${i}];if(p&&w.__S)w.__S.camera={x:p.x,y:p.y};w.__G.fitBoard(true);}})()`,
+    `(()=>{for(const f of ["#coopFrame0","#coopFrame1"]){const w=document.querySelector(f).contentWindow,p=w.CoopGame?.players()?.[${i}];if(p&&w.__S)w.__S.camera={x:p.x,y:p.y};w.__G?.fitBoard(true);}})()`,
   );
 
 // One big board from the local two-player match: view 0 is P1's screen, 1 is P2's. No developer tools on screen.
 export async function local(t, options) {
   const view = options.view ?? 0;
   t.view2p = view;
+  // The game opens the second board on demand; load it first so the hooks below find it.
+  await t.ev('document.querySelector("#coopFrame1").src="index.html?coop=1";0');
+  await t.until("document.querySelector('#coopFrame1').contentWindow.CoopGame");
   await t.ev(call(stopSpawns));
   await t.ev(`(view=>{
     const s=document.createElement("style");s.textContent='#devTools,#devRestartEnd{display:none!important}.board-views iframe:nth-child('+(view+1)+'){display:block!important}.board-views iframe:nth-child('+(2-view)+'){display:block!important;position:fixed;left:-3000px;width:100vw;height:100vh}';
