@@ -109,7 +109,7 @@ try {
         "visible teammate has a green bloom and a green player label",
       );
       await ev(`${core}.roster[1].x=80`);
-      await wait(150);
+      await until("document.querySelector('#coopFrame0').contentWindow.allyDraws.some(r=>r.ring===13)");
       assert.ok(
         await ev(
           "document.querySelector('#coopFrame0').contentWindow.allyDraws.some(r=>r.ring===13&&r.shadow==='#5dff9a'&&r.blur>0)",

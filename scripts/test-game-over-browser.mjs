@@ -100,7 +100,8 @@ try {
     // A knight two squares off takes the player on the next enemy beat; the replay follows.
     await p.ev(`(()=>{const {S,enemyBeat}=window.__death;document.querySelector("#startButton").click();document.querySelector(".piece-choice[data-piece=queen]").click();S.grace=0;S.wave=22;S.score=1234;S.kills=9;
       S.player.x=0;S.player.y=0;S.enemies=[{x:1,y:-2,type:"knight",face:{x:0,y:1},hp:1,maxHp:1}];S.phase="enemy";enemyBeat();})()`);
-    for (let n = 0; n < 100 && (await p.ev("window.__death.S.phase")) !== "rewind"; n++) await wait(50);
+    // Game time moves with the frames, so this takes longer on a slow computer.
+    for (let n = 0; n < 600 && (await p.ev("window.__death.S.phase")) !== "rewind"; n++) await wait(50);
     assert.equal(await p.ev("window.__death.S.phase"), "rewind", `${name}: the capture opens the replay`);
     await p.ev("document.querySelector('#rewindDone').click()");
     await wait(400);
