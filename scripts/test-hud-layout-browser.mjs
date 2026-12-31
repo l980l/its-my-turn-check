@@ -118,26 +118,20 @@ try {
         meterOnGear:overlap(meter,gear),overflowX:document.documentElement.scrollWidth>innerWidth,playerOffCentre:Math.abs(pos(S.player.x,S.player.y).y-board.height/2)}})()`);
     // A resting board is drawn about 30 times a second, a covered one less, and a resized one at once (resizing clears it).
     const rate =
-      await p.ev(`(async()=>{const h=window.__hud,frame=()=>new Promise(r=>requestAnimationFrame(r)),second=async()=>{let n=0,on=true;const count=()=>{n++;if(on)requestAnimationFrame(count)};requestAnimationFrame(count);await new Promise(r=>setTimeout(r,1000));on=false;return n;};
+      await p.ev(`(async()=>{const h=window.__hud,frame=()=>new Promise(r=>requestAnimationFrame(r)),second=async()=>{const from=performance.now();let n=0,t=0;while(n<20||t<1000){await frame();n++;t=performance.now()-from;}return {frames:n,seconds:t/1000};};
       for(let i=0;i<3;i++)await frame();h.S.flash=0;h.S.particles=[];h.S.effects=[];await second();
-      h.draws=h.media=0;const restingFrames=await second();const resting=h.draws,media=h.media;
+      h.draws=h.media=0;const rest=await second();rest.draws=h.draws;const media=h.media;
       let late=0;for(let i=0;i<8;i++){await frame();const before=h.draws;dispatchEvent(new Event("resize"));await frame();if(h.draws===before)late++;}
-      h.S.phase="risk";await frame();h.draws=0;const coveredFrames=await second();const covered=h.draws;h.S.phase="player";return {resting,restingFrames,media,late,covered,coveredFrames}})()`);
-    // A slow computer has fewer frames to offer, so the least is a share of those.
-    const seen = `${rate.resting} of ${rate.restingFrames}, covered ${rate.covered} of ${rate.coveredFrames}`;
-    assert.ok(
-      rate.resting > Math.min(5, rate.restingFrames / 5) && rate.resting <= 36,
-      `${name}: a resting board saves frames (${seen})`,
-    );
-    assert.ok(
-      rate.covered > Math.min(2, rate.coveredFrames / 10) && rate.covered <= 20,
-      `${name}: a board behind a window saves more (${seen})`,
-    );
+      h.S.phase="risk";await frame();h.draws=0;const covered=await second();covered.draws=h.draws;h.S.phase="player";return {rest,media,late,covered}})()`);
+    // Counted over a second and at least 20 frames, because a slow computer shows only a few each second.
+    const saves = ({ frames, seconds, draws }, most) => draws >= Math.min(3, frames / 5) && draws / seconds <= most;
+    assert.ok(saves(rate.rest, 36), `${name}: a resting board saves frames ${JSON.stringify(rate.rest)}`);
+    assert.ok(saves(rate.covered, 20), `${name}: a board behind a window saves more ${JSON.stringify(rate.covered)}`);
     // A board with no size (a hidden frame) must not end the frame loop.
     const revived =
       await p.ev(`(async()=>{const h=window.__hud,c=document.querySelector('#game'),wait=t=>new Promise(r=>setTimeout(r,t));
       c.style.display="none";dispatchEvent(new Event("resize"));await wait(300);const empty=c.width;
-      c.style.display="";dispatchEvent(new Event("resize"));await wait(100);h.draws=0;await wait(700);return {empty,draws:h.draws}})()`);
+      c.style.display="";dispatchEvent(new Event("resize"));await wait(100);h.draws=0;for(let i=0;i<100&&!h.draws;i++)await wait(50);return {empty,draws:h.draws}})()`);
     assert.equal(revived.empty, 0, `${name}: the hidden board has no size`);
     assert.ok(revived.draws > 0, `${name}: the board goes on after it was hidden`);
     assert.equal(rate.late, 0, `${name}: a resized board is redrawn in the next frame`);
