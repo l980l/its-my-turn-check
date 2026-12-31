@@ -8,10 +8,10 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { sourceHash } = require("./source-hash.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "docs", "balance");
-const TRAITS = path.join(ROOT, "src", "rules", "traits.js");
 const SEED = 20261018;
 const RUNS_PER_SEGMENT = 120;
 const MINUTES = 50;
@@ -445,7 +445,7 @@ function main() {
     rateProfiles: RATE_PROFILES,
     variants: THRESHOLD_VARIANTS,
     dirtyFiles: dirtyFiles(),
-    hashes: { evaluator: sha(__filename), traits: sha(TRAITS) },
+    hashes: { evaluator: sha(__filename), source: sourceHash() },
   };
   config.dirty = config.dirtyFiles.length > 0;
   const results = {};

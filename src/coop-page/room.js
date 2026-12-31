@@ -1,4 +1,4 @@
-import { createCamera } from "./session.js";
+import { createCamera } from "./camera.js";
 
 // One device runs the game (the host, or the guest after it took over) and owns `session`;
 // the other shows `remote`, the last snapshot it received.

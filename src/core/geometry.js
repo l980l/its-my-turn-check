@@ -24,6 +24,8 @@ export const KNIGHT_JUMPS = [
   [-1, 2],
 ];
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+// Steps a king needs.
+export const chebyshev = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 export const knightCorner = (a, b) => {
   const dx = Math.abs(a.x - b.x);
   const dy = Math.abs(a.y - b.y);

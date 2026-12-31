@@ -23,7 +23,7 @@
 
 ## 설계 규칙
 
-1. **한 모듈은 한 가지 일만 합니다.** 파일 이름만 보고 무엇을 고칠지 알 수 있어야 합니다. 450줄을 넘기지 않습니다. 특성 데이터인 `rules/traits.js`만 예외입니다. (단일 책임, 높은 응집도)
+1. **한 모듈은 한 가지 일만 합니다.** 파일 이름만 보고 무엇을 고칠지 알 수 있어야 합니다. 450줄을 넘기지 않습니다. (단일 책임, 높은 응집도)
 2. **의존은 위 표의 방향으로만 흐릅니다.** 순환 import는 없습니다. (낮은 결합도)
 3. **규칙은 화면과 소리를 모릅니다.** `rules`는 `core/events.js`의 `emit`으로 일어난 일을 알리고, 화면과 소리가 `on`으로 받아 처리합니다. (의존 역전)
 4. **종류가 늘어나는 곳은 표로 둡니다.** 새 종류를 넣을 때 조건문을 고치지 않고 표에 한 줄을 더합니다. (개방-폐쇄)
@@ -39,10 +39,11 @@
 | 패턴 | 어디에 | 왜 |
 | --- | --- | --- |
 | Observer | `core/events.js` | 규칙이 화면과 소리를 부르지 않게 |
-| Strategy (표) | `rules/bosses.js`의 `ANNOUNCE`, `rules/rewards.js`의 `CHOICES`, `rules/traits.js`의 `GROWTH`·`SHAPE_COVERS`, `render/effect-painters.js`의 `PAINTERS` | 보스 공격, 보상, 특성, 효과를 한 줄로 늘리게 |
+| Strategy (표) | `rules/bosses.js`의 `ANNOUNCE`, `rules/rewards.js`의 `CHOICES`, `rules/trait-levels.js`의 `GROWTH`, `rules/trait-strikes.js`의 `SHAPE_COVERS`, `session.js`의 `TIME_UP`, `render/effect-painters.js`의 `PAINTERS` | 보스 공격, 보상, 특성, 효과를 한 줄로 늘리게 |
 | State (표) | `app/loop.js`와 `coop-page/autopilot.js`의 `PHASES` | 지금 단계에 할 일만 하게 |
 | Command | `rules`의 `forwardToSession`, `coop-page/commands.js` | 1인용과 2인용이 같은 동작을 다른 곳으로 보내게 |
-| Factory | `createCoopRuntime`, `createTeamTraits`, `createChoiceView`, `session.js`의 `create` | 판마다 따로 가진 상태를 감추게 |
+| Facade | `rules/traits.js` | 특성 파일 여섯 개를 다른 코드가 한 이름으로 쓰게 |
+| Factory | `createCoopRuntime`, `createPlayerSwap`, `createSnapshots`, `createTeamTraits`, `createChoiceView`, `createHistory`, `session.js`의 `create` | 판마다 따로 가진 상태를 감추게 |
 | Composition root | `src/main.js`, `src/coop-page/main.js` | 조립하는 곳을 한 군데로 |
 
 ## 코딩 컨벤션

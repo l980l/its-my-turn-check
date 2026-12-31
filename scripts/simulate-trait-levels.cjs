@@ -7,10 +7,10 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { sourceHash } = require("./source-hash.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "docs", "balance");
-const TRAIT_PATH = path.join(ROOT, "src", "rules", "traits.js");
 const SEED = 20261017;
 const DRAFTS = 96;
 const CHOICES = 30; // 6 acquisitions + 24 level-ups is a complete six-trait build.
@@ -479,7 +479,7 @@ function main() {
     tacticalBoards: BOARDS,
     ruleVersion: T.RULE_VERSION || "unknown",
     dirtyFiles: dirtyFiles(),
-    hashes: { evaluator: sha(__filename), traits: sha(TRAIT_PATH) },
+    hashes: { evaluator: sha(__filename), source: sourceHash() },
   };
   config.dirty = config.dirtyFiles.length > 0;
   const drafts = Array.from({ length: DRAFTS }, (_, index) => runDraft(T, SEED + index * 104729));

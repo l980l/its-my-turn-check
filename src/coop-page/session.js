@@ -1,3 +1,5 @@
+import { createHistory } from "./session-history.js";
+
 // Transport-independent authority. Combat, rewards and legal moves belong to
 // the existing single-player runtime; this module only orders two players.
 // Players take turns, P1 then P2 every wave, and keep the turn through kill
@@ -6,14 +8,30 @@
 // planMs > 0 restores a selection window that passes the turn when it runs out.
 const PLAN_MS = 0;
 
+const newFlow = (planMs) => ({
+  phase: "waiting",
+  revision: 0,
+  actor: null,
+  current: null,
+  lead: 0,
+  eligible: [],
+  actions: {},
+  queue: [],
+  roundId: 0,
+  deadline: 0,
+  duration: planMs,
+  voters: [],
+  votes: {},
+  hint: null,
+});
+
 function create(engine, changed = () => {}, now = () => Date.now(), { planMs = PLAN_MS } = {}) {
   let flow;
   let speed = 1;
   let paused = false;
   let remaining = 0;
   let round = 0;
-  let history = [];
-  let deaths = [null, null];
+  const history = createHistory(engine);
   const alive = () =>
     engine
       .players()
@@ -28,26 +46,6 @@ function create(engine, changed = () => {}, now = () => Date.now(), { planMs = P
     flow.deadline = now() + flow.duration;
     remaining = flow.duration;
   };
-  function remember(label, actor = null) {
-    if (!engine.snapshot) return;
-    const game = engine.snapshot();
-    // Replays retain board state and paths, not transient particles/timers.
-    game.world.particles = [];
-    game.world.effects = [];
-    if (!game.world.trail?.length && history.length)
-      game.world.trail = structuredClone(history.at(-1).game.world.trail || []);
-    history.push({ label, actor, game });
-    if (history.length > 11) history.shift(); // ten resolved actions plus their preceding scene
-    engine.players().forEach((p, i) => {
-      if (!p.alive && !deaths[i])
-        deaths[i] = {
-          reason: p.deathReason || "적에게 잡혔습니다",
-          wave: game.world.wave,
-          frames: structuredClone(history),
-        };
-      else if (p.alive && deaths[i]) deaths[i] = null; // revived: a later death records a fresh replay
-    });
-  }
   function planning(slot) {
     flow.phase = "planning";
     flow.actor = null;
@@ -97,7 +95,7 @@ function create(engine, changed = () => {}, now = () => Date.now(), { planMs = P
     flow.actions = {};
     flow.lead = 0;
     engine.enemyTurn();
-    remember("적 이동");
+    history.remember("적 이동");
     afterEnemy();
   }
   function vote(slot, accept) {
@@ -121,59 +119,54 @@ function create(engine, changed = () => {}, now = () => Date.now(), { planMs = P
     schedule(340);
     notify();
   }
+  function finishPlanning() {
+    const slot = flow.current;
+    const move = flow.actions[slot];
+    // Timed out, or the player fell meanwhile: the turn passes. Untimed: keep waiting.
+    if (!move) {
+      if (flow.duration || !engine.players()[slot]?.alive) nextTurn();
+      return;
+    }
+    if (!engine.moves(slot).some((m) => m.x === move.x && m.y === move.y)) {
+      planning(slot);
+      return;
+    }
+    flow.actor = slot;
+    flow.phase = "acting";
+    flow.stage = "focus";
+    schedule(220);
+    notify();
+  }
+  function act() {
+    const result = engine.act(flow.actor, flow.actions[flow.actor]);
+    history.remember(`P${flow.actor + 1} 이동`, flow.actor);
+    if (!result.pending) {
+      completed(result);
+      return;
+    }
+    flow.phase = "upgrade";
+    notify();
+  }
+  function finishAction() {
+    if (flow.stage === "focus") act();
+    else if (flow.retained) planning(flow.actor);
+    else nextTurn();
+  }
+  // What each phase does when its time is up; the others wait for a choice.
+  const TIME_UP = { planning: finishPlanning, acting: finishAction, enemy };
   function update(time = now()) {
     if (!flow || paused || time < flow.deadline) return;
-    if (flow.phase === "planning") {
-      const slot = flow.current;
-      const move = flow.actions[slot];
-      // Timed out, or the player fell meanwhile: the turn passes. Untimed: keep waiting.
-      if (!move) {
-        if (flow.duration || !engine.players()[slot]?.alive) nextTurn();
-      } else if (!engine.moves(slot).some((m) => m.x === move.x && m.y === move.y)) planning(slot);
-      else {
-        flow.actor = slot;
-        flow.phase = "acting";
-        flow.stage = "focus";
-        schedule(220);
-        notify();
-      }
-    } else if (flow.phase === "acting") {
-      if (flow.stage === "focus") {
-        const result = engine.act(flow.actor, flow.actions[flow.actor]);
-        remember(`P${flow.actor + 1} 이동`, flow.actor);
-        if (result.pending) {
-          flow.phase = "upgrade";
-          notify();
-        } else completed(result);
-      } else if (flow.retained) planning(flow.actor);
-      else nextTurn();
-    } else if (flow.phase === "enemy") enemy();
+    TIME_UP[flow.phase]?.();
   }
   return {
     start(pieces) {
-      flow = {
-        phase: "waiting",
-        revision: 0,
-        actor: null,
-        current: null,
-        lead: 0,
-        eligible: [],
-        actions: {},
-        queue: [],
-        roundId: 0,
-        deadline: 0,
-        duration: planMs,
-        voters: [],
-        votes: {},
-        hint: null,
-      };
+      flow = newFlow(planMs);
       speed = 1;
       paused = false;
       round = 0;
-      history = [];
-      deaths = [null, null];
+      history.reset();
       engine.start(pieces);
-      remember("시작");
+      history.remember("시작");
       enemy();
     },
     // Take over authority from the last state another device published, e.g.
@@ -186,9 +179,8 @@ function create(engine, changed = () => {}, now = () => Date.now(), { planMs = P
       speed = 1;
       paused = false;
       round = flow.roundId;
-      history = [];
-      deaths = structuredClone(savedDeaths);
-      remember("이어받음");
+      history.reset(savedDeaths);
+      history.remember("이어받음");
       if (flow.phase === "planning") planning(flow.current);
       else if (flow.phase === "acting") {
         if (flow.stage === "follow" && !flow.retained) nextTurn();
@@ -199,7 +191,7 @@ function create(engine, changed = () => {}, now = () => Date.now(), { planMs = P
       } else notify();
     },
     flow: () => flow,
-    replays: () => deaths,
+    replays: history.deaths,
     move(slot, move, roundId) {
       if (
         !flow ||
@@ -294,40 +286,4 @@ function create(engine, changed = () => {}, now = () => Date.now(), { planMs = P
   };
 }
 
-// Local-only camera preference: never part of the authoritative room state.
-function createCamera(view) {
-  let focus = view;
-  let manual = null;
-  let selecting = false;
-  // Your own piece while you choose, then whoever is moving.
-  function automaticFocus(flow, players) {
-    if (selecting) return view;
-    if (flow.actor != null && players[flow.actor]?.alive) return flow.actor;
-    if (flow.phase === "planning") return flow.eligible.find((i) => players[i]?.alive) ?? view;
-    return players[focus]?.alive ? focus : players.findIndex((p) => p.alive);
-  }
-  return {
-    update(flow, players) {
-      const canSelect = flow.phase === "planning" && flow.eligible.includes(view) && players[view]?.alive;
-      if (canSelect && !selecting) manual = null;
-      selecting = Boolean(canSelect);
-      if (manual != null && !players[manual]?.alive) manual = null;
-      focus = manual ?? automaticFocus(flow, players);
-      if (focus < 0) focus = view;
-      return { focus, selecting, canToggle: Boolean(players[view]?.alive && players[1 - view]?.alive) };
-    },
-    toggle(players) {
-      if (!players[view]?.alive || !players[1 - view]?.alive) return false;
-      manual = focus === view ? 1 - view : view;
-      focus = manual;
-      return true;
-    },
-    reset() {
-      focus = view;
-      manual = null;
-      selecting = false;
-    },
-  };
-}
-
-export { create, createCamera };
+export { create };

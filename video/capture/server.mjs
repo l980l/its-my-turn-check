@@ -52,7 +52,7 @@ const KEEP_SESSION = `function createKept(engine, changed, ...rest) {
   window.__publish = changed;
   return (window.__session = create(engine, changed, ...rest));
 }
-export { createKept as create, createCamera };`;
+export { createKept as create };`;
 const HOOKS = {
   "src/audio/engine.js": [
     atStart(
@@ -71,7 +71,7 @@ const HOOKS = {
     (source) =>
       source.replaceAll("autoAfter(dt, AUTO_PICK_DELAY,", "autoAfter(dt, window.__autoPick ?? AUTO_PICK_DELAY,"),
   ],
-  "src/coop-page/session.js": [(source) => swap(source, "export { create, createCamera };", KEEP_SESSION)],
+  "src/coop-page/session.js": [(source) => swap(source, "export { create };", KEEP_SESSION)],
   "src/main.js": [(source) => source + exposeGame()],
 };
 function swap(source, from, to) {

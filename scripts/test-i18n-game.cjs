@@ -70,7 +70,7 @@ assert.equal(
 
 // src/: Korean only appears inside T(...), in records translated when shown, and in errors nobody sees.
 // The co-op screens and the trait texts have their own tests: test-i18n-coop.cjs, test-i18n-traits.cjs.
-const TESTED_ELSEWHERE = ["rules/traits.js", "render/enemy-trait-icons.js"];
+const TESTED_ELSEWHERE = ["rules/trait-texts.js", "render/enemy-trait-icons.js"];
 for (const file of sourceFiles().filter((name) => !name.startsWith("coop/") && !TESTED_ELSEWHERE.includes(name))) {
   for (const text of koreanOutsideT(fs.readFileSync(path.join(SRC, file), "utf8")))
     assert.fail(`${file} has Korean without T: ${text}`);

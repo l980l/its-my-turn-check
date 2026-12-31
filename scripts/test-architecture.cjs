@@ -22,8 +22,6 @@ const MAY_USE = {
   "coop-page": ["core", "net", "render"],
 };
 const MAX_LINES = 450;
-// Data more than code: one entry per trait, which is easier to read in one place.
-const LONG_FILES = ["rules/traits.js"];
 
 const namesOf = (pattern) =>
   pattern.type === "ObjectPattern" ? pattern.properties.flatMap((p) => namesOf(p.value)) : [pattern.name];
@@ -87,7 +85,7 @@ function problemsOf(sources) {
   for (const [file, { imports, exports, lines, crowded }] of modules) {
     const folder = file.includes("/") ? file.split("/")[0] : null;
     if (folder && !MAY_USE[folder]) problems.push(`${file}: the folder ${folder} has no rule`);
-    if (lines > MAX_LINES && !LONG_FILES.includes(file)) problems.push(`${file}: ${lines} lines`);
+    if (lines > MAX_LINES) problems.push(`${file}: ${lines} lines`);
     for (const line of crowded) problems.push(`${file}:${line} needs a blank line before it`);
     const order = imports.map((entry) => entry.source);
     if (order.join() !== [...order].sort().join())

@@ -1,4 +1,4 @@
-import { cellKey, distance } from "../core/geometry.js";
+import { cellKey, chebyshev, distance } from "../core/geometry.js";
 import { captureReason } from "../core/pieces.js";
 import { state } from "../core/state.js";
 import { currentBoss } from "../rules/board.js";
@@ -66,11 +66,7 @@ export function runTeamEnemyTurn(session, use) {
   // Guard: a nearby ally recaptures the attacker instead of the victim falling.
   function findGuardian(victim, guard) {
     if (!victim || !guard || (state.coopGuardReady || 0) > state.wave) return null;
-    return living().find(
-      ({ player, slot }) =>
-        slot !== victim.slot &&
-        Math.max(Math.abs(player.x - victim.player.x), Math.abs(player.y - victim.player.y)) <= guard.reach,
-    );
+    return living().find(({ player, slot }) => slot !== victim.slot && chebyshev(player, victim.player) <= guard.reach);
   }
 
   function recapture(enemy, guardian, victim, guard) {

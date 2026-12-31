@@ -1,8 +1,9 @@
 "use strict";
+const { createCamera } = require("../src/coop-page/camera.js");
 const Session = require("../src/coop-page/session.js");
 const { assert, createGameHarness } = require("./game-harness.cjs");
 {
-  const camera = Session.createCamera(1);
+  const camera = createCamera(1);
   const players = [{ alive: true }, { alive: true }];
   const flow = (phase, eligible = [], actor = null) => ({ phase, eligible, actor });
   assert.equal(camera.update(flow("planning", [0, 1]), players).focus, 1);
@@ -44,7 +45,7 @@ const { assert, createGameHarness } = require("./game-harness.cjs");
 }
 {
   for (const phase of ["planning", "enemy", "acting", "upgrade", "risk"]) {
-    const camera = Session.createCamera(0);
+    const camera = createCamera(0);
     const players = [{ alive: true }, { alive: true }];
     assert.equal(
       camera.update({ phase, eligible: [0, 1], actor: phase === "acting" ? 1 : null }, players).canToggle,

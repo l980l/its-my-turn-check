@@ -1,3 +1,4 @@
+import { chebyshev } from "../core/geometry.js";
 import { state } from "../core/state.js";
 import { isWall, terrainAt } from "../rules/board.js";
 import * as TraitSystem from "../rules/traits.js";
@@ -8,7 +9,6 @@ const REVIVE_REACH = 6;
 
 const isFree = (x, y) =>
   !terrainAt(x, y) && !isWall(x, y) && !state.enemies.some((enemy) => enemy.x === x && enemy.y === y);
-const steps = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
 // The square of cells around a point, row by row; `reach` 1 is the eight neighbours and the point itself.
 function cellsAround({ x, y }, reach) {
@@ -40,7 +40,7 @@ export function createTeamTraits(session) {
   function reviveCell() {
     const me = state.player;
     for (let reach = 1; reach <= REVIVE_REACH; reach++) {
-      const cell = cellsAround(me, reach).find((c) => steps(c, me) === reach && isFree(c.x, c.y));
+      const cell = cellsAround(me, reach).find((c) => chebyshev(c, me) === reach && isFree(c.x, c.y));
       if (cell) return cell;
     }
     return { x: me.x, y: me.y + 4 };
@@ -72,14 +72,14 @@ export function createTeamTraits(session) {
     rallyStride() {
       const rule = teamRule("rally");
       const other = anchor();
-      return rule && other && steps(other, state.player) <= rule.reach ? rule.bonus : 0;
+      return rule && other && chebyshev(other, state.player) <= rule.reach ? rule.bonus : 0;
     },
     // Join: empty cells next to the ally, offered as extra moves while off cooldown.
     joinTargets() {
       const other = teamRule("join") && ally();
       if (!other || (state.coopJoinReady || 0) > state.wave) return [];
       return cellsAround(other, 1).filter(
-        (cell) => steps(cell, other) && steps(cell, state.player) && isFree(cell.x, cell.y),
+        (cell) => chebyshev(cell, other) && chebyshev(cell, state.player) && isFree(cell.x, cell.y),
       );
     },
     join() {

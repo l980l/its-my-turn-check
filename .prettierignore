@@ -8,4 +8,3 @@ docs/
 *.yml
 supabase/migrations/
 video/edit/out/
-scripts/*-fun.cjs
