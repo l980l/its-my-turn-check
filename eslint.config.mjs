@@ -24,8 +24,6 @@ export default [
   { ignores: ["dist/", "android/", "node_modules/", "docs/", ".omc/", "video/edit/out/"] },
   // TypeScript needs its own parser; Prettier formats these.
   { ignores: ["supabase/", "video/edit/src/"] },
-  // Measures the trait fusion that the game no longer has.
-  { ignores: ["scripts/simulate-trait-balance.cjs"] },
   js.configs.recommended,
   { rules: conventions },
   {
